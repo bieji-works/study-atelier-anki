@@ -10,7 +10,7 @@ An atmospheric, distraction-free Anki 25.09+ / 26+ workspace combining visual se
 - **Integrated Review Power Tools**: Clickable Tags (`{{clickable:Tags}}`), Quick Editor Font Colours, Reviewer Quick Tagging (`q`, `w`, custom hotkeys), and right-click Edit Field During Review (`{{edit:Field}}`).
 
 ## Installation
-- **AnkiWeb / File install**: Download `StudyAtelier-1.0.0.ankiaddon` from the [Releases](https://github.com/benabcben/study-atelier-anki/releases) page (or install from AnkiWeb once published), then open Anki → **Tools → Add-ons → Install from file...** and restart Anki.
+- **AnkiWeb / File install**: Download `StudyAtelier-1.0.0.ankiaddon` from the [Releases](https://github.com/bieji-works/study-atelier-anki/releases) page (or install from AnkiWeb once published), then open Anki → **Tools → Add-ons → Install from file...** and restart Anki.
 - **macOS Audio Bass Pulse (Optional)**: If Xcode Command Line Tools (`xcode-select --install`) are available, `mygo_bass_tap.swift` compiles automatically on first launch to `~/Library/Caches/StudyAtelier/mygo_bass_tap`; otherwise the ambient shader breathing continues without interruption.
 
 ## Open-Source License & Attributions
