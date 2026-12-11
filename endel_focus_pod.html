@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Endel Focus Pod</title>
+<style>
+  :root {
+    --bg: #F6F3EB;
+    --surface: #FFFDF8;
+    --surface-2: rgba(140, 134, 120, 0.09);
+    --border: rgba(140, 134, 120, 0.20);
+    --text: #222521;
+    --muted: #6C7068;
+    --accent: #619971;
+    --accent-bright: #8FD4A4;
+    --accent-soft: rgba(97, 153, 113, 0.14);
+    --danger: #D9635B;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    font-size: 12px;
+  }
+  .pod {
+    display: flex; flex-direction: column; justify-content: space-between;
+    height: 100%; padding: 12px 14px 12px 14px; gap: 9px;
+  }
+  .pod-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .pod-brand {
+    display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 12.5px; letter-spacing: 0.02em;
+  }
+  .pod-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  .pod-dot.idle { opacity: 0.45; box-shadow: none; }
+  .pod-phase-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .orb-stage {
+    position: relative; width: 100%; height: 164px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+  }
+  #halo-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+  .orb-center {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; cursor: pointer; padding: 8px 14px; border-radius: 999px;
+  }
+  .orb-time {
+    font-size: 27px; font-weight: 750; letter-spacing: 0.5px; line-height: 1.05;
+    font-variant-numeric: tabular-nums; color: var(--text);
+  }
+  .orb-sub {
+    margin-top: 3px; font-size: 10px; font-weight: 650; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .ctrl-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .ctrl-btns {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary {
+    border: none; border-radius: 10px; padding: 6px 14px;
+    background: var(--accent); color: #fff; font: inherit; font-weight: 650; font-size: 11.5px;
+    cursor: pointer; transition: filter 0.15s ease, transform 0.12s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.07); }
+  .btn-primary:active { transform: scale(0.96); }
+  .btn-ghost {
+    border: 1px solid var(--border); border-radius: 10px; padding: 5px 10px;
+    background: var(--surface); color: var(--text); font: inherit; font-weight: 600; font-size: 11px;
+    cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-ghost:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .dur-pills {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .pill-btn {
+    border: 1px solid var(--border); border-radius: 8px; padding: 4px 7px;
+    background: transparent; color: var(--muted); font: inherit; font-size: 10.5px; font-weight: 650;
+    cursor: pointer; font-variant-numeric: tabular-nums;
+    transition: all 0.15s ease;
+  }
+  .pill-btn:hover { border-color: var(--accent); color: var(--text); }
+  .pill-btn.active {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 13px; padding: 9px 11px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .card-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-title {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .mode-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+  }
+  .mode-btn {
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px 4px;
+    background: var(--surface-2); color: var(--text); font: inherit; font-size: 11px; font-weight: 600;
+    cursor: pointer; text-align: center; transition: all 0.15s ease;
+  }
+  .mode-btn:hover { border-color: var(--accent); }
+  .mode-btn.active {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  .audio-bar {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .play-sound-btn {
+    border: 1px solid var(--border); border-radius: 8px; padding: 4px 9px;
+    background: var(--surface-2); color: var(--text); font: inherit; font-size: 11px; font-weight: 650;
+    cursor: pointer; white-space: nowrap;
+  }
+  .play-sound-btn.playing {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+  }
+  .vol-wrap {
+    flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0;
+  }
+  .vol-slider {
+    width: 100%; accent-color: var(--accent); cursor: pointer; height: 4px;
+  }
+  .follow-toggle {
+    display: flex; align-items: center; gap: 5px; cursor: pointer;
+    font-size: 10.5px; color: var(--muted); font-weight: 600;
+  }
+  .follow-toggle input { accent-color: var(--accent); margin: 0; cursor: pointer; }
+  .endel-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+  }
+  .endel-status {
+    font-size: 10.5px; font-weight: 650; padding: 2px 7px; border-radius: 999px;
+    background: var(--surface-2); color: var(--muted);
+  }
+  .endel-status.ok { background: var(--accent-soft); color: var(--accent); }
+  .endel-status.warn { background: rgba(217, 99, 91, 0.15); color: var(--danger); }
+  .endel-actions {
+    display: flex; align-items: center; gap: 5px;
+  }
+  .btn-mini {
+    border: 1px solid var(--border); border-radius: 7px; padding: 3px 8px;
+    background: var(--surface-2); color: var(--text); font: inherit; font-size: 10.5px; font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-mini:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-mini.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .btn-mini.warn { border-color: var(--danger); color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="pod">
+  <div class="pod-head">
+    <div class="pod-brand">
+      <span id="pod-dot" class="pod-dot idle"></span>
+      <span id="lbl-brand">Endel 专注舱</span>
+    </div>
+    <span id="pod-phase" class="pod-phase-badge">FOCUS</span>
+  </div>
+
+  <div class="orb-stage">
+    <canvas id="halo-canvas"></canvas>
+    <div class="orb-center" onclick="sendCmd({cmd:'toggle_timer'})">
+      <div id="pod-time" class="orb-time">25:00</div>
+      <div id="pod-sub" class="orb-sub">点击开始专注</div>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <div class="ctrl-btns">
+      <button id="btn-play" type="button" class="btn-primary" onclick="sendCmd({cmd:'toggle_timer'})">开始</button>
+      <button id="btn-reset" type="button" class="btn-ghost" onclick="sendCmd({cmd:'reset_timer'})">重置</button>
+      <button id="btn-skip" type="button" class="btn-ghost" onclick="sendCmd({cmd:'skip_timer'})">跳过</button>
+    </div>
+    <div class="dur-pills" id="dur-pills">
+      <button type="button" class="pill-btn" data-min="15" onclick="setMinutes(15)">15m</button>
+      <button type="button" class="pill-btn" data-min="25" onclick="setMinutes(25)">25m</button>
+      <button type="button" class="pill-btn" data-min="45" onclick="setMinutes(45)">45m</button>
+      <button type="button" class="pill-btn" data-min="60" onclick="setMinutes(60)">60m</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-top">
+      <span id="lbl-soundscape" class="card-title">声景 · Soundscape</span>
+      <label class="follow-toggle">
+        <input id="chk-follow" type="checkbox" checked onchange="toggleFollow(this.checked)" />
+        <span id="lbl-follow">随番茄自动启停</span>
+      </label>
+    </div>
+    <div class="mode-grid" id="mode-grid">
+      <button type="button" class="mode-btn active" data-mode="focus" onclick="selectMode('focus')">专注</button>
+      <button type="button" class="mode-btn" data-mode="study" onclick="selectMode('study')">记忆</button>
+      <button type="button" class="mode-btn" data-mode="deep" onclick="selectMode('deep')">深潜</button>
+      <button type="button" class="mode-btn" data-mode="relax" onclick="selectMode('relax')">舒缓</button>
+    </div>
+    <div class="audio-bar">
+      <button id="btn-sound" type="button" class="play-sound-btn" onclick="toggleManualSound()">▶ 试听声景</button>
+      <div class="vol-wrap">
+        <span style="font-size:11px;opacity:0.65;">🔊</span>
+        <input id="vol-slider" class="vol-slider" type="range" min="0" max="100" value="55" oninput="setVolume(this.value)" />
+      </div>
+    </div>
+  </div>
+
+  <div id="endel-card" class="card" style="display:none;">
+    <div class="card-top">
+      <span id="lbl-client" class="card-title">Endel 桌面客户端</span>
+      <span id="endel-status" class="endel-status">未启动</span>
+    </div>
+    <div class="endel-row">
+      <div class="endel-actions">
+        <button id="btn-sync-endel" type="button" class="btn-mini on" onclick="toggleEndelSync()">自动联动</button>
+        <button id="btn-open-endel" type="button" class="btn-mini" onclick="sendCmd({cmd:'open_endel'})">打开 Endel</button>
+        <button id="btn-perm-endel" type="button" class="btn-mini warn" style="display:none;" onclick="sendCmd({cmd:'open_accessibility'})">去授权</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var state = {
+    lang: 'zh',
+    isDark: false,
+    accent: '#619971',
+    accentBright: '#8FD4A4',
+    isActive: false,
+    isBreak: false,
+    isPaused: false,
+    progress: 0,
+    timeText: '25:00',
+    workMinutes: 25,
+    endelSync: true,
+    soundMode: 'focus',
+    soundVolume: 55,
+    soundFollow: true,
+    endel: { installed: false, running: false, permission_needed: false, last_error: '' }
+  };
+
+  var manualSound = false;
+  var soundPlaying = false;
+  var audioCtx = null;
+  var masterGain = null;
+  var filterNode = null;
+  var lfoNode = null;
+  var oscA = null;
+  var oscB = null;
+  var noiseSrc = null;
+
+  var MODES = {
+    focus: { f1: 146.83, f2: 160.83, cutoff: 520, q: 1.2, lfoHz: 0.22, lfoAmt: 140, nGain: 0.36, oGain: 0.08 },
+    study: { f1: 174.61, f2: 184.61, cutoff: 680, q: 0.9, lfoHz: 0.18, lfoAmt: 180, nGain: 0.30, oGain: 0.07 },
+    deep:  { f1: 110.00, f2: 114.00, cutoff: 320, q: 1.5, lfoHz: 0.11, lfoAmt: 90,  nGain: 0.44, oGain: 0.09 },
+    relax: { f1: 130.81, f2: 196.00, cutoff: 460, q: 0.8, lfoHz: 0.13, lfoAmt: 210, nGain: 0.34, oGain: 0.07 }
+  };
+
+  function sendCmd(obj) {
+    console.log('SYNAPSEPRO_POD:' + JSON.stringify(obj));
+  }
+  window.sendCmd = sendCmd;
+
+  function ensureAudioGraph() {
+    if (audioCtx) return true;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+    try {
+      audioCtx = new Ctx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0001;
+      masterGain.connect(audioCtx.destination);
+
+      filterNode = audioCtx.createBiquadFilter();
+      filterNode.type = 'lowpass';
+      filterNode.frequency.value = 500;
+      filterNode.Q.value = 1.1;
+      filterNode.connect(masterGain);
+
+      // 6s stereo pink/brown noise buffer
+      var sr = audioCtx.sampleRate || 44100;
+      var len = sr * 6;
+      var buf = audioCtx.createBuffer(2, len, sr);
+      for (var ch = 0; ch < 2; ch++) {
+        var data = buf.getChannelData(ch);
+        var last = 0;
+        for (var i = 0; i < len; i++) {
+          var white = Math.random() * 2 - 1;
+          last = (last + 0.03 * white) / 1.03;
+          data[i] = last * 2.8;
+        }
+      }
+      noiseSrc = audioCtx.createBufferSource();
+      noiseSrc.buffer = buf;
+      noiseSrc.loop = true;
+      var noiseGain = audioCtx.createGain();
+      noiseGain.gain.value = 0.36;
+      noiseSrc._ng = noiseGain;
+      noiseSrc.connect(noiseGain);
+      noiseGain.connect(filterNode);
+      noiseSrc.start(0);
+
+      var oscGain = audioCtx.createGain();
+      oscGain.gain.value = 0.08;
+      oscGain.connect(filterNode);
+
+      oscA = audioCtx.createOscillator();
+      oscA.type = 'sine';
+      oscA.frequency.value = 146.83;
+      oscA.connect(oscGain);
+      oscA.start(0);
+
+      oscB = audioCtx.createOscillator();
+      oscB.type = 'triangle';
+      oscB.frequency.value = 160.83;
+      oscB.connect(oscGain);
+      oscB.start(0);
+      filterNode._og = oscGain;
+
+      lfoNode = audioCtx.createOscillator();
+      lfoNode.type = 'sine';
+      lfoNode.frequency.value = 0.2;
+      var lfoGain = audioCtx.createGain();
+      lfoGain.gain.value = 140;
+      lfoNode._lg = lfoGain;
+      lfoNode.connect(lfoGain);
+      lfoGain.connect(filterNode.frequency);
+      lfoNode.start(0);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applySoundParams() {
+    if (!audioCtx || !filterNode) return;
+    var p = MODES[state.soundMode] || MODES.focus;
+    var t = audioCtx.currentTime;
+    try {
+      filterNode.frequency.setTargetAtTime(p.cutoff, t, 0.35);
+      filterNode.Q.setTargetAtTime(p.q, t, 0.35);
+      oscA.frequency.setTargetAtTime(p.f1, t, 0.35);
+      oscB.frequency.setTargetAtTime(p.f2, t, 0.35);
+      lfoNode.frequency.setTargetAtTime(p.lfoHz, t, 0.35);
+      if (lfoNode._lg) lfoNode._lg.gain.setTargetAtTime(p.lfoAmt, t, 0.35);
+      if (noiseSrc && noiseSrc._ng) noiseSrc._ng.gain.setTargetAtTime(p.nGain, t, 0.35);
+      if (filterNode._og) filterNode._og.gain.setTargetAtTime(p.oGain, t, 0.35);
+    } catch (e) {}
+  }
+
+  function updateAudioPlayback() {
+    var shouldPlay = manualSound || (state.soundFollow && state.isActive && !state.isBreak);
+    soundPlaying = !!shouldPlay;
+    if (shouldPlay) {
+      if (!ensureAudioGraph()) return;
+      if (audioCtx.state === 'suspended') {
+        try { audioCtx.resume(); } catch (e) {}
+      }
+      applySoundParams();
+      var targetVol = Math.max(0.02, Math.min(1.0, (state.soundVolume || 55) / 100)) * 0.48;
+      masterGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.45);
+    } else if (audioCtx && masterGain) {
+      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.35);
+    }
+    renderSoundButton();
+  }
+
+  function renderSoundButton() {
+    var btn = document.getElementById('btn-sound');
+    if (!btn) return;
+    var zh = state.lang === 'zh';
+    btn.classList.toggle('playing', soundPlaying);
+    if (soundPlaying) {
+      btn.textContent = zh ? '⏸ 正在发声' : '⏸ Sound On';
+    } else {
+      btn.textContent = zh ? '▶ 试听声景' : '▶ Preview Sound';
+    }
+  }
+
+  window.toggleManualSound = function() {
+    manualSound = !manualSound;
+    updateAudioPlayback();
+  };
+
+  window.selectMode = function(mode) {
+    state.soundMode = MODES[mode] ? mode : 'focus';
+    document.querySelectorAll('#mode-grid .mode-btn').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.mode === state.soundMode);
+    });
+    if (audioCtx) applySoundParams();
+    sendCmd({ cmd: 'set_prefs', mode: state.soundMode });
+  };
+
+  window.setVolume = function(val) {
+    state.soundVolume = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+    if (soundPlaying && audioCtx && masterGain) {
+      var targetVol = Math.max(0.0, Math.min(1.0, state.soundVolume / 100)) * 0.48;
+      masterGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.1);
+    }
+    sendCmd({ cmd: 'set_prefs', volume: state.soundVolume });
+  };
+
+  window.toggleFollow = function(checked) {
+    state.soundFollow = !!checked;
+    updateAudioPlayback();
+    sendCmd({ cmd: 'set_prefs', follow: state.soundFollow });
+  };
+
+  window.setMinutes = function(mins) {
+    state.workMinutes = mins;
+    renderDurationPills();
+    sendCmd({ cmd: 'set_minutes', minutes: mins });
+  };
+
+  window.toggleEndelSync = function() {
+    state.endelSync = !state.endelSync;
+    renderEndelCard();
+    sendCmd({ cmd: 'toggle_endel_sync', enabled: state.endelSync });
+  };
+
+  function renderDurationPills() {
+    document.querySelectorAll('#dur-pills .pill-btn').forEach(function(b) {
+      b.classList.toggle('active', parseInt(b.dataset.min, 10) === state.workMinutes);
+    });
+  }
+
+  function renderLabels() {
+    var zh = state.lang === 'zh';
+    document.getElementById('lbl-brand').textContent = zh ? 'Endel 专注声景舱' : 'Endel Focus Pod';
+    document.getElementById('lbl-soundscape').textContent = zh ? '声景 · Soundscape' : 'Soundscape';
+    document.getElementById('lbl-follow').textContent = zh ? '随番茄自动启停' : 'Follow Pomodoro';
+    document.getElementById('lbl-client').textContent = zh ? 'Endel 桌面客户端' : 'Endel Desktop App';
+    document.getElementById('btn-reset').textContent = zh ? '重置' : 'Reset';
+    document.getElementById('btn-skip').textContent = zh ? '跳过' : 'Skip';
+    document.getElementById('btn-open-endel').textContent = zh ? '打开 Endel' : 'Open Endel';
+    document.getElementById('btn-perm-endel').textContent = zh ? '去授权' : 'Grant Access';
+    var mMap = zh
+      ? { focus: '专注', study: '记忆', deep: '深潜', relax: '舒缓' }
+      : { focus: 'Focus', study: 'Study', deep: 'Deep', relax: 'Relax' };
+    document.querySelectorAll('#mode-grid .mode-btn').forEach(function(b) {
+      var k = b.dataset.mode;
+      if (mMap[k]) b.textContent = mMap[k];
+    });
+  }
+
+  function renderEndelCard() {
+    var card = document.getElementById('endel-card');
+    var e = state.endel || {};
+    if (!e.installed) {
+      card.style.display = 'none';
+      return;
+    }
+    card.style.display = 'flex';
+    var zh = state.lang === 'zh';
+    var stEl = document.getElementById('endel-status');
+    var syncBtn = document.getElementById('btn-sync-endel');
+    var permBtn = document.getElementById('btn-perm-endel');
+
+    stEl.className = 'endel-status';
+    if (e.permission_needed) {
+      stEl.textContent = zh ? '需辅助功能授权' : 'Permission needed';
+      stEl.classList.add('warn');
+      permBtn.style.display = 'inline-block';
+    } else if (e.running) {
+      stEl.textContent = zh ? '运行中' : 'Running';
+      stEl.classList.add('ok');
+      permBtn.style.display = 'none';
+    } else {
+      stEl.textContent = zh ? '未启动' : 'Not running';
+      permBtn.style.display = 'none';
+    }
+
+    syncBtn.classList.toggle('on', !!state.endelSync);
+    syncBtn.textContent = zh
+      ? (state.endelSync ? '✓ 自动联动' : '自动联动')
+      : (state.endelSync ? '✓ Sync On' : 'Sync Off');
+  }
+
+  function renderState() {
+    renderLabels();
+    var zh = state.lang === 'zh';
+    document.getElementById('pod-time').textContent = state.timeText || '25:00';
+
+    var phaseEl = document.getElementById('pod-phase');
+    var subEl = document.getElementById('pod-sub');
+    var playBtn = document.getElementById('btn-play');
+    var dot = document.getElementById('pod-dot');
+
+    phaseEl.textContent = state.isBreak
+      ? (zh ? '休息 · BREAK' : 'BREAK')
+      : (zh ? '专注 · FOCUS' : 'FOCUS');
+
+    dot.classList.toggle('idle', !state.isActive);
+    if (state.isActive) {
+      playBtn.textContent = zh ? '暂停' : 'Pause';
+      subEl.textContent = state.isBreak
+        ? (zh ? '舒缓恢复中' : 'Resting phase')
+        : (zh ? '深度专注中 · 点击暂停' : 'Focusing · tap to pause');
+    } else if (state.isPaused) {
+      playBtn.textContent = zh ? '继续' : 'Resume';
+      subEl.textContent = zh ? '已暂停 · 点击继续' : 'Paused · tap to resume';
+    } else {
+      playBtn.textContent = zh ? '开始' : 'Start';
+      subEl.textContent = zh ? '点击圆环开始专注' : 'Tap ring to start';
+    }
+
+    document.getElementById('chk-follow').checked = !!state.soundFollow;
+    document.getElementById('vol-slider').value = String(state.soundVolume);
+    document.querySelectorAll('#mode-grid .mode-btn').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.mode === state.soundMode);
+    });
+    renderDurationPills();
+    renderEndelCard();
+    updateAudioPlayback();
+  }
+
+  window.applyTheme = function(c) {
+    if (!c) return;
+    var r = document.documentElement.style;
+    if (c.bg) r.setProperty('--bg', c.bg);
+    if (c.surface) r.setProperty('--surface', c.surface);
+    if (c.text) r.setProperty('--text', c.text);
+    if (c.text_muted) r.setProperty('--muted', c.text_muted);
+    if (c.accent) {
+      r.setProperty('--accent', c.accent);
+      state.accent = c.accent;
+    }
+    if (c.accentBright) {
+      r.setProperty('--accent-bright', c.accentBright);
+      state.accentBright = c.accentBright;
+    }
+    if (c.border) r.setProperty('--border', c.border);
+    if (c.accentSoft) r.setProperty('--accent-soft', c.accentSoft);
+    state.isDark = !!c.isDark;
+  };
+
+  window.podUpdate = function(payload) {
+    if (!payload) return;
+    if (payload.lang) state.lang = payload.lang;
+    if (typeof payload.isActive === 'boolean') state.isActive = payload.isActive;
+    if (typeof payload.isBreak === 'boolean') state.isBreak = payload.isBreak;
+    if (typeof payload.isPaused === 'boolean') state.isPaused = payload.isPaused;
+    if (typeof payload.progress === 'number') state.progress = payload.progress;
+    if (payload.timeText) state.timeText = payload.timeText;
+    if (typeof payload.workMinutes === 'number') state.workMinutes = payload.workMinutes;
+    if (typeof payload.endelSync === 'boolean') state.endelSync = payload.endelSync;
+    if (payload.soundMode && MODES[payload.soundMode]) state.soundMode = payload.soundMode;
+    if (typeof payload.soundVolume === 'number') state.soundVolume = payload.soundVolume;
+    if (typeof payload.soundFollow === 'boolean') state.soundFollow = payload.soundFollow;
+    if (payload.endel) state.endel = payload.endel;
+    if (payload.theme) window.applyTheme(payload.theme);
+    renderState();
+  };
+
+  window.podStopAudio = function() {
+    manualSound = false;
+    state.isActive = false;
+    updateAudioPlayback();
+    try {
+      if (audioCtx) audioCtx.close();
+    } catch (e) {}
+    audioCtx = null;
+  };
+
+  // Sacred-geometry breathing canvas
+  var canvas = document.getElementById('halo-canvas');
+  var ctx = canvas ? canvas.getContext('2d') : null;
+  var phaseT = 0;
+
+  function resizeCanvas() {
+    if (!canvas || !canvas.parentElement) return;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.max(10, Math.round(rect.width * dpr));
+    canvas.height = Math.max(10, Math.round(rect.height * dpr));
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function parseHex(hx) {
+    hx = String(hx || '#619971').replace('#', '');
+    if (hx.length !== 6) return [97, 153, 113];
+    return [
+      parseInt(hx.slice(0, 2), 16) || 97,
+      parseInt(hx.slice(2, 4), 16) || 153,
+      parseInt(hx.slice(4, 6), 16) || 113
+    ];
+  }
+
+  function tick() {
+    requestAnimationFrame(tick);
+    if (!ctx || !canvas) return;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    var w = rect.width;
+    var h = rect.height;
+    if (w < 10 || h < 10) return;
+
+    var speed = (state.isActive || soundPlaying) ? 0.022 : 0.008;
+    phaseT += speed;
+
+    ctx.clearRect(0, 0, w, h);
+    var cx = w / 2;
+    var cy = h / 2;
+    var rgb = parseHex(state.isDark ? state.accentBright : state.accent);
+    var breath = Math.sin(phaseT * 1.4);
+    var baseR = Math.min(w, h) * 0.36;
+
+    // Soft radial aura
+    var g = ctx.createRadialGradient(cx, cy, baseR * 0.15, cx, cy, baseR * 1.55);
+    var auraAlpha = (state.isActive || soundPlaying) ? (0.18 + 0.06 * breath) : 0.08;
+    g.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + auraAlpha.toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    // Three sacred-geometry orbiting rings
+    for (var i = 0; i < 3; i++) {
+      var r = baseR * (0.88 + i * 0.18) + breath * (i + 1) * (soundPlaying ? 2.2 : 1.0);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(phaseT * (i % 2 === 0 ? 0.35 : -0.25) + i * 1.05);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (0.13 - i * 0.025).toFixed(3) + ')';
+      ctx.lineWidth = 1.1;
+      if (i === 1) ctx.setLineDash([4, 6]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Track ring
+    var progR = baseR * 1.02;
+    ctx.beginPath();
+    ctx.arc(cx, cy, progR, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.16)';
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+
+    // Progress arc
+    var p = Math.max(0, Math.min(1, state.progress || 0));
+    if (p > 0.002) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, progR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
+      ctx.strokeStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.88)';
+      ctx.lineWidth = 3.6;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+  }
+  tick();
+  sendCmd({ cmd: 'ready' });
+})();
+</script>
+</body>
+</html>

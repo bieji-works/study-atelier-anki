@@ -1,0 +1,141 @@
+@import url("shared/scrollbars.css");
+
+/* --- START OF FILE theme/user_files/medical_theme.css --- */
+/* Medical Theme Anki - v35 (Standard + Custom Dashboard Support) */
+
+/* === Farbvariablen (Polished Morning Paper & Obsidian Pine) === */
+:root {
+    --primary-cyan: #619971;
+    --primary-cyan-dark: #477154;
+    --secondary-teal: #8FD4A4;
+    --secondary-teal-dark: #5A9A6E;
+    --button-specific-blue: #5B8DB8; /* Nur noch für Zähler relevant */
+    --counter-new-color: var(--button-specific-blue);
+    --counter-review-color: #5A9A6E;
+    --medical-text-dark: #1C1D1B;
+    --medical-text-light: #ffffff;
+    --medical-bg-paper: #FDFCF9;
+    --medical-bg-accent: #EFECE4;
+    --medical-border-color: #E3DFD4;
+    --border-radius: 10px;
+    --deck-border-radius: 18px;
+    --box-shadow-light: 0 6px 20px -6px rgba(38, 46, 39, 0.10);
+    --box-shadow-hover: 0 10px 26px -6px rgba(97, 153, 113, 0.18);
+}
+
+/* === Nachtmodus Farbvariablen === */
+body.nightMode {
+    --primary-cyan: #8FD4A4;
+    --primary-cyan-dark: #619971;
+    --secondary-teal: #A6DDBA;
+    --secondary-teal-dark: #78BA8F;
+    --button-specific-blue: #6BAED6;
+    --counter-review-color: #7CC893;
+    --medical-text-dark: #ECEBE6;
+    --medical-text-light: #ffffff;
+    --medical-bg-paper: #18191E;
+    --medical-bg-subtle: #131618;
+    --medical-bg-accent: #202427;
+    --medical-border-color: #2A2E33;
+    --box-shadow-light: 0 10px 28px -8px rgba(0, 0, 0, 0.45);
+    --box-shadow-hover: 0 14px 34px -8px rgba(0, 0, 0, 0.65);
+}
+
+/* === Globale Stile === */
+body {
+    color: var(--medical-text-dark);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+
+/* === Hintergrundgradienten === */
+/* Hier wurde 'body:has(#custom-dashboard)' hinzugefügt, damit dein Deck Overview den Gradienten bekommt */
+/* html painted too: prevents a dark seam line between the main view and
+   the bottom button bar at fractional display scaling. */
+html:has(body.deckbrowser),
+html:has(body.overview),
+html:has(body.review),
+html:has(#custom-dashboard),
+body.deckbrowser,
+body.overview,
+body.review,
+body:has(#custom-dashboard) {
+    background: linear-gradient(155deg, #F3F1EA 0%, #E5ECE5 50%, #F0EDE5 100%) !important;
+    background-attachment: fixed !important;
+}
+
+html:has(body.nightMode.deckbrowser),
+html:has(body.nightMode.overview),
+html:has(body.nightMode):has(#custom-dashboard),
+body.nightMode.deckbrowser,
+body.nightMode.overview,
+body.nightMode:has(#custom-dashboard) {
+    background: linear-gradient(155deg, #0A0C0E 0%, #101A15 50%, #0A0B0E 100%) !important;
+    background-attachment: fixed !important;
+}
+html:has(body.nightMode.review), body.nightMode.review {
+    background: #0A0B0E !important;
+    background-attachment: fixed !important;
+}
+
+/* === Deck Browser - Container === */
+.deckbrowser .decks-container,
+.deckbrowser > center > table {
+    background: var(--medical-bg-paper) !important;
+    border-radius: var(--deck-border-radius) !important;
+    box-shadow: none !important; border: 1px solid var(--medical-border-color) !important;
+    overflow: hidden; box-sizing: border-box; position: relative; z-index: 1; margin-top: 15px; margin-bottom: 15px;
+    margin-left: auto !important; margin-right: auto !important;
+}
+body.nightMode .deckbrowser .decks-container,
+body.nightMode .deckbrowser > center > table {
+    background: var(--medical-bg-paper) !important;
+    border-radius: var(--deck-border-radius) !important;
+    box-shadow: none !important; border: 1px solid var(--medical-border-color) !important;
+    overflow: hidden; box-sizing: border-box; position: relative; z-index: 1; margin-top: 15px; margin-bottom: 15px; margin-left: auto !important; margin-right: auto !important;
+}
+
+/* === Deck Browser Zählerfarben === */
+.deckbrowser td.count-fg.new-count, .deckbrowser span.new-count { color: var(--counter-new-color) !important; }
+.deckbrowser td.count-fg.review-count, .deckbrowser span.review-count { color: var(--counter-review-color) !important; }
+
+/* === Deck Browser - Kompakte Zähler-Spalten === */
+.deckbrowser td.count-fg,
+.deckbrowser th.count-label {
+    width: 65px !important;
+    min-width: 65px !important;
+    max-width: 65px !important;
+    text-align: right !important;
+    padding-left: 0 !important;
+}
+
+/* === Deck Overview === */
+.overview .deck-desc {
+    background-color: var(--medical-bg-paper) !important;
+    padding: 20px; border-radius: var(--border-radius);
+    border: 1px solid var(--medical-border-color); margin-top: 20px; box-shadow: var(--box-shadow-light); line-height: 1.6;
+    position: relative; z-index: 1;
+}
+body.nightMode .overview .deck-desc {
+    background-color: var(--medical-bg-subtle) !important;
+}
+.overview h1 {
+    color: var(--button-specific-blue); font-weight: 600; margin-bottom: 15px;
+    position: relative; z-index: 1;
+}
+
+/* === BOTTOM BAR CONTAINER === */
+#outer {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 12px 0 !important;
+}
+
+
+/* Keep SynapsePro’s wide deck list only in the regular dashboard mode. */
+body.deckbrowser:not(.synapse-minimal-dashboard) .decks-container,
+body.deckbrowser:not(.synapse-minimal-dashboard) > center > table {
+    min-width: 860px !important;
+    max-width: 860px !important;
+    width: 860px !important;
+}

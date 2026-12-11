@@ -1,0 +1,1209 @@
+# -*- coding: utf-8 -*-
+"""
+SynapsePro × MyGo Reviewer Fireworks & Encouragement
+=====================================================
+
+Provides gentle, battery-friendly celebratory fireworks, zero-distraction
+whisper encouragement text (independently toggleable), and expressive
+colloquial Chinese / English spoken encouragement voices inside Anki Reviewer.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+from typing import Any, Dict, Optional, Tuple
+
+from .mygo_stage import is_zh_lang
+
+_HEX_RE = re.compile(r"^#([0-9a-fA-F]{6})$")
+
+VALID_SOUNDS = ("voice_zh", "voice_en", "chime", "firework", "mute")
+
+DEFAULT_SETTINGS: Dict[str, Any] = {
+    "mygo_fireworks_enabled": True,
+    "mygo_fireworks_text_enabled": True,
+    "mygo_fireworks_sound": "chime",
+    "mygo_fireworks_volume": 70,
+    "mygo_fireworks_mode": "smart",
+}
+
+_combo_count: int = 0
+_voice_lock = threading.Lock()
+_active_voice_proc: Any = None
+_last_clip_path: str = ""
+_VOICE_DIR = os.path.join(os.path.dirname(__file__), "media", "praise_voices")
+
+
+def _normalize_sound(sound: Any, zh: bool = True) -> str:
+    s = str(sound or "chime").strip()
+    if s in VALID_SOUNDS:
+        return s
+    if s in ("piano", "woodblock"):
+        return "voice_zh" if zh else "voice_en"
+    return "chime"
+
+
+_SPOKEN_ZH: Dict[str, list[str]] = {
+    "easy": [
+        "哇！你太棒了！直接秒杀！",
+        "太厉害了吧！一眼就记住了！",
+        "哇塞！轻松拿捏，太强了！",
+        "绝了！答得又快又准！",
+    ],
+    "good": [
+        "你太棒了！稳稳拿捏！",
+        "太好了！再接再厉！",
+        "漂亮！记忆越来越稳了！",
+        "真棒！就是这种节奏！",
+        "干得漂亮！继续冲！",
+    ],
+    "hard": [
+        "顶住了！你真的很棒，继续加油！",
+        "啃下硬骨头啦！再接再厉！",
+        "不错不错，多练一次就彻底牢了！",
+    ],
+    "again": [
+        "没关系！再来一次，加油，你一定行！",
+        "别灰心！再瞄一眼，下回稳稳拿下！",
+        "小插曲而已！重整旗鼓，继续加油！",
+    ],
+    "milestone": [
+        "哇！连胜 {n} 题了！你也太棒了吧！",
+        "连对 {n} 个啦！状态炸裂，继续冲呀！",
+    ],
+}
+
+_SPOKEN_EN: Dict[str, list[str]] = {
+    "easy": [
+        "Woohoo! You're amazing! Instant recall!",
+        "Boom! Nailed it in one second!",
+        "Whoa, effortless! You crushed that one!",
+    ],
+    "good": [
+        "Awesome job! Keep it going!",
+        "You're doing great! Way to go!",
+        "Sweet! That memory trace is locked in!",
+        "Nice one! Keep up the momentum!",
+    ],
+    "hard": [
+        "Way to push through! You've got this!",
+        "Tough card down! Keep going, you're doing great!",
+    ],
+    "again": [
+        "No worries! Try again, you've got this!",
+        "All good! One fresh look and you'll nail it next time!",
+        "Shake it off! Keep going, you can do it!",
+    ],
+    "milestone": [
+        "Whoa, {n} in a row! You're on fire!",
+        "Yes! {n} straight! You are unstoppable!",
+    ],
+}
+
+
+def pick_spoken_line(pack: str, ease: int, combo: int) -> Tuple[str, str, int]:
+    """Pick an expressive colloquial phrase, voice name, and rate for macOS `say`."""
+    is_zh = pack == "voice_zh"
+    bank = _SPOKEN_ZH if is_zh else _SPOKEN_EN
+    e = int(ease or 3)
+    c = int(combo or 0)
+    if e >= 3 and c > 0 and c % 5 == 0:
+        line = random.choice(bank["milestone"]).format(n=c)
+    elif e == 4:
+        line = random.choice(bank["easy"])
+    elif e == 3:
+        line = random.choice(bank["good"])
+    elif e == 2:
+        line = random.choice(bank["hard"])
+    else:
+        line = random.choice(bank["again"])
+
+    if is_zh:
+        voice = "Tingting"
+        rate = 228 if e >= 3 else 208
+    else:
+        voice = "Samantha"
+        rate = 215 if e >= 3 else 196
+    return line, voice, rate
+
+
+_AUDIO_EXTS = (".mp3", ".wav", ".ogg", ".m4a")
+
+
+def get_custom_voice_root() -> Optional[str]:
+    """Return `<profile>/SynapsePro_Data/custom_praise_voices` if profile is open."""
+    try:
+        from aqt import mw
+        if mw and getattr(mw, "pm", None) and mw.pm.profileFolder():
+            return os.path.join(mw.pm.profileFolder(), "SynapsePro_Data", "custom_praise_voices")
+    except Exception:
+        pass
+    return None
+
+
+def open_custom_voice_folder() -> None:
+    """Create and open the user's custom praise voice pack folder in the OS file browser."""
+    root = get_custom_voice_root()
+    if not root:
+        return
+    try:
+        for sub in ("zh", "en"):
+            os.makedirs(os.path.join(root, sub), exist_ok=True)
+        readme = os.path.join(root, "README.txt")
+        if not os.path.exists(readme):
+            with open(readme, "w", encoding="utf-8") as f:
+                f.write(
+                    "Place custom .mp3/.wav/.ogg voice clips into zh/ or en/.\n"
+                    "Optional filename prefixes: easy_, good_, hard_, again_, milestone_\n"
+                )
+        if sys.platform == "darwin":
+            subprocess.Popen(["open", root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        elif os.name == "nt":
+            os.startfile(root)  # type: ignore[attr-defined]
+        else:
+            subprocess.Popen(["xdg-open", root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception as exc:
+        print(f"SynapsePro: open custom voice folder failed: {exc}")
+
+
+def _pick_from_folder(folder: str, prefix: str) -> Optional[str]:
+    global _last_clip_path
+    if not folder or not os.path.isdir(folder):
+        return None
+    files = sorted(
+        os.path.join(folder, fn)
+        for fn in os.listdir(folder)
+        if fn.lower().endswith(_AUDIO_EXTS) and not fn.startswith(".")
+    )
+    if not files:
+        return None
+    matched = [p for p in files if os.path.basename(p).startswith(prefix)]
+    pool = matched or files
+    if len(pool) > 1:
+        no_rep = [p for p in pool if p != _last_clip_path]
+        if no_rep:
+            pool = no_rep
+    choice = random.choice(pool)
+    _last_clip_path = choice
+    return choice
+
+
+def pick_bundled_clip(pack: str, ease: int, combo: int) -> Optional[str]:
+    """Pick custom user praise clip (priority) or bundled open-licensed clip."""
+    sub = "zh" if pack == "voice_zh" else ("en" if pack == "voice_en" else "")
+    if not sub:
+        return None
+    e = int(ease or 3)
+    c = int(combo or 0)
+    if e >= 3 and c > 0 and c % 5 == 0:
+        prefix = "milestone_"
+    elif e == 4:
+        prefix = "easy_"
+    elif e == 3:
+        prefix = "good_"
+    elif e == 2:
+        prefix = "hard_"
+    else:
+        prefix = "again_"
+
+    custom_root = get_custom_voice_root()
+    if custom_root:
+        custom_hit = _pick_from_folder(os.path.join(custom_root, sub), prefix)
+        if custom_hit:
+            return custom_hit
+    return _pick_from_folder(os.path.join(_VOICE_DIR, sub), prefix)
+
+
+def _play_audio_file(path: str, volume: int) -> None:
+    global _active_voice_proc
+    try:
+        if sys.platform == "darwin":
+            vol_float = round(max(0.05, min(1.4, (float(volume) / 100.0) * 1.15)), 2)
+            with _voice_lock:
+                if _active_voice_proc is not None and _active_voice_proc.poll() is None:
+                    try:
+                        _active_voice_proc.terminate()
+                    except Exception:
+                        pass
+                _active_voice_proc = subprocess.Popen(
+                    ["afplay", "-v", str(vol_float), path],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+        else:
+            from aqt import mw
+            def _play_anki():
+                try:
+                    from aqt.sound import av_player
+                    av_player.play_file(path)
+                except Exception:
+                    pass
+            if mw and hasattr(mw, "taskman") and hasattr(mw.taskman, "run_on_main"):
+                mw.taskman.run_on_main(_play_anki)
+    except Exception as exc:
+        print(f"SynapsePro: praise audio play error: {exc}")
+
+
+def _speak_worker(line: str, voice: str, rate: int, volume: int) -> None:
+    try:
+        cache_dir = os.path.join(tempfile.gettempdir(), "synapse_praise_voice_v1")
+        os.makedirs(cache_dir, exist_ok=True)
+        key = hashlib.sha1(f"{voice}|{rate}|{line}".encode("utf-8")).hexdigest()[:16]
+        wav_path = os.path.join(cache_dir, f"{key}.aiff")
+        if not os.path.isfile(wav_path) or os.path.getsize(wav_path) < 128:
+            tmp_path = wav_path + f".{os.getpid()}.tmp.aiff"
+            res = subprocess.run(
+                ["say", "-v", voice, "-r", str(rate), "-o", tmp_path, line],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=8,
+            )
+            if res.returncode == 0 and os.path.isfile(tmp_path) and os.path.getsize(tmp_path) >= 128:
+                os.replace(tmp_path, wav_path)
+            else:
+                try:
+                    if os.path.exists(tmp_path):
+                        os.remove(tmp_path)
+                except OSError:
+                    pass
+                return
+
+        _play_audio_file(wav_path, volume)
+    except Exception as exc:
+        print(f"SynapsePro: praise voice error: {exc}")
+
+
+def speak_encouragement(pack: str, ease: int, combo: int, volume: int) -> None:
+    """Play custom/open-licensed AI voice clip (or macOS `say` fallback) cleanly."""
+    if pack not in ("voice_zh", "voice_en"):
+        return
+    vol = max(0, min(100, int(volume if volume is not None else 70)))
+    if vol <= 0:
+        return
+    clip = pick_bundled_clip(pack, ease, combo)
+    if clip and os.path.isfile(clip):
+        threading.Thread(
+            target=_play_audio_file,
+            args=(clip, vol),
+            daemon=True,
+            name="SynapsePro-PraiseVoice",
+        ).start()
+        return
+    if sys.platform != "darwin":
+        return
+    line, voice, rate = pick_spoken_line(pack, ease, combo)
+    threading.Thread(
+        target=_speak_worker,
+        args=(line, voice, rate, vol),
+        daemon=True,
+        name="SynapsePro-PraiseVoice",
+    ).start()
+
+
+def _parse_hex_rgb(hex_color: str, fallback: tuple[int, int, int] = (97, 153, 113)) -> tuple[int, int, int]:
+    if isinstance(hex_color, str):
+        m = _HEX_RE.match(hex_color.strip())
+        if m:
+            raw = m.group(1)
+            return int(raw[0:2], 16), int(raw[2:4], 16), int(raw[4:6], 16)
+    return fallback
+
+
+def _safe_hex(hex_color: str, fallback: str) -> str:
+    if isinstance(hex_color, str) and _HEX_RE.match(hex_color.strip()):
+        return hex_color.strip().upper()
+    return fallback
+
+
+def build_reviewer_head(
+    accent_hex: str,
+    accent_bright_hex: str,
+    settings: Dict[str, Any],
+) -> str:
+    """Return <style> for Reviewer fireworks canvas, whisper text, and corner pill."""
+    accent = _safe_hex(accent_hex, "#619971")
+    accent_bright = _safe_hex(accent_bright_hex, "#8FD4A4")
+    r, g, b = _parse_hex_rgb(accent)
+    br, bg_c, bb = _parse_hex_rgb(accent_bright)
+
+    return f"""<style id="synapse-mygo-fireworks-css">
+#mygo-fw-canvas {{
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+  display: block;
+}}
+#mygo-encourage-toast {{
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translate(-50%, 6px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9997;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-size: 12.5px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(42, 68, 49, 0.78);
+  text-shadow: 0 1px 6px rgba(242, 236, 224, 0.92);
+  white-space: nowrap;
+  will-change: opacity, transform;
+}}
+html.night-mode #mygo-encourage-toast,
+body.nightMode #mygo-encourage-toast,
+body.night_mode #mygo-encourage-toast {{
+  color: rgba(235, 229, 214, 0.80);
+  text-shadow: 0 1px 8px rgba(13, 16, 24, 0.90);
+}}
+@keyframes mygo-whisper-drift {{
+  0% {{
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }}
+  22% {{
+    opacity: 0.86;
+    transform: translate(-50%, 0);
+  }}
+  58% {{
+    opacity: 0.78;
+    transform: translate(-50%, -4px);
+  }}
+  100% {{
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }}
+}}
+#mygo-encourage-toast.whisper {{
+  animation: mygo-whisper-drift 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}}
+#mygo-encourage-toast .fw-spark {{
+  color: rgba(196, 138, 60, 0.85);
+  font-size: 11px;
+}}
+html.night-mode #mygo-encourage-toast .fw-spark,
+body.nightMode #mygo-encourage-toast .fw-spark,
+body.night_mode #mygo-encourage-toast .fw-spark {{
+  color: rgba(245, 213, 138, 0.88);
+}}
+#mygo-encourage-toast .fw-combo {{
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 0 4px;
+  opacity: 0.78;
+  color: {accent};
+  font-variant-numeric: tabular-nums;
+}}
+html.night-mode #mygo-encourage-toast .fw-combo,
+body.nightMode #mygo-encourage-toast .fw-combo,
+body.night_mode #mygo-encourage-toast .fw-combo {{
+  color: #F5D58A;
+}}
+
+/* Unobtrusive Reviewer Fireworks Control Pill */
+#mygo-fw-ctl {{
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  z-index: 9999;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  user-select: none;
+}}
+#mygo-fw-pill {{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 29px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(165, 158, 142, 0.34);
+  background: rgba(253, 252, 249, 0.74);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 6px 18px -4px rgba(30, 34, 28, 0.16);
+  color: #2B2D29;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.18s ease;
+}}
+html.night-mode #mygo-fw-pill,
+body.nightMode #mygo-fw-pill,
+body.night_mode #mygo-fw-pill {{
+  background: rgba(22, 24, 31, 0.74);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 22px -4px rgba(0, 0, 0, 0.60);
+  color: #ECEBE6;
+}}
+#mygo-fw-pill:hover {{
+  transform: translateY(-1px);
+  border-color: rgba({r}, {g}, {b}, 0.52);
+}}
+#mygo-fw-pill .fw-dot {{
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #F5D58A;
+  box-shadow: 0 0 8px rgba(245, 213, 138, 0.75);
+}}
+#mygo-fw-pill.off .fw-dot {{
+  background: #8E9088;
+  box-shadow: none;
+}}
+#mygo-fw-pop {{
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: 37px;
+  width: 242px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(165, 158, 142, 0.34);
+  background: rgba(253, 252, 249, 0.90);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 16px 38px -8px rgba(30, 34, 28, 0.24);
+  color: #1C1D1B;
+}}
+html.night-mode #mygo-fw-pop,
+body.nightMode #mygo-fw-pop,
+body.night_mode #mygo-fw-pop {{
+  background: rgba(20, 22, 29, 0.92);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 18px 42px -8px rgba(0, 0, 0, 0.74);
+  color: #ECEBE6;
+}}
+#mygo-fw-pop.open {{
+  display: block;
+}}
+.fw-sec-label {{
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  opacity: 0.62;
+  margin: 8px 0 5px;
+}}
+.fw-sec-label:first-child {{
+  margin-top: 0;
+}}
+.fw-row {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}}
+.fw-chip-grid {{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-bottom: 8px;
+}}
+.fw-btn {{
+  border: 1px solid rgba(140, 134, 120, 0.24);
+  background: rgba(255, 255, 255, 0.48);
+  color: inherit;
+  border-radius: 8px;
+  padding: 5px 6px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}}
+html.night-mode .fw-btn,
+body.nightMode .fw-btn,
+body.night_mode .fw-btn {{
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.11);
+}}
+.fw-btn.on {{
+  background: rgba({r}, {g}, {b}, 0.18) !important;
+  border-color: {accent} !important;
+  color: {accent} !important;
+}}
+html.night-mode .fw-btn.on,
+body.nightMode .fw-btn.on,
+body.night_mode .fw-btn.on {{
+  background: rgba({br}, {bg_c}, {bb}, 0.20) !important;
+  border-color: {accent_bright} !important;
+  color: {accent_bright} !important;
+}}
+.fw-vol-wrap {{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 9px;
+  font-size: 11px;
+}}
+.fw-vol-wrap input[type="range"] {{
+  flex: 1;
+  accent-color: {accent};
+}}
+.fw-test-btn {{
+  width: 100%;
+  border: none;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+  cursor: pointer;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, {accent}, {accent_bright});
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 14px -4px rgba({r}, {g}, {b}, 0.50);
+}}
+.fw-test-btn:hover {{
+  filter: brightness(1.06);
+}}
+</style>"""
+
+
+def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
+    """Return <script> implementing Reviewer Fireworks, Sound/Voice & Whisper Text."""
+    r, g, b = _parse_hex_rgb(accent_hex)
+    zh = is_zh_lang(settings)
+    if zh:
+        labels = {
+            "dialogAria": "复习鼓励设置",
+            "title": "烟花与鼓励",
+            "on": "已开启",
+            "off": "已关闭",
+            "textLabel": "鼓励文字",
+            "textOn": "显示",
+            "textOff": "隐藏（仅声音）",
+            "soundSec": "选择夸夸语音 / 音效",
+            "snd_voice_zh": "中文夸夸",
+            "snd_voice_en": "英文夸夸",
+            "snd_chime": "风铃",
+            "snd_firework": "烟花",
+            "snd_mute": "静音",
+            "triggerSec": "触发时机",
+            "mode_smart": "好/简单放烟花",
+            "mode_all": "每次都放烟花",
+            "volume": "音量",
+            "testBtn": "✦ 试听鼓励 · 放烟花",
+            "customVoicesBtn": "自定义语音包目录",
+            "pillTitle": "烟花、语音与鼓励文字设置",
+            "pillText": "✦ 鼓励",
+            "streakPrefix": "连胜 ",
+            "milestoneTpl": "连胜 {n} 题！你太棒了！",
+        }
+        phrases = {
+            "good": [
+                "你太棒了！",
+                "太好了！再接再厉！",
+                "稳稳拿捏，继续冲！",
+                "干得漂亮！",
+            ],
+            "easy": [
+                "你太棒了 · 秒答！",
+                "哇，太轻松了！",
+                "直接秒杀，太强了！",
+            ],
+            "hard": [
+                "顶住了！你真的很棒",
+                "再接再厉，加油！",
+            ],
+            "again": [
+                "没关系，继续加油！",
+                "再来一次，你一定行！",
+            ],
+        }
+    else:
+        labels = {
+            "dialogAria": "Reviewer encouragement settings",
+            "title": "Fireworks & Praise",
+            "on": "On",
+            "off": "Off",
+            "textLabel": "Praise Text",
+            "textOn": "Show",
+            "textOff": "Hidden",
+            "soundSec": "Voice / Sound Effect",
+            "snd_voice_zh": "CN Voice",
+            "snd_voice_en": "EN Voice",
+            "snd_chime": "Chime",
+            "snd_firework": "Burst",
+            "snd_mute": "Mute",
+            "triggerSec": "Trigger",
+            "mode_smart": "Good / Easy",
+            "mode_all": "Every Answer",
+            "volume": "Vol",
+            "testBtn": "✦ Test · Praise & Firework",
+            "customVoicesBtn": "Custom Voice Folder",
+            "pillTitle": "Fireworks, spoken praise & text settings",
+            "pillText": "✦ Praise",
+            "streakPrefix": "Streak ",
+            "milestoneTpl": "{n} in a row! You're on fire!",
+        }
+        phrases = {
+            "good": [
+                "Awesome job!",
+                "You're doing great!",
+                "Way to go — keep going!",
+                "Nice one!",
+            ],
+            "easy": [
+                "You're amazing! Instant recall!",
+                "Nailed it!",
+                "Boom! Effortless!",
+            ],
+            "hard": [
+                "Way to push through!",
+                "You've got this — keep going!",
+            ],
+            "again": [
+                "No worries, keep going!",
+                "Try again, you've got this!",
+            ],
+        }
+
+    cfg = json.dumps({
+        "enabled": bool(settings.get("mygo_fireworks_enabled", True)),
+        "textEnabled": bool(settings.get("mygo_fireworks_text_enabled", True)),
+        "sound": _normalize_sound(settings.get("mygo_fireworks_sound", "chime"), zh),
+        "volume": max(0, min(100, int(settings.get("mygo_fireworks_volume", 70)))),
+        "mode": str(settings.get("mygo_fireworks_mode", "smart") or "smart"),
+        "rgb": [r, g, b],
+        "labels": labels,
+        "phrases": phrases,
+    }, ensure_ascii=False)
+
+    return f"""<script id="synapse-mygo-fireworks-script">
+(function(cfg) {{
+  if (window.__mygoFireworksMounted) {{
+    if (window.__mygoFireworksSyncCfg) window.__mygoFireworksSyncCfg(cfg);
+    return;
+  }}
+  window.__mygoFireworksMounted = true;
+
+  var VALID_SND = {{ voice_zh: 1, voice_en: 1, chime: 1, firework: 1, mute: 1 }};
+  var STORE_KEY = 'mygo_fw_prefs';
+  var prefs = {{
+    enabled: !!cfg.enabled,
+    textEnabled: cfg.textEnabled !== false,
+    sound: VALID_SND[cfg.sound] ? cfg.sound : 'chime',
+    volume: typeof cfg.volume === 'number' ? cfg.volume : 70,
+    mode: cfg.mode || 'smart'
+  }};
+  try {{
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (saved && typeof saved === 'object') {{
+      if (typeof saved.enabled === 'boolean') prefs.enabled = saved.enabled;
+      if (typeof saved.textEnabled === 'boolean') prefs.textEnabled = saved.textEnabled;
+      if (saved.sound && VALID_SND[saved.sound]) prefs.sound = saved.sound;
+      if (typeof saved.volume === 'number') prefs.volume = saved.volume;
+      if (saved.mode === 'smart' || saved.mode === 'all') prefs.mode = saved.mode;
+    }}
+  }} catch (e) {{}}
+
+  function persistPrefs() {{
+    try {{ localStorage.setItem(STORE_KEY, JSON.stringify(prefs)); }} catch (e) {{}}
+    if (window.pycmd) {{
+      try {{
+        window.pycmd('pycmd:synapsepro:mygo_fw:' + JSON.stringify(prefs));
+      }} catch (e) {{}}
+    }}
+  }}
+
+  var canvas = document.createElement('canvas');
+  canvas.id = 'mygo-fw-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+  var ctx = canvas.getContext('2d', {{ alpha: true }});
+
+  var toast = document.createElement('div');
+  toast.id = 'mygo-encourage-toast';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+  document.body.appendChild(toast);
+
+  var L = cfg.labels || {{}};
+  var P = cfg.phrases || {{}};
+
+  var ctl = document.createElement('div');
+  ctl.id = 'mygo-fw-ctl';
+  ctl.innerHTML =
+    '<div id="mygo-fw-pop" role="dialog" aria-label="' + (L.dialogAria || 'Fireworks Settings') + '">' +
+      '<div class="fw-row">' +
+        '<span style="font-size:12px;font-weight:700;">' + (L.title || 'Fireworks & Praise') + '</span>' +
+        '<button type="button" class="fw-btn" id="fw-enable-btn" style="min-width:56px;"></button>' +
+      '</div>' +
+      '<div class="fw-row">' +
+        '<span style="font-size:11px;font-weight:600;opacity:0.82;">' + (L.textLabel || 'Praise Text') + '</span>' +
+        '<button type="button" class="fw-btn" id="fw-text-btn" style="min-width:84px;"></button>' +
+      '</div>' +
+      '<div class="fw-sec-label">' + (L.soundSec || 'Voice / Sound') + '</div>' +
+      '<div class="fw-chip-grid">' +
+        '<button type="button" class="fw-btn fw-snd" data-snd="voice_zh">' + (L.snd_voice_zh || 'CN Voice') + '</button>' +
+        '<button type="button" class="fw-btn fw-snd" data-snd="voice_en">' + (L.snd_voice_en || 'EN Voice') + '</button>' +
+        '<button type="button" class="fw-btn fw-snd" data-snd="chime">' + (L.snd_chime || 'Chime') + '</button>' +
+        '<button type="button" class="fw-btn fw-snd" data-snd="firework">' + (L.snd_firework || 'Burst') + '</button>' +
+        '<button type="button" class="fw-btn fw-snd" data-snd="mute">' + (L.snd_mute || 'Mute') + '</button>' +
+      '</div>' +
+      '<div class="fw-sec-label">' + (L.triggerSec || 'Trigger') + '</div>' +
+      '<div class="fw-row">' +
+        '<button type="button" class="fw-btn fw-mode" data-mode="smart" style="flex:1;">' + (L.mode_smart || 'Good / Easy') + '</button>' +
+        '<button type="button" class="fw-btn fw-mode" data-mode="all" style="flex:1;">' + (L.mode_all || 'Every Answer') + '</button>' +
+      '</div>' +
+      '<div class="fw-vol-wrap">' +
+        '<span style="opacity:0.7;">' + (L.volume || 'Vol') + '</span>' +
+        '<input type="range" id="fw-vol-slider" min="0" max="100" value="70">' +
+        '<span id="fw-vol-txt" style="min-width:30px;text-align:right;font-variant-numeric:tabular-nums;">70%</span>' +
+      '</div>' +
+      '<button type="button" class="fw-test-btn" id="fw-test-btn">' + (L.testBtn || '✦ Test') + '</button>' +
+      '<button type="button" class="fw-btn" id="fw-custom-voices-btn" style="width:100%;margin-top:6px;">' + (L.customVoicesBtn || 'Custom Voice Folder') + '</button>' +
+    '</div>' +
+    '<button type="button" id="mygo-fw-pill" title="' + (L.pillTitle || 'Fireworks settings') + '"><span class="fw-dot"></span><span>' + (L.pillText || '✦ Praise') + '</span></button>';
+  document.body.appendChild(ctl);
+
+  var pill = document.getElementById('mygo-fw-pill');
+  var pop = document.getElementById('mygo-fw-pop');
+  var enableBtn = document.getElementById('fw-enable-btn');
+  var textBtn = document.getElementById('fw-text-btn');
+  var volSlider = document.getElementById('fw-vol-slider');
+  var volTxt = document.getElementById('fw-vol-txt');
+  var testBtn = document.getElementById('fw-test-btn');
+
+  function syncUI() {{
+    pill.classList.toggle('off', !prefs.enabled);
+    enableBtn.textContent = prefs.enabled ? (L.on || 'On') : (L.off || 'Off');
+    enableBtn.classList.toggle('on', prefs.enabled);
+    if (textBtn) {{
+      textBtn.textContent = prefs.textEnabled ? (L.textOn || 'Show') : (L.textOff || 'Hidden');
+      textBtn.classList.toggle('on', prefs.textEnabled);
+    }}
+    Array.prototype.forEach.call(ctl.querySelectorAll('.fw-snd'), function(b) {{
+      b.classList.toggle('on', b.dataset.snd === prefs.sound);
+    }});
+    Array.prototype.forEach.call(ctl.querySelectorAll('.fw-mode'), function(b) {{
+      b.classList.toggle('on', b.dataset.mode === prefs.mode);
+    }});
+    volSlider.value = prefs.volume;
+    volTxt.textContent = prefs.volume + '%';
+  }}
+  syncUI();
+
+  window.__mygoFireworksSyncCfg = function(nextCfg) {{
+    if (!nextCfg) return;
+    prefs.enabled = !!nextCfg.enabled;
+    prefs.textEnabled = nextCfg.textEnabled !== false;
+    prefs.sound = (nextCfg.sound && VALID_SND[nextCfg.sound]) ? nextCfg.sound : prefs.sound;
+    prefs.volume = typeof nextCfg.volume === 'number' ? nextCfg.volume : prefs.volume;
+    prefs.mode = nextCfg.mode || prefs.mode;
+    syncUI();
+  }};
+
+  pill.addEventListener('click', function(e) {{
+    e.stopPropagation();
+    pop.classList.toggle('open');
+  }});
+  pop.addEventListener('click', function(e) {{ e.stopPropagation(); }});
+  document.addEventListener('click', function() {{ pop.classList.remove('open'); }});
+
+  enableBtn.addEventListener('click', function() {{
+    prefs.enabled = !prefs.enabled;
+    syncUI();
+    persistPrefs();
+  }});
+  if (textBtn) {{
+    textBtn.addEventListener('click', function() {{
+      prefs.textEnabled = !prefs.textEnabled;
+      if (!prefs.textEnabled) {{
+        toast.classList.remove('whisper');
+        toast.innerHTML = '';
+      }}
+      syncUI();
+      persistPrefs();
+    }});
+  }}
+  Array.prototype.forEach.call(ctl.querySelectorAll('.fw-snd'), function(b) {{
+    b.addEventListener('click', function() {{
+      prefs.sound = b.dataset.snd;
+      syncUI();
+      persistPrefs();
+      playSound(prefs.sound, 3, 1, true);
+    }});
+  }});
+  Array.prototype.forEach.call(ctl.querySelectorAll('.fw-mode'), function(b) {{
+    b.addEventListener('click', function() {{
+      prefs.mode = b.dataset.mode;
+      syncUI();
+      persistPrefs();
+    }});
+  }});
+  volSlider.addEventListener('input', function() {{
+    prefs.volume = +this.value;
+    volTxt.textContent = prefs.volume + '%';
+  }});
+  volSlider.addEventListener('change', function() {{
+    prefs.volume = +this.value;
+    persistPrefs();
+    playSound(prefs.sound, 3, 1, true);
+  }});
+  testBtn.addEventListener('click', function() {{
+    triggerFirework(4, 5, true);
+  }});
+  var customVoicesBtn = document.getElementById('fw-custom-voices-btn');
+  if (customVoicesBtn) {{
+    customVoicesBtn.addEventListener('click', function() {{
+      if (window.pycmd) {{
+        try {{ window.pycmd('pycmd:synapsepro:mygo_fw_open_voices'); }} catch (e) {{}}
+      }}
+    }});
+  }}
+
+  /* ── Web Audio Sound Synths (Chime & Firework) + Python Spoken Voice Bridge ── */
+  var audioCtx = null;
+  function getAudioCtx() {{
+    if (!audioCtx) {{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }}
+    if (audioCtx && audioCtx.state === 'suspended') {{
+      audioCtx.resume().catch(function() {{}});
+    }}
+    return audioCtx;
+  }}
+
+  function playTone(ac, freq, type, startTime, dur, peakGain, endFreq) {{
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+    if (endFreq) {{
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + dur);
+    }}
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peakGain), startTime + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(startTime);
+    osc.stop(startTime + dur + 0.02);
+  }}
+
+  function playNoiseBurst(ac, startTime, dur, filterFreq, qVal, peakGain, bandType) {{
+    var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+    var buf = ac.createBuffer(1, len, ac.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    var src = ac.createBufferSource();
+    src.buffer = buf;
+    var flt = ac.createBiquadFilter();
+    flt.type = bandType || 'bandpass';
+    flt.frequency.setValueAtTime(filterFreq, startTime);
+    flt.Q.setValueAtTime(qVal || 1.2, startTime);
+    var gain = ac.createGain();
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peakGain), startTime + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+    src.connect(flt);
+    flt.connect(gain);
+    gain.connect(ac.destination);
+    src.start(startTime);
+    src.stop(startTime + dur + 0.02);
+  }}
+
+  function playSound(pack, ease, combo, fromPreview) {{
+    if (pack === 'mute' || prefs.volume <= 0) return;
+    if (pack === 'voice_zh' || pack === 'voice_en') {{
+      if (fromPreview && window.pycmd) {{
+        try {{
+          window.pycmd('pycmd:synapsepro:mygo_fw_speak:' + JSON.stringify({{
+            sound: pack, ease: ease, combo: combo, volume: prefs.volume
+          }}));
+        }} catch (e) {{}}
+      }}
+      return;
+    }}
+    var ac = getAudioCtx();
+    if (!ac) return;
+    var vol = (prefs.volume / 100) * 0.24;
+    var now = ac.currentTime + 0.01;
+    var lift = ease === 4 ? 1.122 : (ease === 1 ? 0.89 : 1.0);
+
+    if (pack === 'chime') {{
+      var notes = ease === 1 ? [440, 523.25] : [587.33 * lift, 783.99 * lift, 1046.5 * lift];
+      for (var i = 0; i < notes.length; i++) {{
+        playTone(ac, notes[i], 'sine', now + i * 0.07, 0.55, vol * 0.8);
+        playTone(ac, notes[i] * 2.0, 'triangle', now + i * 0.07, 0.28, vol * 0.18);
+      }}
+    }} else if (pack === 'firework') {{
+      playNoiseBurst(ac, now, 0.22, 950 * lift, 1.5, vol * 0.55, 'bandpass');
+      playTone(ac, 140 * lift, 'sine', now + 0.16, 0.28, vol * 0.9, 48);
+      playNoiseBurst(ac, now + 0.17, 0.42, 2600, 0.8, vol * 0.75, 'highpass');
+      if (ease >= 3 || combo >= 3) {{
+        playNoiseBurst(ac, now + 0.30, 0.28, 3400, 1.0, vol * 0.45, 'highpass');
+      }}
+    }}
+  }}
+
+  /* ── Canvas Fireworks Physics (0% CPU when idle) ── */
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  var vw = 1, vh = 1;
+  function resize() {{
+    vw = Math.max(1, window.innerWidth);
+    vh = Math.max(1, window.innerHeight);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }}
+  resize();
+  window.addEventListener('resize', resize, {{ passive: true }});
+
+  var rockets = [];
+  var particles = [];
+  var rafId = 0;
+  var lastT = 0;
+
+  function isNightMode() {{
+    return document.documentElement.classList.contains('night-mode') ||
+           document.body.classList.contains('nightMode') ||
+           document.body.classList.contains('night_mode');
+  }}
+
+  var DAY_PALETTE = [
+    '#C68B2C',
+    '#C85A4A',
+    '#3F875D',
+    '#3D6FA6',
+    '#9B5EA8',
+    'rgb(' + cfg.rgb[0] + ',' + cfg.rgb[1] + ',' + cfg.rgb[2] + ')'
+  ];
+  var NIGHT_PALETTE = [
+    '#F5D58A',
+    '#FF70A6',
+    '#8FD4A4',
+    '#6BC5F0',
+    '#FFB35C',
+    '#C77DFF'
+  ];
+  function getPalette() {{
+    return isNightMode() ? NIGHT_PALETTE : DAY_PALETTE;
+  }}
+
+  function spawnBurst(x, y, count, speedScale) {{
+    var pal = getPalette();
+    var baseColor = pal[Math.floor(Math.random() * pal.length)];
+    var altColor = pal[Math.floor(Math.random() * pal.length)];
+    for (var i = 0; i < count; i++) {{
+      var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
+      var spd = (110 + Math.random() * 190) * speedScale;
+      particles.push({{
+        x: x, y: y,
+        px: x, py: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 24,
+        r: 1.6 + Math.random() * 1.9,
+        life: 1.0,
+        decay: 0.72 + Math.random() * 0.45,
+        color: i % 3 === 0 ? altColor : baseColor,
+        twinkle: Math.random() * Math.PI * 2
+      }});
+    }}
+  }}
+
+  function spawnRocket(targetX, targetY, count, speedScale) {{
+    var pal = getPalette();
+    rockets.push({{
+      x: targetX + (Math.random() - 0.5) * 50,
+      y: vh - 20,
+      tx: targetX,
+      ty: targetY,
+      vx: (Math.random() - 0.5) * 40,
+      vy: -(480 + Math.random() * 180),
+      count: count,
+      speedScale: speedScale,
+      color: pal[Math.floor(Math.random() * pal.length)]
+    }});
+  }}
+
+  function tick(now) {{
+    var dt = Math.min(0.04, Math.max(0.001, (now - (lastT || now)) / 1000));
+    lastT = now;
+    if (!ctx) {{ rafId = 0; return; }}
+    ctx.clearRect(0, 0, vw, vh);
+    var night = isNightMode();
+    ctx.save();
+    if (night) ctx.globalCompositeOperation = 'lighter';
+
+    for (var rIdx = rockets.length - 1; rIdx >= 0; rIdx--) {{
+      var rk = rockets[rIdx];
+      var ox = rk.x, oy = rk.y;
+      rk.x += (rk.tx - rk.x) * Math.min(1, dt * 4.5);
+      rk.y += rk.vy * dt;
+      rk.vy += 260 * dt;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(rk.x, rk.y);
+      ctx.strokeStyle = rk.color;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      if (rk.y <= rk.ty || rk.vy >= -40) {{
+        spawnBurst(rk.x, rk.y, rk.count, rk.speedScale);
+        rockets.splice(rIdx, 1);
+      }}
+    }}
+
+    for (var i = particles.length - 1; i >= 0; i--) {{
+      var p = particles[i];
+      p.px = p.x; p.py = p.y;
+      p.vx *= Math.pow(0.28, dt);
+      p.vy *= Math.pow(0.28, dt);
+      p.vy += 175 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= p.decay * dt;
+      if (p.life <= 0) {{ particles.splice(i, 1); continue; }}
+      var alpha = Math.max(0, Math.min(1, p.life)) * (0.72 + 0.28 * Math.sin(now * 0.018 + p.twinkle));
+      ctx.globalAlpha = alpha * 0.55;
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = p.r * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(p.px, p.py);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }}
+    ctx.restore();
+    ctx.globalAlpha = 1.0;
+
+    if (rockets.length > 0 || particles.length > 0) {{
+      rafId = requestAnimationFrame(tick);
+    }} else {{
+      rafId = 0;
+      ctx.clearRect(0, 0, vw, vh);
+    }}
+  }}
+
+  function ensureLoop() {{
+    if (!rafId) {{
+      lastT = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }}
+  }}
+
+  var PHRASES_GOOD = P.good || ['Awesome job!'];
+  var PHRASES_EASY = P.easy || ['You are amazing!'];
+  var PHRASES_HARD = P.hard || ['Keep going!'];
+  var PHRASES_AGAIN = P.again || ['Try again, you have got this!'];
+
+  var toastTimer = null;
+  function showToast(msg, combo) {{
+    if (!prefs.textEnabled) {{
+      toast.classList.remove('whisper');
+      toast.innerHTML = '';
+      return;
+    }}
+    var comboHtml = combo >= 3 ? '<span class="fw-combo">' + (L.streakPrefix || 'Streak ') + combo + '</span>' : '';
+    toast.classList.remove('whisper');
+    toast.innerHTML = '<span class="fw-spark">✦</span><span>' + msg + '</span>' + comboHtml;
+    void toast.offsetWidth;
+    toast.classList.add('whisper');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {{
+      toast.classList.remove('whisper');
+    }}, 1100);
+  }}
+
+  function pick(arr) {{
+    return arr[Math.floor(Math.random() * arr.length)];
+  }}
+
+  function triggerFirework(ease, combo, force) {{
+    if (!prefs.enabled && !force) return;
+    var e = Number(ease) || 3;
+    var c = Number(combo) || 0;
+    var fullBurst = (prefs.mode === 'all') || (e >= 3) || !!force;
+
+    if (e === 4) showToast(pick(PHRASES_EASY), c);
+    else if (e === 3) showToast(c > 0 && c % 5 === 0 ? (L.milestoneTpl || '{{n}} in a row!').replace('{{n}}', String(c)) : pick(PHRASES_GOOD), c);
+    else if (e === 2) showToast(pick(PHRASES_HARD), 0);
+    else showToast(pick(PHRASES_AGAIN), 0);
+
+    playSound(prefs.sound, e, c, !!force);
+
+    if (reduced) return;
+    if (fullBurst) {{
+      var bursts = e === 4 ? 3 : (c > 0 && c % 5 === 0 ? 3 : 2);
+      for (var b = 0; b < bursts; b++) {{
+        (function(idx) {{
+          setTimeout(function() {{
+            var tx = vw * (0.22 + Math.random() * 0.56);
+            var ty = vh * (0.16 + Math.random() * 0.26);
+            spawnRocket(tx, ty, e === 4 ? 46 : 36, e === 4 ? 1.08 : 0.95);
+            ensureLoop();
+          }}, idx * 140);
+        }})(b);
+      }}
+    }} else {{
+      spawnBurst(vw * 0.5, vh * 0.72, 14, 0.52);
+      ensureLoop();
+    }}
+  }}
+
+  window.__mygoFirework = function(ease, combo) {{
+    triggerFirework(ease, combo, false);
+  }};
+}})({cfg});
+</script>"""
+
+
+def on_answer_card(reviewer: Any, card: Any, ease: int, settings: Dict[str, Any]) -> None:
+    """Trigger celebratory fireworks, whisper text, & spoken praise on Reviewer answer."""
+    global _combo_count
+    if ease in (3, 4):
+        _combo_count += 1
+    elif ease == 1:
+        _combo_count = 0
+
+    if not settings.get("mygo_stage_enabled", True):
+        return
+    if not settings.get("mygo_fireworks_enabled", True):
+        return
+
+    sound = _normalize_sound(settings.get("mygo_fireworks_sound", "chime"), is_zh_lang(settings))
+    if sound in ("voice_zh", "voice_en"):
+        speak_encouragement(
+            sound,
+            int(ease),
+            int(_combo_count),
+            int(settings.get("mygo_fireworks_volume", 70) or 70),
+        )
+
+    web = getattr(reviewer, "web", None)
+    if web is None:
+        return
+    try:
+        web.eval(f"window.__mygoFirework && window.__mygoFirework({int(ease)}, {int(_combo_count)});")
+    except Exception as exc:
+        print(f"SynapsePro: MyGo fireworks eval failed: {exc}")
