@@ -2,6 +2,25 @@
 
 An atmospheric, distraction-free Anki 25.09+ / 26+ workspace combining visual serenity, Focus soundscapes, and high-efficiency review tools.
 
+## Screenshots & Highlights
+
+### 1. MyGo Atmosphere Stage & Unified Dashboard（主页流光烟雾舞台 × 统一学习仪表盘）
+- **Shader Fog, Glinting Embers & System-Audio Bass Reactivity**: Switch smoothly between *Partita (Warm Ink)*, *Greenwood Mist*, *Night Stage*, and *Minimal Paper* presets with optional macOS bass pulse.
+- **Scholar Ribbon + Study Plan 2.0**: Compact Rank / Streak / Daily Goal bar, Deck Rhythm progress bars, Daily Micro-Habits, Enhanced Multi-Column Deck Tree (`熟卡/巩固`), and integrated Review Heatmap.
+
+![Dashboard & MyGo Stage](docs/screenshots/dashboard_stage.jpg)
+
+### 2. Eye-Friendly Xuan Paper Desk, Concept Tags Sidebar & Praise Panel（昼夜护眼书桌 × 概念标签侧栏 × 鼓励语音面板）
+- **Full-Bleed Paper & Night Sky Desk**: Warm Xuan paper background (`#F2ECE0`) in Day mode and velvety deep night sky (`#0D1018`) in Night mode — high contrast, zero glare, full-width card layout.
+- **Auto-Fitting Concept Tags Sidebar & Quick Praise Controls**: Left hierarchical Concept Tags tree auto-fits to tag width (and locks after manual drag), paired with a compact popover supporting Chinese/English spoken praise, chimes, custom audio folder, and audio-only whisper toggle.
+
+![Reviewer Sanctuary & Praise Controls](docs/screenshots/reviewer_sanctuary.jpg)
+
+### 3. Celebratory Mineral/Luminous Fireworks（答题烟花与零干扰渐隐微光鼓励）
+- Subtle mineral-pigment fireworks burst gently across the study desk on Good/Easy answers (or every review), accompanied by brief fading whisper text and natural encouragement audio without breaking study flow.
+
+![Reviewer Fireworks](docs/screenshots/reviewer_fireworks.jpg)
+
 ## Key Features
 - **MyGo Atmosphere & Day/Night Review Desk**: Drifting volumetric shader fog, floating embers, warm eye-friendly Xuan paper in Day mode (`#F2ECE0`), deep starlight night sky in Night mode (`#0D1018`), and optional macOS system-audio bass pulse.
 - **Celebratory Fireworks & Whisper Praise**: Responsive fireworks with Day/Night mineral/luminous palettes, quick-fading zero-distraction whisper encouragement text (independently toggleable for audio-only mode), Web Audio chimes, built-in open-licensed Chinese/English spoken praise clips, plus a **Custom Voice Folder** (`SynapsePro_Data/custom_praise_voices/{zh,en}/`) for your own `.mp3`/`.wav`/`.ogg` clips.
