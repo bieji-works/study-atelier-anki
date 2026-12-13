@@ -188,6 +188,13 @@ def get_default_settings() -> Dict[str, Any]:
         "review_power_tools_enabled": True,
         "pomodoro_endel_sync": True,
         "layout_v2_migrated": True,
+        "ribbon_right_mode": "on_this_day",
+        "otd_note_source": "obsidian",
+        "otd_obsidian_dir": "",
+        "otd_extra_notes_dir": "",
+        "otd_ai_enabled": False,
+        "otd_ai_api_url": "https://api.openai.com/v1/chat/completions",
+        "otd_ai_model": "gpt-4o-mini",
     }
 
 # --- Custom solid background -------------------------------------------------
@@ -599,6 +606,31 @@ def run_onboarding_if_needed():
 def _apply_saved_settings(new_settings):
     """Persist the returned settings and refresh every affected piece of UI.
     Shared by the HTML settings dialog and the native fallback."""
+    otd_api_key = new_settings.pop("otd_ai_api_key", None)
+    if isinstance(otd_api_key, str):
+        try:
+            from . import on_this_day
+            if otd_api_key == "__CLEAR__":
+                on_this_day.save_ai_api_key("")
+            elif otd_api_key.strip():
+                on_this_day.save_ai_api_key(otd_api_key.strip())
+        except Exception as exc:
+            print(f"SynapsePro: save On This Day API key failed: {exc}")
+    otd_flomo_token = new_settings.pop("otd_flomo_mcp_token", None)
+    if isinstance(otd_flomo_token, str):
+        try:
+            from . import flomo_mcp
+            if otd_flomo_token == "__CLEAR__":
+                flomo_mcp.save_flomo_token("")
+            elif otd_flomo_token.strip():
+                flomo_mcp.save_flomo_token(otd_flomo_token.strip())
+        except Exception as exc:
+            print(f"SynapsePro: save Flomo MCP token failed: {exc}")
+    try:
+        from . import on_this_day
+        on_this_day.invalidate_cache()
+    except Exception:
+        pass
     if not new_settings.get("workspace_mindmap_tab", True) and not new_settings.get("workspace_roadmap_tab", True):
         new_settings["workspace_mindmap_tab"] = True
     addon_settings.update(new_settings); save_addon_settings()
@@ -621,6 +653,15 @@ def _apply_saved_settings(new_settings):
 
     # Apply new language setting live so subsequent UI uses it immediately.
     locales.USER_LANG = addon_settings.get("language", "auto")
+    try:
+        from . import on_this_day_window
+        from .mygo_stage import is_zh_lang
+        gm = getattr(mw, "gamification_manager", None)
+        on_this_day_window.refresh_side_window_if_open(
+            mw, addon_settings, streak=(gm.get_streak() if gm else 0), zh=is_zh_lang(addon_settings)
+        )
+    except Exception:
+        pass
     # Apply colour theme immediately so all widgets reflect the change.
     try:
         from .theme import set_active_theme, set_custom_theme_colors
@@ -1294,6 +1335,11 @@ def on_profile_close():
     cleanup_music_player()
     cleanup_mindmap_sidebar(); cleanup_notebook_sidebar()
     try:
+        from . import on_this_day_window
+        on_this_day_window.close_side_window()
+    except Exception:
+        pass
+    try:
         custom_background.cleanup()
     except Exception:
         pass
@@ -1449,7 +1495,7 @@ def render_all_deck_browser_widgets(deck_browser: DeckBrowser, content: DeckBrow
                 )
             except Exception as e: print(f"SynapsePro: stats widget render error: {e}")
         if display_settings.get("gamification_widgets_enabled", True) and gm:
-            try: gamification_html = gm.render_widgets_html()
+            try: gamification_html = gm.render_widgets_html(display_settings)
             except Exception as e: print(f"SynapsePro: gamification widget render error: {e}")
         plan_enabled = display_settings.get("study_plan_widget_enabled", True)
         fact_enabled = display_settings.get("daily_fact_widget_enabled", False)
@@ -1633,6 +1679,89 @@ def webview_did_receive_js_message(handled: bool, message: str, context: object)
                 QTimer.singleShot(0, show_configuration_dialog)
         except Exception as e:
             print(f"SynapsePro plan focus error: {e}")
+        return (True, None)
+    if cmd.startswith("on_this_day:"):
+        import urllib.parse as _up
+        gm = getattr(mw, "gamification_manager", None)
+        streak_now = gm.get_streak() if gm else 0
+        body = cmd[len("on_this_day:"):]
+        action, _sep, arg = body.partition(":")
+        try:
+            from . import on_this_day
+            from . import on_this_day_window
+            from .mygo_stage import is_zh_lang
+            zh_now = is_zh_lang(addon_settings)
+            if action == "open_window":
+                yr_val = None
+                if arg and arg.strip().isdigit():
+                    yr_val = int(arg.strip())
+                QTimer.singleShot(
+                    0,
+                    lambda y=yr_val, s=streak_now, z=zh_now: on_this_day_window.toggle_or_open_side_window(
+                        mw, addon_settings, save_addon_settings, streak=s, selected_year=y, zh=z
+                    ),
+                )
+            elif action == "open_obsidian":
+                ok = on_this_day.open_obsidian_file(_up.unquote(arg), addon_settings)
+                if not ok:
+                    tooltip(_("Could not open note in Obsidian"))
+            elif action == "open_url":
+                on_this_day.open_url(_up.unquote(arg))
+            elif action == "append_diary":
+                ok, info = on_this_day.append_to_today_diary(
+                    _up.unquote(arg), addon_settings, getattr(mw, "col", None), streak=streak_now
+                )
+                if ok:
+                    tooltip(_("Saved today's Anki stats & reflection to diary"))
+                    on_this_day_window.refresh_side_window_if_open(mw, addon_settings, streak=streak_now, zh=zh_now)
+                    if mw.state == "deckBrowser":
+                        mw.deckBrowser.refresh()
+                else:
+                    tooltip(_("Could not locate Obsidian diary folder — check Settings > Dashboard"))
+            elif action == "save_pin":
+                ok, _ = on_this_day.save_pin(_up.unquote(arg), source="ChatGPT")
+                if ok:
+                    on_this_day_window.refresh_side_window_if_open(mw, addon_settings, streak=streak_now, zh=zh_now)
+                    if mw.state == "deckBrowser":
+                        mw.deckBrowser.refresh()
+            elif action == "pin_clipboard":
+                ok, reason = on_this_day.pin_from_clipboard(source="ChatGPT")
+                if ok:
+                    tooltip(_("Pinned clipboard summary to On This Day"))
+                    on_this_day_window.refresh_side_window_if_open(mw, addon_settings, streak=streak_now, zh=zh_now)
+                    if mw.state == "deckBrowser":
+                        mw.deckBrowser.refresh()
+                elif reason == "still_prompt":
+                    tooltip("剪贴板里还是提问词！请先在 ChatGPT 里发送并复制它的回复" if zh_now else "Clipboard still holds the prompt — copy ChatGPT's reply first")
+                else:
+                    tooltip(_("Clipboard is empty — copy ChatGPT's reply first"))
+            elif action == "clear_pin":
+                on_this_day.clear_pin()
+                on_this_day_window.refresh_side_window_if_open(mw, addon_settings, streak=streak_now, zh=zh_now)
+                if mw.state == "deckBrowser":
+                    mw.deckBrowser.refresh()
+            elif action == "open_chatgpt":
+                payload = on_this_day.get_dashboard_payload(
+                    getattr(mw, "col", None), addon_settings, streak=streak_now
+                )
+                on_this_day.launch_chatgpt_bridge(payload, zh=zh_now)
+                tooltip(_("Copied On This Day prompt to clipboard"))
+            elif action == "run_ai":
+                def _on_ai(ok: bool, msg: str) -> None:
+                    if ok:
+                        tooltip(_("On This Day AI digest updated"))
+                        on_this_day_window.refresh_side_window_if_open(mw, addon_settings, streak=streak_now, zh=zh_now)
+                        if mw.state == "deckBrowser":
+                            mw.deckBrowser.refresh()
+                    else:
+                        tooltip(_("AI digest failed: {}").format(msg[:80]))
+                started, reason = on_this_day.trigger_ai_digest_async(
+                    getattr(mw, "col", None), addon_settings, streak=streak_now, on_done=_on_ai, force=True
+                )
+                if not started:
+                    tooltip(_("Configure API key in Settings > Dashboard first") if reason in ("ai_disabled", "no_api_key") else reason)
+        except Exception as e:
+            print(f"SynapsePro On This Day handler error: {e}")
         return (True, None)
     if cmd == CMD_RESET_DATA:
         gm = getattr(mw, 'gamification_manager', None)

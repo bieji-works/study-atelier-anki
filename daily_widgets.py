@@ -89,7 +89,7 @@ def _image_data_uri(path: str, mtime_ns: int, size: int) -> str:
         )
 DAILY_WIDGETS_GAP = "15px"
 DAILY_WIDGETS_MARGIN_BOTTOM = "12px"
-DAILY_WIDGETS_MAX_WIDTH = "880px"
+DAILY_WIDGETS_MAX_WIDTH = "940px"
 
 # --- Medizinische Fakten Liste ---
 MEDICAL_FACTS = [
@@ -1031,6 +1031,8 @@ def generate_daily_widgets_html(
             box-sizing: border-box;
         }}
         .sp2-plan-widget .plan-widget-header h5 {{
+            font-size: 14.5px !important;
+            font-weight: 700 !important;
             white-space: nowrap !important;
             flex-shrink: 0;
         }}
@@ -1040,9 +1042,9 @@ def generate_daily_widgets_html(
             gap: 12px;
         }}
         .sp2-kicker {{
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.05em;
+            font-size: 12px;
+            font-weight: 620;
+            letter-spacing: 0.02em;
             text-transform: uppercase;
             color: var(--text-color-light);
             margin-bottom: 5px;
@@ -1085,7 +1087,7 @@ def generate_daily_widgets_html(
             }}
         }}
         .sp2-sum-pill {{
-            font-size: 10.5px;
+            font-size: 11.5px;
             font-weight: 650;
             padding: 2px 7px;
             border-radius: 999px;
@@ -1149,8 +1151,8 @@ def generate_daily_widgets_html(
             background: rgba(255, 255, 255, 0.045);
         }}
         .sp2-deck-top {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }}
-        .sp2-deck-name {{ font-size: 12px; font-weight: 600; color: var(--text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-        .sp2-deck-stat {{ font-size: 11px; color: var(--text-color-light); font-variant-numeric: tabular-nums; white-space: nowrap; }}
+        .sp2-deck-name {{ font-size: 13px; font-weight: 600; color: var(--text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+        .sp2-deck-stat {{ font-size: 12px; color: var(--text-color-light); font-variant-numeric: tabular-nums; white-space: nowrap; }}
         .sp2-deck-stat.active {{ color: var(--plan-date-color); font-weight: 650; }}
         .sp2-deck-stat.done {{ color: #3D8B5B; font-weight: 650; }}
         body.night_mode .sp2-deck-stat.done, body.nightMode .sp2-deck-stat.done {{ color: #8FD4A4; }}
@@ -1160,7 +1162,7 @@ def generate_daily_widgets_html(
         .sp2-habits {{ display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }}
         .sp2-habit-row {{
             display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 8px;
-            cursor: pointer; transition: background-color 0.15s ease; font-size: 12px;
+            cursor: pointer; transition: background-color 0.15s ease; font-size: 13px;
         }}
         .sp2-habit-row:hover {{ background: rgba(140, 134, 120, 0.10); }}
         .sp2-check {{
@@ -1199,7 +1201,7 @@ def generate_daily_widgets_html(
 
     container_style = f"""
         display: flex; align-items: flex-start; flex-wrap: wrap;
-        gap: {DAILY_WIDGETS_GAP}; max-width: {DAILY_WIDGETS_MAX_WIDTH};
+        gap: {DAILY_WIDGETS_GAP}; width: 100%; max-width: {DAILY_WIDGETS_MAX_WIDTH};
         margin: 0 auto {DAILY_WIDGETS_MARGIN_BOTTOM} auto;
         padding: 0 10px; box-sizing: border-box;
     """

@@ -135,7 +135,7 @@ _TOGGLE_KEYS = [
     "mygo_stage_enabled", "mygo_fog_enabled", "mygo_sparks_enabled",
     "mygo_smoke_enabled", "mygo_glass_enabled", "mygo_bass_enabled",
     "mygo_fireworks_enabled", "mygo_fireworks_text_enabled", "enhanced_deck_tree_enabled",
-    "review_power_tools_enabled",
+    "review_power_tools_enabled", "otd_ai_enabled",
 ]
 
 
@@ -253,6 +253,8 @@ if _QT_AVAILABLE:
                 s["mygo_fireworks_volume"] = max(0, min(100, int(s.get("mygo_fireworks_volume", 70))))
             except Exception:
                 s["mygo_fireworks_volume"] = 70
+            if s.get("otd_note_source") not in ("obsidian", "flomo"):
+                s["otd_note_source"] = "obsidian"
             return s
 
         # -- bridge ----------------------------------------------------------
@@ -608,6 +610,18 @@ if _QT_AVAILABLE:
             from .deck_overview_options import payload as deck_payload
             from .dashboard_appearance import surface_effects_css
             from .mygo_stage import is_zh_lang
+            try:
+                from . import on_this_day as _otd
+                detected_obs = _otd.detect_obsidian_diary_dir()
+                ai_has_key = _otd.get_ai_secret_status()
+            except Exception:
+                detected_obs = ""
+                ai_has_key = False
+            try:
+                from . import flomo_mcp as _flomo_mcp
+                flomo_has_token = _flomo_mcp.has_flomo_token()
+            except Exception:
+                flomo_has_token = False
             active = cfg.get("active_color_theme", "ocean")
             accent, accent_press = self._accent_for(active)
             conf = {
@@ -655,11 +669,22 @@ if _QT_AVAILABLE:
                 ),
                 "mygo_fireworks_mode": cfg.get("mygo_fireworks_mode", "smart"),
                 "mygo_fireworks_volume": int(cfg.get("mygo_fireworks_volume", 70) or 70),
+                "ribbon_right_mode": cfg.get("ribbon_right_mode", "on_this_day"),
+                "otd_note_source": (
+                    "flomo" if cfg.get("otd_note_source") == "flomo" else "obsidian"
+                ),
+                "otd_obsidian_dir": cfg.get("otd_obsidian_dir", ""),
+                "otd_extra_notes_dir": cfg.get("otd_extra_notes_dir", ""),
+                "otd_ai_api_url": cfg.get("otd_ai_api_url", "https://api.openai.com/v1/chat/completions"),
+                "otd_ai_model": cfg.get("otd_ai_model", "gpt-4o-mini"),
+                "otd_detected_obsidian_dir": detected_obs,
+                "otd_ai_has_key": ai_has_key,
+                "otd_flomo_mcp_has_token": flomo_has_token,
             }
             for key, fallback in _COUNTER_COLOR_DEFAULTS.items():
                 conf[key] = _safe_counter_color(cfg.get(key), fallback)
             for k in _TOGGLE_KEYS:
-                default = k not in ("minimal_dashboard_enabled", "gamification_popup_level")
+                default = k not in ("minimal_dashboard_enabled", "gamification_popup_level", "otd_ai_enabled")
                 conf[k] = bool(cfg.get(k, default))
             trans = dict(_web_translations("settings"))
             if is_zh_lang(cfg):
@@ -667,8 +692,8 @@ if _QT_AVAILABLE:
                     "Atmosphere": "氛围与烟花",
                     "Atmosphere & Fireworks": "氛围、律动与烟花",
                     "Visual fog, system-audio bass pulse, Day & Night review sanctuaries, and celebratory fireworks.": "控制主页背景烟雾、低音音频律动、昼夜复习护眼书桌以及答对烟花鼓励。",
-                    "Visual Stage & Bass Rhythm": "舞台光雾与低音律动",
-                    "Atmosphere Stage": "MyGo 氛围舞台",
+                    "Visual Stage & Bass Rhythm": "光影氛围与低音律动",
+                    "Atmosphere Stage": "光影氛围",
                     "Ambient fog, rising sparks, Day paper / Night sky review desk, and glass surfaces.": "启用主页与复习界面背景烟雾、星火与昼夜护眼书桌。",
                     "Stage Mood": "舞台意境预设",
                     "Partita (Warm Ink)": "帕蒂塔 · 暖墨",
@@ -712,6 +737,30 @@ if _QT_AVAILABLE:
                     "Show New (+Unseen), Learning, Due, Suspended, Mature/Young, and Preset columns on the main deck list. Click any column header to customize.": "在主界面牌组列表显示新卡(+未看)、学习中、到期、已暂停、熟卡/巩固与预设组等扩展列，点击列标题即可隐藏或增删列。",
                     "Review Power Tools": "复习效率套件（可点标签 · 标色 · 打标 · 原地编辑）",
                     "Integrated Clickable Tags, Quick Colour Changing, Quick Tagging (q/w/Shift), and right-click Edit Field During Review.": "集成可点击标签、编辑器快捷键改色（Alt+...）、复习快捷打标（q/w/Shift+...）与右键原地改字段。",
+                    "On This Day (Time Capsule)": "那年今日 · 跨软件时光胶囊",
+                    "Scholar Ribbon Right Slot": "顶部右侧栏位模式",
+                    "Show On This Day diary & Anki history, or switch back to Daily Challenge.": "默认展示「那年今日」（融合 Anki 往年战绩与日记），也可随时切回「每日目标」。",
+                    "On This Day (Anki × Diary × ChatGPT)": "那年今日（Anki × 日记 × ChatGPT）",
+                    "Daily Challenge": "每日目标（Daily Challenge）",
+                    "Diary & Notes Source": "日记与笔记来源（自动过滤账单）",
+                    "Choose whether the right-edge On This Day window displays Obsidian diaries or Flomo notes alongside Anki stats. They will not appear together.": "选择右侧窗口展示 Obsidian 日记或 Flomo 笔记（两者互斥不混排，均自动过滤账单并与 Anki 战绩分离）。",
+                    "Obsidian Diary Only": "仅显示 Obsidian 日记",
+                    "Flomo Notes Only": "仅显示 Flomo 笔记",
+                    "Flomo MCP Token (Optional, Direct Cloud Sync)": "Flomo 官方 MCP 个人 Token（按日期同步云端）",
+                    "Paste your personal token from Flomo Settings > MCP / API (PRO/MAX) to fetch exact On This Day memos directly. Stored locally with 0600 permissions.": "在 Flomo 网页版「设置 → MCP / API → Token 连接」复制个人 Token（需 PRO/MAX），即可直接按日期拉取那年今日笔记；仅保存在本机私密目录。",
+                    "Clear Token": "清除 Token",
+                    "Obsidian Diary Folder": "Obsidian 日记目录",
+                    "Leave blank to use auto-detected folder. Reads YYYY-MM-DD.md & appends today's log.": "留空则自动识别本机 Obsidian 日记目录；支持读取往年今日与追加今日战绩。",
+                    "Extra Notes / Flomo Folder": "附加笔记 / Flomo 导出目录（通常留空）",
+                    "Usually leave blank — Flomo entries already migrated into Obsidian are auto-detected. Only needed for standalone Flomo HTML exports or extra journal folders.": "通常留空即可：若 Obsidian 日记里已迁入 Flomo 记录会自动读取；仅在有额外的独立 Flomo 导出包或其它日记目录时填写。",
+                    "ChatGPT API Auto-Digest (Optional)": "启用 ChatGPT API 自动提炼摘要（可选）",
+                    "Synthesize a 1-sentence cross-year reflection on your dashboard ribbon. Stored securely in profile data.": "自动对比多年同日记录并提炼一句话展示在首页；API 密钥仅保存在本地个人配置目录中。",
+                    "API Endpoint URL": "API 接口地址",
+                    "OpenAI-compatible /v1/chat/completions URL.": "兼容 OpenAI Chat Completions 格式的接口地址。",
+                    "Model": "模型名称",
+                    "API Key": "API 密钥",
+                    "Clear Key": "清除密钥",
+                    "Auto-detected": "已自动识别",
                 })
             return {
                 "deckOverview": deck_payload(cfg, _),

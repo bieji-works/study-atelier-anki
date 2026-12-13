@@ -150,6 +150,12 @@ html.mygo-reviewer body.night_mode #qa hr#answer {{
 @media (max-width: 680px) {{
   html.mygo-reviewer body {{ padding: 30px 16px 28px !important; }}
 }}
+@media (max-height: 760px) {{
+  html.mygo-reviewer body,
+  html.mygo-reviewer body.card {{ padding: 20px 26px 26px !important; }}
+  html.mygo-reviewer #qa hr,
+  html.mygo-reviewer #qa hr#answer {{ margin: 16px 0 !important; }}
+}}
 </style>"""
 
     if context_kind == "top_toolbar":
@@ -292,7 +298,7 @@ body.bottom-toolbar.night_mode {{
 body.bottom-toolbar #outer {{
   background: transparent !important;
   border-top: 1px solid rgba(140, 134, 120, 0.18) !important;
-  padding: 6px 12px 10px !important;
+  padding: 4px 12px 6px !important;
 }}
 html.night-mode body.bottom-toolbar #outer,
 body.nightMode.bottom-toolbar #outer,
@@ -304,8 +310,8 @@ body.bottom-toolbar .btn {{
   -webkit-appearance: none !important;
   appearance: none !important;
   min-width: 72px;
-  padding: 7px 16px !important;
-  margin: 6px 5px !important;
+  padding: 6px 15px !important;
+  margin: 4px 5px !important;
   border-radius: 11px !important;
   font-family: inherit !important;
   font-size: 13px !important;
@@ -535,8 +541,8 @@ body.overview {{
 }}
 
 /* Keep interactive content above #mygo-stage-canvas (z-index: 0) */
-body.deckbrowser > *:not(#mygo-stage-canvas):not(#mygo-stage-ctl):not(#mygo-home-fw),
-body.overview > *:not(#mygo-stage-canvas):not(#mygo-stage-ctl):not(#mygo-home-fw),
+body.deckbrowser > *:not(#mygo-stage-canvas):not(#mygo-stage-ctl):not(#mygo-home-fw):not(#sp-otd-popover),
+body.overview > *:not(#mygo-stage-canvas):not(#mygo-stage-ctl):not(#mygo-home-fw):not(#sp-otd-popover),
 body.deckbrowser #gamification-widgets-container,
 body.deckbrowser #daily-widgets-container,
 body.deckbrowser .stats-widget-container,
@@ -668,6 +674,8 @@ body.deckbrowser .plan-row-item:hover {{
 body.deckbrowser .decks-container,
 body.deckbrowser > center > table,
 body.fancy.deckbrowser > center > table {{
+  max-width: 920px !important;
+  width: min(920px, calc(100vw - 20px)) !important;
   padding: 10px 14px !important;
 }}
 body.deckbrowser .decks-container table,
@@ -681,7 +689,7 @@ body.fancy.deckbrowser .decks-container table {{
 body.deckbrowser th {{
   border-bottom: 1px solid rgba(140, 134, 120, 0.16) !important;
   padding-bottom: 8px !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   opacity: 0.7;
@@ -693,6 +701,7 @@ body.night_mode.deckbrowser th {{
 }}
 body.deckbrowser tr.deck td,
 body.fancy.deckbrowser tr.deck td {{
+  font-size: 13.5px;
   padding: 9px 12px !important;
   border-bottom: 1px solid rgba(140, 134, 120, 0.10) !important;
   transition: background-color 0.16s ease;
@@ -863,6 +872,10 @@ body.night_mode #mygo-stage-pill {{
   background: linear-gradient(180deg, #F5D58A, {accent_bright});
   transition: height 0.06s ease-out;
 }}
+#mygo-stage-pop,
+#mygo-stage-pop * {{
+  box-sizing: border-box;
+}}
 #mygo-stage-pop {{
   display: none;
   position: absolute;
@@ -963,6 +976,8 @@ body.night_mode .mygo-fx-btn {{
   background: rgba({r}, {g}, {b}, 0.14);
 }}
 .mygo-fw-home-btn {{
+  display: block;
+  box-sizing: border-box !important;
   margin-top: 8px;
   width: 100%;
   border: 1px solid rgba({r}, {g}, {b}, 0.36);
@@ -1008,6 +1023,204 @@ body.night_mode .mygo-fx-btn {{
 }}
 
 {smoke_css}
+
+/* Responsive Laptop & Narrow-Viewport Adaptation */
+body.deckbrowser {{
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  margin: 0 !important;
+  padding: 8px 0 10px 0 !important;
+  overflow-x: hidden;
+}}
+body.deckbrowser > center {{
+  width: 100%;
+  margin: auto 0;
+}}
+body.deckbrowser > center > br {{
+  display: none !important;
+}}
+body.deckbrowser #studiedToday {{
+  margin: 8px 0 4px !important;
+  font-size: 13px;
+}}
+body.deckbrowser tr.top-level-drag-row td {{
+  height: 2px !important;
+  padding: 0 !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  border: none !important;
+}}
+body.deckbrowser .rh-container {{
+  max-width: calc(100vw - 20px) !important;
+  margin: 2px auto 0 !important;
+  overflow-x: auto !important;
+}}
+body.deckbrowser .rh-container .heatmap-controls > div[style*="clear"] {{
+  height: 0 !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
+  overflow: hidden !important;
+}}
+body.overview #overview-wrapper,
+body.overview #custom-dashboard {{
+  max-width: min(920px, calc(100vw - 20px)) !important;
+  box-sizing: border-box !important;
+}}
+
+@media (max-height: 860px) {{
+  body.deckbrowser {{
+    padding: 4px 0 6px 0 !important;
+  }}
+  body.deckbrowser #gamification-widgets-container {{
+    margin-bottom: 7px !important;
+  }}
+  body.deckbrowser .sp-scholar-ribbon {{
+    padding: 8px 14px !important;
+    border-radius: 15px !important;
+  }}
+  body.deckbrowser .sp-scholar-ribbon .level-icon {{
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 1em !important;
+  }}
+  body.deckbrowser .sp-rib-streak p {{
+    font-size: 18px !important;
+  }}
+  body.deckbrowser #daily-widgets-container {{
+    margin-bottom: 7px !important;
+  }}
+  body.deckbrowser .sp2-plan-widget .plan-widget-header {{
+    padding: 8px 14px 4px 14px !important;
+  }}
+  body.deckbrowser .sp2-body {{
+    padding: 0 12px 8px 12px !important;
+    gap: 5px !important;
+  }}
+  body.deckbrowser .sp2-decks {{
+    gap: 4px !important;
+  }}
+  body.deckbrowser .sp2-deck-row {{
+    padding: 4px 8px !important;
+  }}
+  body.deckbrowser .sp2-kicker,
+  body.deckbrowser .sp2-kicker-row {{
+    margin-bottom: 3px !important;
+  }}
+  body.deckbrowser .decks-container,
+  body.deckbrowser > center > table,
+  body.fancy.deckbrowser > center > table {{
+    margin-top: 6px !important;
+    margin-bottom: 6px !important;
+    padding: 6px 12px !important;
+    border-radius: 16px !important;
+  }}
+  body.deckbrowser .decks-container table,
+  body.fancy.deckbrowser .decks-container table,
+  body.deckbrowser > center > table {{
+    border-spacing: 0 1px !important;
+  }}
+  body.deckbrowser th {{
+    padding-bottom: 4px !important;
+    font-size: 10.5px !important;
+  }}
+  body.deckbrowser tr.deck td,
+  body.fancy.deckbrowser tr.deck td {{
+    padding: 5px 10px !important;
+  }}
+  body.deckbrowser #studiedToday {{
+    margin: 5px 0 2px !important;
+    font-size: 12.5px !important;
+  }}
+  body.deckbrowser .rh-container .heatmap-controls {{
+    margin-bottom: 0 !important;
+  }}
+  body.deckbrowser .rh-container .streak {{
+    margin-top: 3px !important;
+    font-size: 12px !important;
+  }}
+}}
+
+@media (max-height: 700px) {{
+  body.deckbrowser .sp-scholar-ribbon {{
+    padding: 6px 12px !important;
+  }}
+  body.deckbrowser .sp-scholar-ribbon .level-icon {{
+    width: 30px !important;
+    height: 30px !important;
+  }}
+  body.deckbrowser .sp2-plan-widget .plan-widget-header {{
+    padding: 6px 12px 3px 12px !important;
+  }}
+  body.deckbrowser .sp2-body {{
+    padding: 0 10px 6px 10px !important;
+  }}
+  body.deckbrowser tr.deck td,
+  body.fancy.deckbrowser tr.deck td {{
+    padding: 3.5px 8px !important;
+    font-size: 13px !important;
+  }}
+  body.deckbrowser #cal-heatmap {{
+    zoom: 0.90;
+  }}
+}}
+
+@media (max-width: 860px) {{
+  body.deckbrowser .decktd {{
+    min-width: 110px !important;
+    max-width: none !important;
+  }}
+  body.deckbrowser td.count-fg,
+  body.deckbrowser th.count-label,
+  body.deckbrowser .count {{
+    width: auto !important;
+    min-width: 34px !important;
+    max-width: none !important;
+  }}
+  body.deckbrowser th.edt-th {{
+    padding-left: 6px !important;
+    font-size: 10.5px !important;
+  }}
+  body.deckbrowser .edt-num {{
+    padding-left: 6px !important;
+    font-size: 12.5px !important;
+  }}
+  body.deckbrowser tr.deck td,
+  body.fancy.deckbrowser tr.deck td {{
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+  }}
+  body.deckbrowser .edt-opt-name {{
+    max-width: 82px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-left: 5px !important;
+  }}
+  body.deckbrowser .sp-rib-rank {{
+    padding-right: 12px !important;
+    gap: 9px !important;
+  }}
+  body.deckbrowser .sp-rib-streak {{
+    min-width: 86px !important;
+    padding: 0 12px !important;
+  }}
+  body.deckbrowser .sp-rib-goal {{
+    padding-left: 12px !important;
+    gap: 9px !important;
+  }}
+}}
+
+@media (max-width: 680px) {{
+  body.deckbrowser .edt-opt-name {{
+    display: none !important;
+  }}
+  #mygo-stage-ctl {{
+    right: 10px;
+    bottom: 8px;
+  }}
+}}
 
 @media (prefers-reduced-motion: reduce) {{
   body.deckbrowser .daily-widget,
@@ -1130,7 +1343,9 @@ def build_stage_body_script(
   }}
 
   var vw = 0, vh = 0, dpr = 1;
-  function resize() {{
+  var resizePending = true, resizeTimer = 0;
+  var raf = 0, lastT = performance.now();
+  function applyResize() {{
     var w = Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0, 1);
     var h = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0, 1);
     var rScale = Math.min(window.devicePixelRatio || 1, 2);
@@ -1140,16 +1355,27 @@ def build_stage_body_script(
       canvas.height = Math.max(2, Math.floor(vh * dpr));
     }}
   }}
-  resize();
-  if (typeof ResizeObserver !== 'undefined') {{
-    try {{ new ResizeObserver(resize).observe(document.documentElement); }} catch (e) {{}}
+  function scheduleResize() {{
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {{
+      resizeTimer = 0;
+      resizePending = true;
+      if (!raf) draw(performance.now());
+    }}, 140);
   }}
-  window.addEventListener('resize', resize);
+  applyResize();
+  resizePending = false;
+  if (typeof ResizeObserver !== 'undefined') {{
+    try {{ new ResizeObserver(scheduleResize).observe(document.documentElement); }} catch (e) {{}}
+  }}
+  window.addEventListener('resize', scheduleResize, {{ passive: true }});
 
-  var raf = 0, lastT = performance.now();
   function draw(now) {{
     if (document.hidden) {{ raf = 0; return; }}
-    resize();
+    if (resizePending || canvas.width <= 2 || canvas.height <= 2) {{
+      resizePending = false;
+      applyResize();
+    }}
     if (!ctx) {{ raf = 0; return; }}
     var dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
@@ -1245,7 +1471,7 @@ def build_stage_body_script(
 
     labels = (
         {
-            "title": "MyGo 舞台氛围",
+            "title": "光影氛围",
             "partita": "帕蒂塔",
             "forest": "青林雾",
             "cassette": "夜灯带",
@@ -1257,11 +1483,11 @@ def build_stage_body_script(
             "celebrate": "✦ 放朵烟花",
             "permText": "需要 macOS「系统音频录制」权限，烟雾才能随音乐低音起伏。",
             "permBtn": "前往授权系统音频",
-            "pillTip": "切换 MyGo 舞台效果",
+            "pillTip": "切换光影氛围",
         }
         if zh
         else {
-            "title": "MyGo Stage",
+            "title": "Atmosphere",
             "partita": "Partita",
             "forest": "Forest",
             "cassette": "Cassette",
@@ -1273,7 +1499,7 @@ def build_stage_body_script(
             "celebrate": "✦ Fireworks",
             "permText": "Allow macOS System Audio Recording so fog reacts to music bass.",
             "permBtn": "Open Audio Privacy",
-            "pillTip": "MyGo Stage Atmosphere",
+            "pillTip": "Atmosphere & Mood",
         }
     )
 
@@ -1374,8 +1600,8 @@ def build_stage_body_script(
   Object.assign(canvas.style, {{
     position: 'fixed',
     inset: '0',
-    width: '100vw',
-    height: '100vh',
+    width: '100%',
+    height: '100%',
     zIndex: '0',
     pointerEvents: 'none',
     display: 'block'
@@ -1458,7 +1684,8 @@ def build_stage_body_script(
   function probeWebGL() {{
     try {{
       var pCanvas = document.createElement('canvas');
-      var pgl = pCanvas.getContext('webgl', {{ alpha: false }}) || pCanvas.getContext('experimental-webgl', {{ alpha: false }});
+      var glOpts = {{ alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }};
+      var pgl = pCanvas.getContext('webgl', glOpts) || pCanvas.getContext('experimental-webgl', glOpts);
       if (!pgl) return false;
       function comp(type, s) {{
         var sh = pgl.createShader(type);
@@ -1476,8 +1703,9 @@ def build_stage_body_script(
   var glState = null;
   if (probeWebGL()) {{
     try {{
-      gl = canvas.getContext('webgl', {{ alpha: false, antialias: false, powerPreference: 'low-power' }}) ||
-           canvas.getContext('experimental-webgl', {{ alpha: false, antialias: false }});
+      var glAttrs = {{ alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }};
+      gl = canvas.getContext('webgl', glAttrs) ||
+           canvas.getContext('experimental-webgl', glAttrs);
       if (gl) {{
         function compile(type, src) {{
           var sh = gl.createShader(type);
@@ -1532,7 +1760,10 @@ def build_stage_body_script(
     }}
   }}
 
-  function resize() {{
+  var resizePending = true;
+  var resizeTimer = 0;
+  var prevDraw = 0;
+  function applyResize() {{
     var nw = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
     var nh = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
     if (nw === vw && nh === vh && canvas.width > 2 && canvas.height > 2) return;
@@ -1550,10 +1781,20 @@ def build_stage_body_script(
       ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
     }}
   }}
-  resize();
-  window.addEventListener('resize', resize, {{ passive: true }});
+  function scheduleResize() {{
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {{
+      resizeTimer = 0;
+      resizePending = true;
+      prevDraw = 0;
+      drawFrame(performance.now());
+    }}, 140);
+  }}
+  applyResize();
+  resizePending = false;
+  window.addEventListener('resize', scheduleResize, {{ passive: true }});
   if (window.ResizeObserver) {{
-    try {{ new ResizeObserver(resize).observe(document.documentElement); }} catch (e) {{}}
+    try {{ new ResizeObserver(scheduleResize).observe(document.documentElement); }} catch (e) {{}}
   }}
 
   /* ── Live Trailing Smoke Ribbon on Gamification XP Progress Bar ── */
@@ -1575,12 +1816,14 @@ def build_stage_body_script(
       smokeCtx = smokeCanvas.getContext('2d', {{ alpha: true }});
     }}
     smokeCanvas.style.display = 'block';
-    var w = Math.max(40, outer.clientWidth + 8);
-    if (smokeCanvas.width !== w) {{
-      smokeCanvas.width = w;
-      smokeCanvas.height = 32;
+    if (!resizeTimer) {{
+      var w = Math.max(40, outer.clientWidth + 8);
+      if (smokeCanvas.width !== w) {{
+        smokeCanvas.width = w;
+        smokeCanvas.height = 32;
+      }}
     }}
-    return {{ outer: outer, w: w, ctx: smokeCtx }};
+    return {{ outer: outer, w: Math.max(40, smokeCanvas.width), ctx: smokeCtx }};
   }}
 
   function drawXpSmoke(dt) {{
@@ -1628,7 +1871,10 @@ def build_stage_body_script(
   var lastMs = startMs;
 
   function drawFrame(now) {{
-    resize();
+    if (resizePending || canvas.width <= 2 || canvas.height <= 2) {{
+      resizePending = false;
+      applyResize();
+    }}
     var dt = Math.min(0.08, Math.max(0.001, (now - lastMs) / 1000));
     lastMs = now;
     var t = (now - startMs) / 1000;
@@ -1718,7 +1964,6 @@ def build_stage_body_script(
     drawXpSmoke(dt);
   }}
 
-  var prevDraw = 0;
   function loop(now) {{
     requestAnimationFrame(loop);
     if (document.hidden) return;
@@ -1797,7 +2042,7 @@ def build_stage_body_script(
   var ctl = document.createElement('div');
   ctl.id = 'mygo-stage-ctl';
   ctl.innerHTML =
-    '<div id="mygo-stage-pop" role="dialog" aria-label="MyGo Stage">' +
+    '<div id="mygo-stage-pop" role="dialog" aria-label="Atmosphere">' +
       '<div class="mygo-pop-title">' + L.title + '</div>' +
       '<div class="mygo-mood-grid">' +
         '<button type="button" class="mygo-mood-btn" data-mood="partita">' + L.partita + '</button>' +

@@ -24,7 +24,7 @@ except ImportError:
     def _(text):  # type: ignore
         return text
 
-WIDGET_MAX_WIDTH = "860px"
+WIDGET_MAX_WIDTH = "920px"
 
 # DeckBrowser.refresh() can be requested more than once while Anki is settling
 # its startup layout.  Keep the expensive, read-only collection snapshot for a

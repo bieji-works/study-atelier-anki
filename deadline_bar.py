@@ -46,7 +46,7 @@ if TYPE_CHECKING:
 # --- Konstanten ---
 DEADLINE_CONFIG_KEY = f"addon_{ADDON_NAME}_deadline_data"
 DEADLINE_ICON_FILENAME = "deadline.svg"
-DEADLINE_BAR_MAX_WIDTH = "860px"
+DEADLINE_BAR_MAX_WIDTH = "920px"
 
 
 # ---------------------------------------------------------------------------

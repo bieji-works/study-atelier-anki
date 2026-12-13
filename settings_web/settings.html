@@ -613,6 +613,60 @@
           <div style="height:12px"></div>
           <div class="group" id="dashGroup"></div>
           <p class="dashboard-lock-note" id="dashboardLockNote">Individual dashboard widgets are unavailable while Minimalist Dashboard is enabled.</p>
+          <div class="group-label">On This Day (Time Capsule)</div>
+          <div class="group" id="otdSettingsGroup">
+            <div class="row">
+              <div class="rl"><div class="rt">Scholar Ribbon Right Slot</div><div class="rd">Show On This Day diary &amp; Anki history, or switch back to Daily Challenge.</div></div>
+              <div class="rc"><select class="field" id="ribbon_right_mode">
+                <option value="on_this_day">On This Day (Anki × Diary × ChatGPT)</option>
+                <option value="daily_challenge">Daily Challenge</option>
+              </select></div>
+            </div>
+            <div class="row">
+              <div class="rl"><div class="rt">Diary &amp; Notes Source</div><div class="rd">Choose whether the right-edge On This Day window displays Obsidian diaries or Flomo notes alongside Anki stats. They will not appear together.</div></div>
+              <div class="rc"><select class="field" id="otd_note_source">
+                <option value="obsidian">Obsidian Diary Only</option>
+                <option value="flomo">Flomo Notes Only</option>
+              </select></div>
+            </div>
+            <div class="row">
+              <div class="rl"><div class="rt">Flomo MCP Token (Optional, Direct Cloud Sync)</div><div class="rd">Paste your personal token from Flomo Settings &gt; MCP / API (PRO/MAX) to fetch exact On This Day memos directly. Stored locally with 0600 permissions.</div></div>
+              <div class="rc" style="display:flex;gap:6px;align-items:center;flex:1;max-width:300px;">
+                <input type="password" class="field" id="otd_flomo_mcp_token" style="flex:1;min-width:0;" placeholder="flomo_...">
+                <button type="button" class="btn btn-grey" id="otdClearFlomoBtn" onclick="clearOtdFlomoToken()">Clear Token</button>
+              </div>
+            </div>
+            <div class="row">
+              <div class="rl"><div class="rt">Obsidian Diary Folder</div><div class="rd">Leave blank to use auto-detected folder. Reads YYYY-MM-DD.md &amp; appends today's log.</div></div>
+              <div class="rc" style="flex:1;max-width:300px;"><input type="text" class="field" id="otd_obsidian_dir" style="width:100%;" placeholder="Auto-detected"></div>
+            </div>
+            <div class="row">
+              <div class="rl"><div class="rt">Extra Notes / Flomo Folder</div><div class="rd">Usually leave blank — Flomo entries already migrated into Obsidian are auto-detected. Only needed for standalone Flomo HTML exports or extra journal folders.</div></div>
+              <div class="rc" style="flex:1;max-width:300px;"><input type="text" class="field" id="otd_extra_notes_dir" style="width:100%;" placeholder="~/Documents/Flomo"></div>
+            </div>
+            <div class="row">
+              <div class="rl"><div class="rt">ChatGPT API Auto-Digest (Optional)</div><div class="rd">Synthesize a 1-sentence cross-year reflection on your dashboard ribbon. Stored securely in profile data.</div></div>
+              <div class="rc"><label class="switch"><input type="checkbox" data-key="otd_ai_enabled"><span class="slider"></span></label></div>
+            </div>
+            <div id="otdAiPanel" hidden>
+              <div class="row">
+                <div class="rl"><div class="rt">API Endpoint URL</div><div class="rd">OpenAI-compatible /v1/chat/completions URL.</div></div>
+                <div class="rc" style="flex:1;max-width:300px;"><input type="text" class="field" id="otd_ai_api_url" style="width:100%;" placeholder="https://api.openai.com/v1/chat/completions"></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Model</div></div>
+                <div class="rc" style="flex:1;max-width:220px;"><input type="text" class="field" id="otd_ai_model" style="width:100%;" placeholder="gpt-4o-mini"></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">API Key</div></div>
+                <div class="rc" style="display:flex;gap:6px;align-items:center;flex:1;max-width:300px;">
+                  <input type="password" class="field" id="otd_ai_api_key" style="flex:1;min-width:0;" placeholder="sk-...">
+                  <button type="button" class="btn btn-grey" id="otdClearKeyBtn" onclick="clearOtdApiKey()">Clear Key</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="group-label">Facts or Tasks Widget</div>
           <div class="group" id="contentWidgetGroup">
             <div class="row">
@@ -994,6 +1048,33 @@
       setSelect('language', cfg.language || 'auto');
       setSelect('fact_theme', cfg.fact_theme || 'Medical');
       setSelect('daily_widget_content', cfg.daily_widget_content === 'tasks' ? 'tasks' : 'facts');
+      setSelect('ribbon_right_mode', cfg.ribbon_right_mode === 'daily_challenge' ? 'daily_challenge' : 'on_this_day');
+      setSelect('otd_note_source', cfg.otd_note_source === 'flomo' ? 'flomo' : 'obsidian');
+      var otdObsInput = document.getElementById('otd_obsidian_dir');
+      if(otdObsInput){
+        otdObsInput.value = cfg.otd_obsidian_dir || '';
+        otdObsInput.placeholder = cfg.otd_detected_obsidian_dir ? (tr('Auto-detected') + ': ' + cfg.otd_detected_obsidian_dir) : '~/Documents/Obsidian/Daily Notes';
+      }
+      var otdExtraInput = document.getElementById('otd_extra_notes_dir');
+      if(otdExtraInput) otdExtraInput.value = cfg.otd_extra_notes_dir || '';
+      var otdUrlInput = document.getElementById('otd_ai_api_url');
+      if(otdUrlInput) otdUrlInput.value = cfg.otd_ai_api_url || 'https://api.openai.com/v1/chat/completions';
+      var otdModelInput = document.getElementById('otd_ai_model');
+      if(otdModelInput) otdModelInput.value = cfg.otd_ai_model || 'gpt-4o-mini';
+      var otdKeyInput = document.getElementById('otd_ai_api_key');
+      if(otdKeyInput){
+        otdKeyInput.value = '';
+        otdKeyInput.dataset.cleared = '';
+        otdKeyInput.placeholder = cfg.otd_ai_has_key ? '•••••••• (Saved)' : 'sk-...';
+        otdKeyInput.oninput = function(){ otdKeyInput.dataset.cleared = ''; };
+      }
+      var otdFlomoTok = document.getElementById('otd_flomo_mcp_token');
+      if(otdFlomoTok){
+        otdFlomoTok.value = '';
+        otdFlomoTok.dataset.cleared = '';
+        otdFlomoTok.placeholder = cfg.otd_flomo_mcp_has_token ? '•••••••• (Saved)' : 'flomo_...';
+        otdFlomoTok.oninput = function(){ otdFlomoTok.dataset.cleared = ''; };
+      }
       const contentSelect=document.getElementById('daily_widget_content');
       const contentEnabled=document.querySelector('input[data-key="daily_fact_widget_enabled"]');
       contentEnabled.checked=cfg.daily_fact_widget_enabled!==false;
@@ -1072,6 +1153,10 @@
       var minimalToggle = document.querySelector('input[data-key="minimal_dashboard_enabled"]');
       if(minimalToggle) minimalToggle.addEventListener('change', syncMinimalDashboardControls);
       syncMinimalDashboardControls();
+      var otdAiToggle = document.querySelector('input[data-key="otd_ai_enabled"]');
+      var otdAiPanel = document.getElementById('otdAiPanel');
+      function syncOtdAiPanel(){ if(otdAiPanel && otdAiToggle) otdAiPanel.hidden = !otdAiToggle.checked; }
+      if(otdAiToggle){ otdAiToggle.addEventListener('change', syncOtdAiPanel); syncOtdAiPanel(); }
 
       // swatches + logo
       buildSwatches();
@@ -1145,6 +1230,12 @@
       dashboard_widget_shadow: Number(val('dashboard_widget_shadow')),
       fact_theme: val('fact_theme'),
       daily_widget_content: val('daily_widget_content'),
+      ribbon_right_mode: val('ribbon_right_mode') || 'on_this_day',
+      otd_note_source: val('otd_note_source') || 'obsidian',
+      otd_obsidian_dir: val('otd_obsidian_dir').trim(),
+      otd_extra_notes_dir: val('otd_extra_notes_dir').trim(),
+      otd_ai_api_url: val('otd_ai_api_url').trim() || 'https://api.openai.com/v1/chat/completions',
+      otd_ai_model: val('otd_ai_model').trim() || 'gpt-4o-mini',
       stats_time_range: Number(val('stats_time_range')) || 7,
       sidebar_visibility_mode: val('sidebar_visibility'),
       active_theme: val('background_style'),
@@ -1173,8 +1264,32 @@
       sidebar_shortcuts: Object.assign({}, _shortcutValues)
     };
     document.querySelectorAll('input[type=checkbox][data-key]').forEach(function(cb){ out[cb.dataset.key]=cb.checked; });
+    var otdKeyEl = document.getElementById('otd_ai_api_key');
+    if(otdKeyEl){
+      if(otdKeyEl.dataset.cleared === '1') out.otd_ai_api_key = '__CLEAR__';
+      else if(otdKeyEl.value && otdKeyEl.value.trim()) out.otd_ai_api_key = otdKeyEl.value.trim();
+    }
+    var otdFlomoEl = document.getElementById('otd_flomo_mcp_token');
+    if(otdFlomoEl){
+      if(otdFlomoEl.dataset.cleared === '1') out.otd_flomo_mcp_token = '__CLEAR__';
+      else if(otdFlomoEl.value && otdFlomoEl.value.trim()) out.otd_flomo_mcp_token = otdFlomoEl.value.trim();
+    }
     Object.assign(out, collectDeckOverviewSettings());
     return out;
+  }
+  function clearOtdApiKey(){
+    var el = document.getElementById('otd_ai_api_key');
+    if(!el) return;
+    el.value = '';
+    el.dataset.cleared = '1';
+    el.placeholder = 'sk-...';
+  }
+  function clearOtdFlomoToken(){
+    var el = document.getElementById('otd_flomo_mcp_token');
+    if(!el) return;
+    el.value = '';
+    el.dataset.cleared = '1';
+    el.placeholder = 'flomo_...';
   }
   function save(){ if(!validateDeckOverviewSettings())return; bridge('save', JSON.stringify(collect())); }
   function requestReviewBackground(){

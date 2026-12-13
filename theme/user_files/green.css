@@ -135,7 +135,7 @@ body.nightMode .overview .deck-desc {
 /* Keep SynapsePro’s wide deck list only in the regular dashboard mode. */
 body.deckbrowser:not(.synapse-minimal-dashboard) .decks-container,
 body.deckbrowser:not(.synapse-minimal-dashboard) > center > table {
-    min-width: 860px !important;
+    min-width: 0 !important;
     max-width: 860px !important;
-    width: 860px !important;
+    width: min(860px, calc(100vw - 20px)) !important;
 }

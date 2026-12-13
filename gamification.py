@@ -7,7 +7,7 @@ import os
 import time
 from datetime import date, datetime, timedelta
 import traceback
-from typing import Union, List, Dict, Optional, Any
+from typing import Union, List, Dict, Optional, Any, Tuple
 from .achievements import BADGES, ReviewHistory, update_achievements
 
 from aqt import mw
@@ -965,8 +965,14 @@ class GamificationManager:
         showInfo(_("{} data reset.").format(ADDON_NAME))
         return True
 
-    def render_widgets_html(self) -> str:
-        """Render the unified 860px Scholar Ribbon (Level + XP + Streak + Daily Goal)."""
+    def render_widgets_html(self, settings: Optional[Dict[str, Any]] = None) -> str:
+        """Render the unified 860px Scholar Ribbon (Level + XP + Streak + On This Day / Daily Goal)."""
+        if settings is None:
+            try:
+                from . import addon_settings as _pkg_settings
+                settings = _pkg_settings
+            except Exception:
+                settings = {}
         lvl = self.get_level()
         rank = _(self.get_rank_name())
         streak = self.get_streak()
@@ -991,7 +997,7 @@ class GamificationManager:
         label_daily_goal = "每日目标" if zh else _("Daily Challenge")
         label_max_reached_tpl = _("Max Level Reached ({} XP Total)")
 
-        WIDGET_CONTAINER_MAX_WIDTH = "880px"
+        WIDGET_CONTAINER_MAX_WIDTH = "940px"
         margin_b = "12px"
 
         _c_light = _palette(False)
@@ -1030,32 +1036,32 @@ class GamificationManager:
             }}
             body.night_mode .sp-scholar-ribbon {{ border: 1px solid {_c_dark["grey_mid"]}; }}
             .sp-rib-rank {{
-                flex: 1.38 1 0;
+                flex: 1.05 1 0;
                 min-width: 0;
                 display: flex;
                 align-items: center;
-                gap: 12px;
-                padding-right: 18px;
+                gap: 11px;
+                padding-right: 14px;
             }}
             .sp-rib-streak {{
-                flex: 0.68 0 auto;
-                min-width: 112px;
+                flex: 0 0 auto;
+                min-width: 88px;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
-                padding: 0 20px;
+                padding: 0 16px;
                 border-left: 1px solid var(--ribbon-sep);
                 border-right: 1px solid var(--ribbon-sep);
                 text-align: center;
             }}
             .sp-rib-goal {{
-                flex: 1.16 1 0;
+                flex: 1.58 1 0;
                 min-width: 0;
                 display: flex;
                 align-items: center;
-                gap: 12px;
-                padding-left: 18px;
+                gap: 10px;
+                padding-left: 14px;
             }}
             .sp-rib-rank-top {{
                 display: flex;
@@ -1065,25 +1071,27 @@ class GamificationManager:
                 min-width: 0;
             }}
             .sp-rib-rank-name {{
-                font-size: 14px;
-                font-weight: 720;
+                font-size: 14.5px;
+                font-weight: 700;
                 color: var(--rank-color);
                 white-space: nowrap;
                 letter-spacing: -0.01em;
             }}
             .sp-rib-xp-cap {{
-                font-size: 11px;
+                font-size: 12px;
                 color: var(--text-color-light);
                 white-space: nowrap;
                 font-variant-numeric: tabular-nums;
             }}
             .sp-rib-kicker {{
-                font-size: 10.5px;
+                font-size: 12px;
                 font-weight: 650;
                 letter-spacing: 0.04em;
                 color: var(--text-color-light);
                 text-transform: uppercase;
                 margin-bottom: 2px;
+                white-space: nowrap;
+                flex-shrink: 0;
             }}
             .sp-rib-streak p {{
                 margin: 0 !important;
@@ -1102,8 +1110,10 @@ class GamificationManager:
             .sp-rib-goal-top {{
                 display: flex;
                 align-items: center;
-                gap: 6px;
-                margin-bottom: 2px;
+                flex-wrap: nowrap;
+                overflow: hidden;
+                gap: 7px;
+                margin-bottom: 3px;
             }}
             .sp-rib-goal-pill {{
                 font-size: 10px;
@@ -1113,12 +1123,14 @@ class GamificationManager:
                 background: rgba(140, 134, 120, 0.14);
                 color: var(--text-color-light);
                 font-variant-numeric: tabular-nums;
+                white-space: nowrap;
+                flex-shrink: 0;
             }}
             .sp-rib-goal-txt {{
                 margin: 0;
-                font-size: 12px;
+                font-size: 12.5px;
                 color: var(--text-color);
-                line-height: 1.3;
+                line-height: 1.35;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -1219,18 +1231,64 @@ class GamificationManager:
             f'</div></div>'
         )
 
-        goal_sec = (
-            f'<div class="sp-rib-goal">'
-            f'<div style="flex:1 1 auto; min-width:0;">'
-            f'<div class="sp-rib-goal-top">'
-            f'<span class="sp-rib-kicker" style="margin-bottom:0;">{label_daily_goal}</span>'
-            f'<span class="sp-rib-goal-pill">{chall_cur}/{chall_target}</span>'
-            f'</div>'
-            f'<p class="sp-rib-goal-txt" title="{challenge_text}">{challenge_text}</p>'
-            f'</div>'
-            f'{chall_indicator}'
-            f'</div>'
-        )
+        ribbon_mode = str((settings or {}).get("ribbon_right_mode", "on_this_day") or "on_this_day")
+        otd_css = ""
+        otd_tail_html = ""
+        if ribbon_mode == "on_this_day":
+            otd_payload = {}
+            try:
+                from . import on_this_day
+                otd_payload = on_this_day.get_dashboard_payload(
+                    mw.col if mw else None, settings or {}, streak=streak
+                )
+                try:
+                    from . import on_this_day_window as _otd_win
+                    otd_payload["side_window_open"] = bool(_otd_win.is_side_window_open())
+                except Exception:
+                    otd_payload["side_window_open"] = False
+                if otd_payload.get("ai_configured") and otd_payload.get("ai_needs_fetch"):
+                    def _on_ai_ready(ok: bool, _msg: str) -> None:
+                        if ok and mw and getattr(mw, "state", "") == "deckBrowser":
+                            try:
+                                mw.deckBrowser.refresh()
+                            except Exception:
+                                pass
+                    on_this_day.trigger_ai_digest_async(
+                        mw.col if mw else None, settings or {}, streak=streak, on_done=_on_ai_ready
+                    )
+            except Exception as exc:
+                print(f"SynapsePro: On This Day payload error: {exc}")
+                otd_payload = {
+                    "date_label": "", "years": [], "today_stats": {},
+                    "pin": None, "ai_digest": None, "side_window_open": False,
+                }
+            otd_css, goal_sec, otd_band_html, otd_script_html = _build_otd_ribbon_components(otd_payload, zh)
+            gamification_container_style = (
+                f"width:100%; max-width: {WIDGET_CONTAINER_MAX_WIDTH}; "
+                f"margin: 0 auto {margin_b} auto; padding: 0 10px; box-sizing: border-box;"
+            )
+            html_out = (
+                f'<div id="gamification-widgets-container" style="{gamification_container_style}">'
+                f'<div class="gamewidget sp-atelier-shell">'
+                f'<div class="sp-scholar-ribbon sp-scholar-ribbon--unified">{rank_sec}{streak_sec}{goal_sec}</div>'
+                f'{otd_band_html}'
+                f'</div>'
+                f'</div>'
+            )
+            return css + otd_css + html_out + otd_script_html
+        else:
+            goal_sec = (
+                f'<div class="sp-rib-goal">'
+                f'<div style="flex:1 1 auto; min-width:0;">'
+                f'<div class="sp-rib-goal-top">'
+                f'<span class="sp-rib-kicker" style="margin-bottom:0;">{label_daily_goal}</span>'
+                f'<span class="sp-rib-goal-pill">{chall_cur}/{chall_target}</span>'
+                f'</div>'
+                f'<p class="sp-rib-goal-txt" title="{challenge_text}">{challenge_text}</p>'
+                f'</div>'
+                f'{chall_indicator}'
+                f'</div>'
+            )
 
         gamification_container_style = (
             f"width:100%; max-width: {WIDGET_CONTAINER_MAX_WIDTH}; "
@@ -1241,4 +1299,978 @@ class GamificationManager:
             f'<div class="gamewidget sp-scholar-ribbon">{rank_sec}{streak_sec}{goal_sec}</div>'
             f'</div>'
         )
-        return css + html_out
+        return css + otd_css + html_out + otd_tail_html
+
+
+_OTD_PLAIN_CSS = """
+<style id="sp-otd-style">
+.sp-atelier-shell {
+  background-color: var(--stat-bg);
+  border: 1px solid var(--stat-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  text-align: left;
+}
+body.night_mode .sp-atelier-shell {
+  border-color: var(--stat-border);
+}
+.sp-scholar-ribbon--unified {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.sp-rib-otd {
+  cursor: pointer;
+  border-radius: 10px;
+  transition: background-color 0.16s ease;
+}
+.sp-rib-otd .sp-rib-goal-top {
+  justify-content: space-between;
+  width: 100%;
+}
+.sp-otd-rib-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.sp-rib-otd:hover .sp-otd-open-btn {
+  transform: scale(1.06);
+  border-color: var(--primary-blue);
+  background: rgba(97, 153, 113, 0.20);
+}
+.sp-otd-year-pill {
+  border: 1px solid rgba(97, 153, 113, 0.28);
+  background: rgba(97, 153, 113, 0.13);
+  color: var(--primary-blue);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 750;
+  padding: 1px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.sp-otd-year-pill:hover {
+  background: rgba(97, 153, 113, 0.24);
+  transform: translateY(-0.5px);
+}
+.sp-otd-inline-stat {
+  margin-left: auto;
+  flex-shrink: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--text-color-light);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-otd-num {
+  font-weight: 680;
+  color: var(--text-color);
+}
+.sp-otd-decks-line {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-color-light);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container synapse-gamification (max-width: 840px) {
+  .sp-otd-stat-acc {
+    display: none;
+  }
+}
+.sp-otd-open-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(97, 153, 113, 0.12);
+  border: 1px solid rgba(97, 153, 113, 0.30);
+  color: var(--primary-blue);
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+/* Lower Editorial Journal Band inside Unified Atelier Shell */
+.sp-otd-journal-band {
+  border-top: 1px solid var(--ribbon-sep);
+  background: rgba(97, 153, 113, 0.032);
+  padding: 10px 18px 11px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+.sp-otd-journal-band:hover {
+  background: rgba(97, 153, 113, 0.056);
+}
+body.night_mode .sp-otd-journal-band,
+body.nightMode .sp-otd-journal-band,
+html.night-mode .sp-otd-journal-band {
+  background: rgba(255, 255, 255, 0.024);
+}
+body.night_mode .sp-otd-journal-band:hover,
+body.nightMode .sp-otd-journal-band:hover,
+html.night-mode .sp-otd-journal-band:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+.sp-otd-quote-mark {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  font-size: 26px;
+  line-height: 0.9;
+  color: var(--primary-blue);
+  opacity: 0.45;
+  flex-shrink: 0;
+  user-select: none;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.sp-otd-quote-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sp-otd-quote-text {
+  margin: 0;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  line-height: 1.62;
+  letter-spacing: 0.015em;
+  color: var(--text-color);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: opacity 0.18s ease;
+}
+.sp-otd-quote-text.is-fading {
+  opacity: 0.35;
+}
+.sp-otd-quote-side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+.sp-otd-quote-colophon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.sp-otd-quote-meta {
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--text-color-light);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sp-otd-tag-pill {
+  font-size: 11.5px;
+  font-weight: 640;
+  color: var(--primary-blue);
+  background: rgba(97, 153, 113, 0.12);
+  border: 1px solid rgba(97, 153, 113, 0.22);
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-otd-quote-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.sp-otd-shuffle-btn {
+  border: 1px solid rgba(140, 134, 120, 0.24);
+  background: rgba(140, 134, 120, 0.07);
+  color: var(--text-color-light);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.sp-otd-shuffle-btn:hover {
+  border-color: var(--primary-blue);
+  color: var(--primary-blue);
+  background: rgba(97, 153, 113, 0.11);
+}
+@container synapse-gamification (max-width: 640px) {
+  .sp-otd-journal-band {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 14px 11px;
+  }
+  .sp-otd-quote-mark {
+    display: none;
+  }
+  .sp-otd-quote-side {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+/* Floating Full-Text Reading Popover */
+#sp-otd-popover.sp-otd-popover {
+  position: fixed !important;
+  z-index: 10050 !important;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  border-radius: 16px;
+  padding: 14px 16px 13px;
+  box-sizing: border-box;
+  background: rgba(252, 250, 245, 0.97);
+  border: 1px solid rgba(97, 153, 113, 0.24);
+  box-shadow: 0 18px 44px rgba(32, 30, 24, 0.14), 0 4px 12px rgba(32, 30, 24, 0.06);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--text-color, #2b2a26);
+  text-align: left;
+  opacity: 0;
+  transform: translateY(4px) scale(0.985);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+#sp-otd-popover.sp-otd-popover.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+body.night_mode #sp-otd-popover.sp-otd-popover,
+body.nightMode #sp-otd-popover.sp-otd-popover,
+html.night-mode #sp-otd-popover.sp-otd-popover {
+  background: rgba(22, 26, 25, 0.96);
+  border: 1px solid rgba(111, 179, 130, 0.28);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  color: var(--text-color, #eceae4);
+}
+.sp-otd-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(140, 134, 120, 0.16);
+}
+.sp-otd-pop-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--primary-blue, #4d8a60);
+}
+.sp-otd-pop-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-color-light, #77746c);
+  font-variant-numeric: tabular-nums;
+}
+.sp-otd-pop-body {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  font-size: 13.5px;
+  line-height: 1.72;
+  letter-spacing: 0.015em;
+  border-left: 2px solid rgba(97, 153, 113, 0.36);
+  padding-left: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: min(56vh, 420px);
+  overflow-y: auto;
+}
+.sp-otd-pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(140, 134, 120, 0.14);
+}
+.sp-otd-pop-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sp-otd-pop-btn {
+  border: 1px solid rgba(140, 134, 120, 0.25);
+  background: rgba(140, 134, 120, 0.08);
+  color: var(--text-color-light, #6b6860);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 620;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.sp-otd-pop-btn:hover {
+  border-color: var(--primary-blue, #4d8a60);
+  color: var(--primary-blue, #4d8a60);
+  background: rgba(97, 153, 113, 0.12);
+}
+</style>
+"""
+
+_OTD_SCRIPT_TPL = """
+<script id="sp-otd-script">
+(function(DATA, ZH) {
+  var oldPop = document.getElementById('sp-otd-popover');
+  if (oldPop && oldPop.parentNode) oldPop.parentNode.removeChild(oldPop);
+
+  var idx = Number(DATA.default_index || 0);
+  if (idx < 0 || idx >= (DATA.years || []).length) idx = 0;
+  var sideOpen = Boolean(DATA.side_window_open);
+  var activeNote = null;
+  var popEl = null;
+  var showTimer = null;
+  var hideTimer = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function fmtMin(v) {
+    var n = Math.round(Number(v || 0) * 10) / 10;
+    return Math.abs(n - Math.round(n)) < 1e-6 ? String(Math.round(n)) : n.toFixed(1);
+  }
+
+  function fmtDecks(anki, sep) {
+    var decks = (anki && anki.top_decks) || [];
+    if (!decks.length) return '';
+    return decks.map(function(d) {
+      return String(d.name || '') + (sep === ', ' ? (' (' + Number(d.reviews || 0) + ')') : (' · ' + Number(d.reviews || 0)));
+    }).join(sep || '  ·  ');
+  }
+
+  function fmtStatHtml(anki) {
+    if (!anki) return esc(ZH ? '该年无刷卡记录' : 'No reviews');
+    var cards = esc(Number(anki.cards || 0));
+    var mins = esc(fmtMin(anki.minutes));
+    var acc = esc(Number(anki.accuracy || 0));
+    if (ZH) {
+      return '复习 <span class="sp-otd-num">' + cards + '</span> 张 · ' +
+        '<span class="sp-otd-num">' + mins + '</span> 分钟' +
+        '<span class="sp-otd-stat-acc"> · 正确率 <span class="sp-otd-num">' + acc + '%</span></span>';
+    }
+    return '<span class="sp-otd-num">' + cards + '</span> cards · ' +
+      '<span class="sp-otd-num">' + mins + '</span> min' +
+      '<span class="sp-otd-stat-acc"> · <span class="sp-otd-num">' + acc + '%</span> acc</span>';
+  }
+
+  function fmtStatTip(item) {
+    if (!item) return '';
+    var a = item.anki;
+    if (!a) return ZH ? '该年无刷卡记录' : 'No reviews';
+    var mins = fmtMin(a.minutes);
+    var cards = Number(a.cards || 0);
+    var revs = Number(a.reviews || 0);
+    var acc = Number(a.accuracy || 0);
+    var decksTxt = fmtDecks(a, ', ');
+    if (ZH) {
+      return item.year + ' 年今日：学习 ' + mins + ' 分钟 · 复习 ' + cards +
+        ' 张卡（共 ' + revs + ' 次）· 正确率 ' + acc + '%' +
+        (decksTxt ? ' · 主力牌组：' + decksTxt : '');
+    }
+    return item.year + ' On This Day: ' + mins + ' min · ' + cards +
+      ' cards (' + revs + ' reviews) · ' + acc + '% acc' +
+      (decksTxt ? ' · Top decks: ' + decksTxt : '');
+  }
+
+  function getPoolForYear(item, tierOnly) {
+    if (!item || !Array.isArray(item.personal_snippets)) return [];
+    var all = item.personal_snippets;
+    if (tierOnly) {
+      var t1 = all.filter(function(sn) { return Number(sn.tier) === 1; });
+      if (t1.length) return t1;
+    }
+    return all;
+  }
+
+  function buildNoteObj(item, sn) {
+    var dateDot = item && item.date ? String(item.date).replace(/-/g, '.') : '';
+    if (sn) {
+      var stamp = dateDot;
+      if (sn.time) stamp = stamp ? (stamp + ' · ' + sn.time) : sn.time;
+      return {
+        year: item ? item.year : null,
+        shortText: sn.text || sn.full || '',
+        fullText: sn.full || sn.text || '',
+        stamp: stamp,
+        tag: sn.tag || '',
+        source: sn.source || '',
+        url: sn.url || '',
+        isSpecial: false
+      };
+    }
+    var ex = item ? (item.active_excerpt || item.excerpt || '') : '';
+    return {
+      year: item ? item.year : null,
+      shortText: ex,
+      fullText: ex,
+      stamp: dateDot,
+      tag: '',
+      source: '',
+      url: '',
+      isSpecial: false
+    };
+  }
+
+  function pickInitialNote(item) {
+    if (DATA.pin && DATA.pin.text) {
+      return {
+        year: item ? item.year : null,
+        shortText: String(DATA.pin.text),
+        fullText: String(DATA.pin.text),
+        stamp: ZH ? '✦ 置顶感悟' : '✦ Pinned',
+        tag: '',
+        source: 'Pin',
+        url: '',
+        isSpecial: true
+      };
+    }
+    if (DATA.ai_digest && (DATA.ai_digest.summary || DATA.ai_digest.headline)) {
+      var h = String(DATA.ai_digest.headline || DATA.ai_digest.summary || '');
+      var full = String(DATA.ai_digest.summary || h);
+      return {
+        year: item ? item.year : null,
+        shortText: h,
+        fullText: full,
+        stamp: ZH ? '✦ AI 总结' : '✦ AI Digest',
+        tag: '',
+        source: 'AI',
+        url: '',
+        isSpecial: true
+      };
+    }
+    var pool = getPoolForYear(item, true);
+    if (pool.length) {
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      return buildNoteObj(item, pick);
+    }
+    return buildNoteObj(item, null);
+  }
+
+  function ensurePopover() {
+    if (popEl && popEl.parentNode) return popEl;
+    popEl = document.createElement('div');
+    popEl.id = 'sp-otd-popover';
+    popEl.className = 'sp-otd-popover';
+    popEl.setAttribute('role', 'dialog');
+    popEl.style.setProperty('position', 'fixed', 'important');
+    popEl.style.setProperty('z-index', '10050', 'important');
+    popEl.innerHTML =
+      '<div class="sp-otd-pop-head">' +
+        '<span class="sp-otd-pop-kicker" id="sp-otd-pop-kicker"></span>' +
+        '<span class="sp-otd-pop-stamp"><span id="sp-otd-pop-stamp"></span><span id="sp-otd-pop-tag" class="sp-otd-tag-pill" style="display:none;"></span></span>' +
+      '</div>' +
+      '<div class="sp-otd-pop-body" id="sp-otd-pop-body"></div>' +
+      '<div class="sp-otd-pop-foot">' +
+        '<div class="sp-otd-pop-btns">' +
+          '<button type="button" class="sp-otd-pop-btn" id="sp-otd-pop-shuffle"></button>' +
+          '<button type="button" class="sp-otd-pop-btn" id="sp-otd-pop-origin" style="display:none;"></button>' +
+        '</div>' +
+        '<button type="button" class="sp-otd-pop-btn" id="sp-otd-pop-side"></button>' +
+      '</div>';
+    document.body.appendChild(popEl);
+
+    popEl.addEventListener('mouseenter', function() {
+      if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    });
+    popEl.addEventListener('mouseleave', scheduleHide);
+    var shufBtn = document.getElementById('sp-otd-pop-shuffle');
+    if (shufBtn) shufBtn.onclick = function(ev) { window.__spOtd && window.__spOtd.shuffleNote(ev); };
+    var origBtn = document.getElementById('sp-otd-pop-origin');
+    if (origBtn) origBtn.onclick = function(ev) {
+      if (ev) ev.stopPropagation();
+      if (activeNote && activeNote.url && window.pycmd) {
+        window.pycmd('pycmd:on_this_day:open_url:' + encodeURIComponent(activeNote.url));
+      }
+    };
+    var sideBtn = document.getElementById('sp-otd-pop-side');
+    if (sideBtn) sideBtn.onclick = function(ev) {
+      if (ev) ev.stopPropagation();
+      hidePopover();
+      window.__spOtd && window.__spOtd.openWindow();
+    };
+    return popEl;
+  }
+
+  function renderPopoverContent() {
+    var el = ensurePopover();
+    if (!activeNote || !activeNote.fullText) return;
+    var kEl = document.getElementById('sp-otd-pop-kicker');
+    var stEl = document.getElementById('sp-otd-pop-stamp');
+    var tagEl = document.getElementById('sp-otd-pop-tag');
+    var bEl = document.getElementById('sp-otd-pop-body');
+    var shBtn = document.getElementById('sp-otd-pop-shuffle');
+    var orgBtn = document.getElementById('sp-otd-pop-origin');
+    var sBtn = document.getElementById('sp-otd-pop-side');
+    if (kEl) kEl.textContent = ZH ? '那年今日 · 拾光摘录' : 'On This Day · Memory';
+    if (stEl) stEl.textContent = activeNote.stamp || '';
+    if (tagEl) {
+      if (activeNote.tag) {
+        tagEl.textContent = activeNote.tag;
+        tagEl.style.display = '';
+      } else {
+        tagEl.textContent = '';
+        tagEl.style.display = 'none';
+      }
+    }
+    if (bEl) bEl.textContent = activeNote.fullText;
+    if (shBtn) shBtn.textContent = ZH ? '↻ 换一条' : '↻ Shuffle';
+    if (orgBtn) {
+      if (activeNote.url) {
+        orgBtn.textContent = ZH ? '原卡片 ↗' : 'Original ↗';
+        orgBtn.style.display = '';
+      } else {
+        orgBtn.style.display = 'none';
+      }
+    }
+    if (sBtn) sBtn.textContent = ZH ? '打开侧窗 ◫' : 'Side Window ◫';
+    return el;
+  }
+
+  function positionPopover() {
+    if (!popEl) return;
+    var shell = document.querySelector('.sp-atelier-shell');
+    var band = document.getElementById('sp-otd-journal-band');
+    if (!shell || !band) return;
+    var shellRect = shell.getBoundingClientRect();
+    var bandRect = band.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var rightSpace = vw - shellRect.right;
+
+    var popW;
+    var left;
+    var top;
+    if (!sideOpen && rightSpace >= 250) {
+      popW = Math.min(360, Math.max(240, rightSpace - 18));
+      left = shellRect.right + 14;
+      popEl.style.width = popW + 'px';
+      var popH = popEl.offsetHeight || 220;
+      top = Math.max(14, Math.min(shellRect.top, vh - popH - 14));
+    } else if (!sideOpen) {
+      popW = Math.min(420, vw - 24);
+      popEl.style.width = popW + 'px';
+      left = Math.max(12, Math.min(shellRect.right - popW, vw - popW - 12));
+      top = bandRect.bottom + 8;
+      var popH2 = popEl.offsetHeight || 220;
+      if (top + popH2 > vh - 12) {
+        top = Math.max(12, shellRect.top - popH2 - 8);
+      }
+    } else {
+      popW = Math.min(440, vw - 24);
+      popEl.style.width = popW + 'px';
+      left = Math.max(12, Math.min(shellRect.left + 12, vw - popW - 12));
+      top = bandRect.bottom + 8;
+      var popH3 = popEl.offsetHeight || 220;
+      if (top + popH3 > vh - 12) {
+        top = Math.max(12, shellRect.top - popH3 - 8);
+      }
+    }
+    popEl.style.left = Math.round(left) + 'px';
+    popEl.style.top = Math.round(top) + 'px';
+  }
+
+  function showPopover() {
+    if (!activeNote || !activeNote.fullText) return;
+    renderPopoverContent();
+    positionPopover();
+    popEl.classList.add('is-open');
+    positionPopover();
+  }
+
+  function hidePopover() {
+    if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    if (popEl) popEl.classList.remove('is-open');
+  }
+
+  function scheduleShow() {
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    if (showTimer) clearTimeout(showTimer);
+    if (!activeNote || !activeNote.fullText) return;
+    showTimer = setTimeout(showPopover, 100);
+  }
+
+  function scheduleHide() {
+    if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(hidePopover, 240);
+  }
+
+  function renderJournalBand(item, animate) {
+    var qEl = document.getElementById('sp-otd-quote-text');
+    var metaEl = document.getElementById('sp-otd-quote-meta');
+    var tagEl = document.getElementById('sp-otd-quote-tag');
+    var shufEl = document.getElementById('sp-otd-shuffle-btn');
+    if (!qEl) return;
+
+    var hasNote = Boolean(activeNote && activeNote.shortText);
+    var disp = hasNote
+      ? activeNote.shortText
+      : (item
+          ? (ZH ? '这一天暂无日记记录，点击右下「打开侧窗」补充一段当时的回忆' : 'No journal note for this day — click to add a memory')
+          : (ZH ? '点击右侧打开独立侧窗，记录今日点滴，明年今日重逢' : 'Open the side window to record today for your future self'));
+
+    if (animate) {
+      qEl.classList.add('is-fading');
+      setTimeout(function() {
+        qEl.textContent = disp;
+        qEl.classList.remove('is-fading');
+      }, 90);
+    } else {
+      qEl.textContent = disp;
+    }
+
+    if (metaEl) {
+      metaEl.textContent = hasNote ? (activeNote.stamp || '') : (item ? String(item.date || '').replace(/-/g, '.') : '');
+    }
+    if (tagEl) {
+      if (hasNote && activeNote.tag) {
+        tagEl.textContent = activeNote.tag;
+        tagEl.style.display = '';
+      } else {
+        tagEl.textContent = '';
+        tagEl.style.display = 'none';
+      }
+    }
+    if (shufEl) {
+      shufEl.textContent = ZH ? '↻ 换一条' : '↻ Shuffle';
+    }
+    if (popEl && popEl.classList.contains('is-open')) {
+      if (hasNote) {
+        renderPopoverContent();
+        positionPopover();
+      } else {
+        hidePopover();
+      }
+    }
+  }
+
+  function updateRibbon(pickNewNote, animate) {
+    var years = DATA.years || [];
+    var item = years[idx] || null;
+    var yBtn = document.getElementById('sp-otd-year-btn');
+    var sSpan = document.getElementById('sp-otd-stat-pill');
+    var dLine = document.getElementById('sp-otd-decks-line');
+
+    if (yBtn) yBtn.textContent = item ? (item.year + ' ▾') : (ZH ? '往年' : 'Archive');
+    if (sSpan) {
+      if (item) {
+        sSpan.innerHTML = fmtStatHtml(item.anki);
+        sSpan.title = fmtStatTip(item);
+        sSpan.style.display = '';
+      } else {
+        sSpan.innerHTML = '';
+        sSpan.title = '';
+        sSpan.style.display = 'none';
+      }
+    }
+    if (dLine) {
+      var line = '';
+      if (item && item.anki) {
+        var dl = fmtDecks(item.anki, '  ·  ');
+        line = dl || (ZH ? ('共复习 ' + Number(item.anki.reviews || 0) + ' 次') : (Number(item.anki.reviews || 0) + ' reviews'));
+      } else if (item) {
+        line = ZH ? (item.year + ' 年今日暂无 Anki 复习记录') : ('No Anki reviews on ' + item.year);
+      } else {
+        line = ZH ? '点击右侧开启「那年今日」独立侧窗' : 'Open On This Day side window';
+      }
+      dLine.textContent = line;
+      dLine.title = line;
+    }
+
+    if (pickNewNote || !activeNote) {
+      activeNote = pickInitialNote(item);
+    }
+    renderJournalBand(item, animate);
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') hidePopover();
+  });
+  document.addEventListener('click', function(e) {
+    if (!popEl || !popEl.classList.contains('is-open')) return;
+    var band = document.getElementById('sp-otd-journal-band');
+    if (popEl.contains(e.target) || (band && band.contains(e.target))) return;
+    hidePopover();
+  });
+  window.addEventListener('resize', function() {
+    if (popEl && popEl.classList.contains('is-open')) positionPopover();
+  });
+
+  window.__spOtd = {
+    onBandEnter: scheduleShow,
+    onBandLeave: scheduleHide,
+    openWindow: function() {
+      hidePopover();
+      var item = (DATA.years || [])[idx] || null;
+      var yr = item ? String(item.year) : '';
+      if (window.pycmd) window.pycmd('pycmd:on_this_day:open_window:' + yr);
+    },
+    cycleYear: function(ev) {
+      if (ev) ev.stopPropagation();
+      var years = DATA.years || [];
+      if (years.length > 1) {
+        idx = (idx + 1) % years.length;
+        updateRibbon(true, true);
+      } else {
+        this.openWindow();
+      }
+    },
+    shuffleNote: function(ev) {
+      if (ev) ev.stopPropagation();
+      var years = DATA.years || [];
+      var item = years[idx] || null;
+      var curTxt = activeNote ? activeNote.shortText : '';
+      var pool = getPoolForYear(item, true).filter(function(sn) { return sn.text !== curTxt; });
+      if (!pool.length) {
+        pool = getPoolForYear(item, false).filter(function(sn) { return sn.text !== curTxt; });
+      }
+      if (pool.length) {
+        var nextSn = pool[Math.floor(Math.random() * pool.length)];
+        activeNote = buildNoteObj(item, nextSn);
+        renderJournalBand(item, true);
+        return;
+      }
+      // Fall back across other years if active year has <= 1 note
+      var cross = [];
+      for (var yi = 0; yi < years.length; yi++) {
+        if (yi === idx) continue;
+        var yp = getPoolForYear(years[yi], true);
+        if (!yp.length) yp = getPoolForYear(years[yi], false);
+        for (var si = 0; si < yp.length; si++) {
+          cross.push({ yIdx: yi, sn: yp[si] });
+        }
+      }
+      if (cross.length) {
+        var cPick = cross[Math.floor(Math.random() * cross.length)];
+        idx = cPick.yIdx;
+        activeNote = buildNoteObj(years[idx], cPick.sn);
+        updateRibbon(false, true);
+      } else {
+        this.openWindow();
+      }
+    },
+    setSideOpen: function(val) {
+      sideOpen = Boolean(val);
+      if (popEl && popEl.classList.contains('is-open')) positionPopover();
+    }
+  };
+
+  updateRibbon(true, false);
+})(__OTD_DATA__, __OTD_ZH__);
+</script>
+"""
+
+
+def _fmt_otd_minutes(val: Any) -> str:
+    try:
+        num = round(float(val or 0), 1)
+    except Exception:
+        return "0"
+    if abs(num - round(num)) < 1e-6:
+        return str(int(round(num)))
+    return f"{num:.1f}"
+
+
+def _fmt_otd_decks(anki: Optional[Dict[str, Any]], sep: str = "  ·  ") -> str:
+    if not anki:
+        return ""
+    decks = anki.get("top_decks") or []
+    if not decks:
+        return ""
+    parts = []
+    for d in decks:
+        dname = str(d.get("name", "") or "")
+        drevs = int(d.get("reviews", 0) or 0)
+        if sep == ", ":
+            parts.append(f"{dname} ({drevs})")
+        else:
+            parts.append(f"{dname} · {drevs}")
+    return sep.join(parts)
+
+
+def _format_otd_stat_html_and_tip(active: Optional[Dict[str, Any]], zh: bool) -> Tuple[str, str]:
+    if not active:
+        return "", ""
+    a = active.get("anki")
+    if not a:
+        txt = "该年无刷卡记录" if zh else "No reviews"
+        return escape(txt), txt
+    cards = int(a.get("cards", 0) or 0)
+    mins = _fmt_otd_minutes(a.get("minutes", 0))
+    acc = int(a.get("accuracy", 0) or 0)
+    revs = int(a.get("reviews", 0) or 0)
+    yr = active.get("year", "")
+    decks_comma = _fmt_otd_decks(a, ", ")
+    if zh:
+        stat_html = (
+            f'复习 <span class="sp-otd-num">{cards}</span> 张 · '
+            f'<span class="sp-otd-num">{escape(mins)}</span> 分钟'
+            f'<span class="sp-otd-stat-acc"> · 正确率 <span class="sp-otd-num">{acc}%</span></span>'
+        )
+        deck_part = f" · 主力牌组：{decks_comma}" if decks_comma else ""
+        stat_tip = f"{yr} 年今日：学习 {mins} 分钟 · 复习 {cards} 张卡（共 {revs} 次）· 正确率 {acc}%{deck_part}"
+    else:
+        stat_html = (
+            f'<span class="sp-otd-num">{cards}</span> cards · '
+            f'<span class="sp-otd-num">{escape(mins)}</span> min'
+            f'<span class="sp-otd-stat-acc"> · <span class="sp-otd-num">{acc}%</span> acc</span>'
+        )
+        deck_part = f" · Top decks: {decks_comma}" if decks_comma else ""
+        stat_tip = f"{yr} On This Day: {mins} min · {cards} cards ({revs} reviews) · {acc}% acc{deck_part}"
+    return stat_html, stat_tip
+
+
+def _build_otd_journal_band(otd: Dict[str, Any], active: Optional[Dict[str, Any]], zh: bool) -> str:
+    pin = otd.get("pin")
+    ai_digest = otd.get("ai_digest")
+    snippets = (active.get("personal_snippets") or []) if active else []
+    tier1 = [s for s in snippets if int(s.get("tier", 2) or 2) == 1]
+    pool = tier1 or snippets
+    first_sn = pool[0] if pool else None
+
+    date_dot = str(active.get("date", "") or "").replace("-", ".") if active else ""
+    tag_txt = ""
+    full_txt = ""
+    if pin and pin.get("text"):
+        quote_txt = str(pin["text"])
+        full_txt = quote_txt
+        meta_txt = "✦ 置顶感悟" if zh else "✦ Pinned"
+    elif ai_digest and (ai_digest.get("summary") or ai_digest.get("headline")):
+        quote_txt = str(ai_digest.get("headline") or ai_digest.get("summary") or "")
+        full_txt = str(ai_digest.get("summary") or quote_txt)
+        meta_txt = "✦ AI 总结" if zh else "✦ AI Digest"
+    elif first_sn:
+        quote_txt = str(first_sn.get("text") or first_sn.get("full") or "")
+        full_txt = str(first_sn.get("full") or quote_txt)
+        tm = str(first_sn.get("time", "") or "").strip()
+        meta_txt = f"{date_dot} · {tm}" if (date_dot and tm) else (tm or date_dot)
+        tag_txt = str(first_sn.get("tag", "") or "").strip()
+    elif active and (active.get("active_excerpt") or active.get("excerpt")):
+        quote_txt = str(active.get("active_excerpt") or active.get("excerpt") or "")
+        full_txt = quote_txt
+        meta_txt = date_dot
+    elif active:
+        quote_txt = "这一天暂无日记记录，点击右侧补充一段当时的回忆" if zh else "No journal note for this day — click to add a memory"
+        meta_txt = date_dot
+    else:
+        quote_txt = "点击右侧打开独立侧窗，记录今日点滴，明年今日重逢" if zh else "Open the side window to record today for your future self"
+        meta_txt = ""
+
+    tag_style = "" if tag_txt else "display:none;"
+    shuffle_txt = "↻ 换一条" if zh else "↻ Shuffle"
+    shuffle_tip = "随机换一条那年今日笔记" if zh else "Show another On This Day note"
+
+    return (
+        f'<div id="sp-otd-journal-band" class="sp-otd-journal-band" '
+        f'onmouseenter="window.__spOtd && window.__spOtd.onBandEnter()" '
+        f'onmouseleave="window.__spOtd && window.__spOtd.onBandLeave()" '
+        f'onclick="window.__spOtd && window.__spOtd.openWindow()">'
+        f'<span class="sp-otd-quote-mark" aria-hidden="true">“</span>'
+        f'<div class="sp-otd-quote-body">'
+        f'<p id="sp-otd-quote-text" class="sp-otd-quote-text">{escape(quote_txt)}</p>'
+        f'</div>'
+        f'<div class="sp-otd-quote-side">'
+        f'<div class="sp-otd-quote-colophon">'
+        f'<span id="sp-otd-quote-meta" class="sp-otd-quote-meta">{escape(meta_txt)}</span>'
+        f'<span id="sp-otd-quote-tag" class="sp-otd-tag-pill" style="{tag_style}">{escape(tag_txt)}</span>'
+        f'</div>'
+        f'<div class="sp-otd-quote-actions">'
+        f'<button type="button" id="sp-otd-shuffle-btn" class="sp-otd-shuffle-btn" title="{escape(shuffle_tip, quote=True)}" '
+        f'onclick="window.__spOtd && window.__spOtd.shuffleNote(event)">{shuffle_txt}</button>'
+        f'</div>'
+        f'</div>'
+        f'</div>'
+    )
+
+
+def _build_otd_ribbon_components(otd: Dict[str, Any], zh: bool) -> Tuple[str, str, str, str]:
+    years = otd.get("years") or []
+    def_idx = int(otd.get("default_index", 0) or 0)
+    if def_idx < 0 or def_idx >= len(years):
+        def_idx = 0
+    active = years[def_idx] if years else None
+
+    kicker_txt = "那年今日" if zh else "On This Day"
+    year_txt = f"{active['year']} ▾" if active else ("往年" if zh else "Archive")
+    stat_html, stat_tip = _format_otd_stat_html_and_tip(active, zh)
+
+    if active and active.get("anki"):
+        a = active["anki"]
+        dl = _fmt_otd_decks(a, "  ·  ")
+        rev_count = int(a.get("reviews", 0) or 0)
+        decks_line = dl if dl else (f"共复习 {rev_count} 次" if zh else f"{rev_count} reviews")
+    elif active:
+        yr_str = active.get("year", "")
+        decks_line = f"{yr_str} 年今日暂无 Anki 复习记录" if zh else f"No Anki reviews on {yr_str}"
+    else:
+        decks_line = "点击右侧开启「那年今日」独立侧窗" if zh else "Open On This Day side window"
+
+    tip_open = "在 Anki 主窗口右侧打开「那年今日」独立侧窗" if zh else "Open On This Day side window docked on right"
+    tip_year = "切换年份" if zh else "Switch year"
+
+    slot_html = (
+        f'<div class="sp-rib-goal sp-rib-otd" role="button" tabindex="0" title="{escape(tip_open, quote=True)}" '
+        f'onclick="window.__spOtd && window.__spOtd.openWindow()">'
+        f'<div style="flex:1 1 auto; min-width:0;">'
+        f'<div class="sp-rib-goal-top">'
+        f'<span class="sp-otd-rib-left">'
+        f'<span class="sp-rib-kicker" style="margin-bottom:0;">{kicker_txt}</span>'
+        f'<button type="button" id="sp-otd-year-btn" class="sp-otd-year-pill" title="{escape(tip_year, quote=True)}" '
+        f'onclick="window.__spOtd && window.__spOtd.cycleYear(event)">{escape(year_txt)}</button>'
+        f'</span>'
+        f'<span id="sp-otd-stat-pill" class="sp-otd-inline-stat" title="{escape(stat_tip, quote=True)}">{stat_html}</span>'
+        f'</div>'
+        f'<p id="sp-otd-decks-line" class="sp-otd-decks-line" title="{escape(decks_line, quote=True)}">{escape(decks_line)}</p>'
+        f'</div>'
+        f'<div class="sp-otd-open-btn" aria-hidden="true">'
+        f'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'
+        f'<rect x="3" y="4" width="18" height="16" rx="3"/><line x1="15" y1="4" x2="15" y2="20"/></svg>'
+        f'</div>'
+        f'</div>'
+    )
+
+    band_html = _build_otd_journal_band(otd, active, zh)
+    safe_json = json.dumps(otd, ensure_ascii=False).replace("</", "<\\/")
+    script_html = _OTD_SCRIPT_TPL.replace("__OTD_DATA__", safe_json).replace("__OTD_ZH__", "true" if zh else "false")
+    return _OTD_PLAIN_CSS, slot_html, band_html, script_html
+
+
+def _build_otd_ribbon_slot_and_modal(otd: Dict[str, Any], zh: bool) -> Tuple[str, str, str]:
+    otd_css, slot_html, band_html, script_html = _build_otd_ribbon_components(otd, zh)
+    return otd_css, slot_html, band_html + script_html

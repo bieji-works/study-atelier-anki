@@ -471,13 +471,21 @@ body.night_mode #mygo-fw-pill {{
   background: #8E9088;
   box-shadow: none;
 }}
+#mygo-fw-pop,
+#mygo-fw-pop * {{
+  box-sizing: border-box !important;
+}}
+#mygo-fw-pop button {{
+  margin: 0 !important;
+  min-height: 0 !important;
+}}
 #mygo-fw-pop {{
   display: none;
   position: absolute;
   right: 0;
   bottom: 37px;
-  width: 242px;
-  padding: 12px;
+  width: 264px;
+  padding: 14px;
   border-radius: 16px;
   border: 1px solid rgba(165, 158, 142, 0.34);
   background: rgba(253, 252, 249, 0.90);
@@ -502,7 +510,7 @@ body.night_mode #mygo-fw-pop {{
   font-weight: 700;
   letter-spacing: 0.05em;
   opacity: 0.62;
-  margin: 8px 0 5px;
+  margin: 10px 0 6px;
 }}
 .fw-sec-label:first-child {{
   margin-top: 0;
@@ -512,26 +520,61 @@ body.night_mode #mygo-fw-pop {{
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
-}}
-.fw-chip-grid {{
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
+  min-height: 28px;
   margin-bottom: 8px;
 }}
+.fw-row-label {{
+  font-size: 12px;
+  font-weight: 620;
+}}
+.fw-voice-grid {{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}}
+.fw-sfx-grid {{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}}
+.fw-mode-grid {{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}}
 .fw-btn {{
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  padding: 0 8px !important;
+  line-height: 1 !important;
   border: 1px solid rgba(140, 134, 120, 0.24);
   background: rgba(255, 255, 255, 0.48);
   color: inherit;
-  border-radius: 8px;
-  padding: 5px 6px;
+  border-radius: 9px !important;
   font: inherit;
-  font-size: 11px;
+  font-size: 11.5px !important;
   font-weight: 600;
+  white-space: nowrap !important;
+  width: auto;
   cursor: pointer;
   text-align: center;
   transition: background-color 0.14s ease, border-color 0.14s ease;
+}}
+.fw-voice-grid .fw-btn,
+.fw-sfx-grid .fw-btn,
+.fw-mode-grid .fw-btn {{
+  width: 100% !important;
+}}
+.fw-toggle-btn {{
+  width: 76px !important;
+  min-width: 76px !important;
+  height: 28px !important;
+  border-radius: 999px !important;
 }}
 html.night-mode .fw-btn,
 body.nightMode .fw-btn,
@@ -555,20 +598,26 @@ body.night_mode .fw-btn.on {{
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 4px 0 9px;
-  font-size: 11px;
+  margin: 4px 0 10px;
+  font-size: 11.5px;
 }}
 .fw-vol-wrap input[type="range"] {{
   flex: 1;
   accent-color: {accent};
 }}
 .fw-test-btn {{
-  width: 100%;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  box-sizing: border-box !important;
   border: none;
-  border-radius: 9px;
-  padding: 7px 10px;
+  border-radius: 10px !important;
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   cursor: pointer;
   color: #FFFFFF;
@@ -748,25 +797,27 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
   ctl.innerHTML =
     '<div id="mygo-fw-pop" role="dialog" aria-label="' + (L.dialogAria || 'Fireworks Settings') + '">' +
       '<div class="fw-row">' +
-        '<span style="font-size:12px;font-weight:700;">' + (L.title || 'Fireworks & Praise') + '</span>' +
-        '<button type="button" class="fw-btn" id="fw-enable-btn" style="min-width:56px;"></button>' +
+        '<span class="fw-row-label" style="font-weight:700;">' + (L.title || 'Fireworks & Praise') + '</span>' +
+        '<button type="button" class="fw-btn fw-toggle-btn" id="fw-enable-btn"></button>' +
       '</div>' +
       '<div class="fw-row">' +
-        '<span style="font-size:11px;font-weight:600;opacity:0.82;">' + (L.textLabel || 'Praise Text') + '</span>' +
-        '<button type="button" class="fw-btn" id="fw-text-btn" style="min-width:84px;"></button>' +
+        '<span class="fw-row-label" style="opacity:0.84;">' + (L.textLabel || 'Praise Text') + '</span>' +
+        '<button type="button" class="fw-btn fw-toggle-btn" id="fw-text-btn"></button>' +
       '</div>' +
       '<div class="fw-sec-label">' + (L.soundSec || 'Voice / Sound') + '</div>' +
-      '<div class="fw-chip-grid">' +
+      '<div class="fw-voice-grid">' +
         '<button type="button" class="fw-btn fw-snd" data-snd="voice_zh">' + (L.snd_voice_zh || 'CN Voice') + '</button>' +
         '<button type="button" class="fw-btn fw-snd" data-snd="voice_en">' + (L.snd_voice_en || 'EN Voice') + '</button>' +
+      '</div>' +
+      '<div class="fw-sfx-grid">' +
         '<button type="button" class="fw-btn fw-snd" data-snd="chime">' + (L.snd_chime || 'Chime') + '</button>' +
         '<button type="button" class="fw-btn fw-snd" data-snd="firework">' + (L.snd_firework || 'Burst') + '</button>' +
         '<button type="button" class="fw-btn fw-snd" data-snd="mute">' + (L.snd_mute || 'Mute') + '</button>' +
       '</div>' +
       '<div class="fw-sec-label">' + (L.triggerSec || 'Trigger') + '</div>' +
-      '<div class="fw-row">' +
-        '<button type="button" class="fw-btn fw-mode" data-mode="smart" style="flex:1;">' + (L.mode_smart || 'Good / Easy') + '</button>' +
-        '<button type="button" class="fw-btn fw-mode" data-mode="all" style="flex:1;">' + (L.mode_all || 'Every Answer') + '</button>' +
+      '<div class="fw-mode-grid">' +
+        '<button type="button" class="fw-btn fw-mode" data-mode="smart">' + (L.mode_smart || 'Good / Easy') + '</button>' +
+        '<button type="button" class="fw-btn fw-mode" data-mode="all">' + (L.mode_all || 'Every Answer') + '</button>' +
       '</div>' +
       '<div class="fw-vol-wrap">' +
         '<span style="opacity:0.7;">' + (L.volume || 'Vol') + '</span>' +
@@ -774,7 +825,7 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
         '<span id="fw-vol-txt" style="min-width:30px;text-align:right;font-variant-numeric:tabular-nums;">70%</span>' +
       '</div>' +
       '<button type="button" class="fw-test-btn" id="fw-test-btn">' + (L.testBtn || '✦ Test') + '</button>' +
-      '<button type="button" class="fw-btn" id="fw-custom-voices-btn" style="width:100%;margin-top:6px;">' + (L.customVoicesBtn || 'Custom Voice Folder') + '</button>' +
+      '<button type="button" class="fw-btn" id="fw-custom-voices-btn" style="width:100% !important;margin-top:6px !important;">' + (L.customVoicesBtn || 'Custom Voice Folder') + '</button>' +
     '</div>' +
     '<button type="button" id="mygo-fw-pill" title="' + (L.pillTitle || 'Fireworks settings') + '"><span class="fw-dot"></span><span>' + (L.pillText || '✦ Praise') + '</span></button>';
   document.body.appendChild(ctl);
