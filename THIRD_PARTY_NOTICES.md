@@ -205,10 +205,12 @@ Pre-generated using open-source Piper neural TTS voices from `rhasspy/piper-voic
 - English (`en/`): `en_US-amy-medium`
 Source: <https://huggingface.co/rhasspy/piper-voices> (MIT / open voice dataset license).
 
-## Integrated Anki Add-on Modules
+## Integrated & Referenced Anki Add-ons
 
-- **Enhance main window** (Copyright (c) 2018–2024 Arthur Milchior) — GNU AGPLv3 (`enhanced_deck_tree.py`)
-- **Clickable Tags** (Copyright (c) 2013 Abdolmahdi Saravi; Copyright (c) 2019 Joseph Lorimer) — GNU AGPLv3 (`review_power_tools.py`)
-- **Quick Colour Changing** (Copyright (c) Ankitects Pty Ltd and contributors) — GNU GPLv3+ (`review_power_tools.py`)
-- **Quick Tagging** (Copyright (c) 2012 Cayenne Boyer; Copyright (c) 2018 Arthur Milchior) — GNU GPLv3+ (`review_power_tools.py`)
-- **Edit Field During Review** (Copyright (c) 2019–2020 Nickolay Nonard) — GNU GPLv3+ (`review_power_tools.py`)
+- **Synapse / SynapsePro** (Copyright (c) 2026 MobesaMedia) — MIT License (source code) — <https://github.com/mobesamedia/SynapsePro>
+- **Enhance main window** (Copyright (c) 2018–2024 Arthur Milchior) — GNU AGPLv3 (`enhanced_deck_tree.py`) — <https://ankiweb.net/shared/info/877182321> · <https://github.com/Arthur-Milchior/anki-enhance-main-window>
+- **Clickable Tags** (Copyright (c) 2013 Abdolmahdi Saravi; Copyright (c) 2019 Joseph Lorimer; v2.0 port by AnKingMed) — GNU AGPLv3 (`review_power_tools.py`) — <https://ankiweb.net/shared/info/1739176371> · <https://github.com/jdlorimer/anki-misc>
+- **Quick Colour Changing** (Copyright (c) Ankitects Pty Ltd and contributors) — GNU GPLv3+ (`review_power_tools.py`) — <https://ankiweb.net/shared/info/2491935955>
+- **Quick Tagging** (Copyright (c) 2012 Cayenne Boyer; Copyright (c) 2018 Arthur Milchior) — GNU GPLv3+ (`review_power_tools.py`) — <https://ankiweb.net/shared/info/304770511> · <https://github.com/Arthur-Milchior/Quick_Tagging>
+- **Edit Field During Review** (Copyright (c) 2019–2020 Nickolay Nonard / `kelciour`; Cloze fork by BlueGreenMagick) — GNU GPLv3+ (`review_power_tools.py`) — <https://ankiweb.net/shared/info/1020366288> · <https://ankiweb.net/shared/info/385888438> · <https://github.com/kelciour/edit-field-during-review>
+- **Speed Focus Mode** (by Glutanimate; design inspiration for Flow Ruler deck-level alert / auto-reveal / auto-action & pause rhythm, re-implemented cleanly in `__init__.py` and `sample_template.py`) — <https://ankiweb.net/shared/info/1046608507> · <https://github.com/glutanimate/speed-focus-mode>

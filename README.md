@@ -45,3 +45,19 @@ An atmospheric, distraction-free Anki 25.09+ / 26+ workspace combining visual se
 - Distributed as a combined work under **GNU AGPLv3** (`LICENSE`).
 - Full third-party copyright notices & open-source asset licenses are listed in `THIRD_PARTY_NOTICES.md`.
 - Note: System audio bass capture (`mygo_audio_bass.py`) and `Endel.app` playback sync (`endel_bridge.py`) are optional macOS-only enhancements and automatically disable/hide on Windows and Linux.
+
+## Acknowledgements & Upstream Add-ons（致谢与参考改造的插件）
+
+Study Atelier stands on the shoulders of generous open-source Anki developers. Warm thanks to all of the following authors and projects:
+
+| Add-on / Project | Author(s) | Role in Study Atelier | Original Links |
+| --- | --- | --- | --- |
+| **Synapse / SynapsePro** | MobesaMedia | Original workspace architecture & MIT-licensed source foundation（工作台整体基础架构、学习计划、侧边栏、番茄钟与仪表盘原型） | [GitHub](https://github.com/mobesamedia/SynapsePro) |
+| **Enhance main window** | Arthur Milchior | Customizable multi-column deck tree stats, preset column & deck highlights（主界面多列牌组统计、预设列与高亮，`enhanced_deck_tree.py`） | [AnkiWeb `877182321`](https://ankiweb.net/shared/info/877182321) · [GitHub](https://github.com/Arthur-Milchior/anki-enhance-main-window) |
+| **Clickable Tags** | Abdolmahdi Saravi, Joseph Lorimer, AnKingMed (v2.0 port) | Click / double-click `{{clickable:Tags}}` to filter cards in Browser（复习页点击/双击标签筛选卡片，`review_power_tools.py`） | [AnkiWeb `1739176371`](https://ankiweb.net/shared/info/1739176371) · [GitHub](https://github.com/jdlorimer/anki-misc) |
+| **Quick Colour Changing** | Ankitects Pty Ltd & contributors | Editor keyboard shortcuts for fast font colour formatting（编辑器快捷键快速改字色，`review_power_tools.py`） | [AnkiWeb `2491935955`](https://ankiweb.net/shared/info/2491935955) |
+| **Quick Tagging** | Cayenne Boyer & Arthur Milchior | Instant reviewer tagging, bury & suspend hotkeys（复习页快捷键快速打标签/搁置/暂停，`review_power_tools.py`） | [AnkiWeb `304770511`](https://ankiweb.net/shared/info/304770511) · [GitHub](https://github.com/Arthur-Milchior/Quick_Tagging) |
+| **Edit Field During Review** | Nickolay Nonard (`kelciour`) & BlueGreenMagick (Cloze fork) | Right-click inline `{{edit:Field}}` editing during review（复习页内联直接编辑字段，`review_power_tools.py`） | [AnkiWeb `1020366288`](https://ankiweb.net/shared/info/1020366288) · [Cloze Fork `385888438`](https://ankiweb.net/shared/info/385888438) · [GitHub](https://github.com/kelciour/edit-field-during-review) |
+| **Speed Focus Mode** | Glutanimate | Deck-level alert / auto-reveal / auto-action & pause rhythm adapted into **Flow Ruler · Focus Pace**（按牌组节奏提醒、自动翻面、自动动作与暂停思路，改造融入「流光刻尺」） | [AnkiWeb `1046608507`](https://ankiweb.net/shared/info/1046608507) · [GitHub](https://github.com/glutanimate/speed-focus-mode) |
+
+Additional open-source libraries & assets: **PDF.js 3.11.174** ([GitHub](https://github.com/mozilla/pdf.js/tree/v3.11.174)), **wordcloud2.js** ([GitHub](https://github.com/timdream/wordcloud2.js)), **Piper Voices** ([Hugging Face](https://huggingface.co/rhasspy/piper-voices)), and **Lucide Icons** ([GitHub](https://github.com/lucide-icons/lucide)).
