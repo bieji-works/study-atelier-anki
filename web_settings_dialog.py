@@ -300,6 +300,8 @@ if _QT_AVAILABLE:
                     mygo_audio_bass.open_permission_settings()
                 elif action == "configureStudyPlan":
                     QTimer.singleShot(0, self._open_study_plan)
+                elif action == "importSampleTemplate":
+                    QTimer.singleShot(0, self._import_sample_template)
                 elif action == "xLogin":
                     QTimer.singleShot(0, self._open_x_login)
                 elif action == "xLogout":
@@ -316,6 +318,39 @@ if _QT_AVAILABLE:
                 show_configuration_dialog()
             except Exception as e:
                 print(f"WebSettings: open study plan error: {e}")
+
+        def _import_sample_template(self):
+            try:
+                from aqt.utils import showInfo
+                from . import sample_template
+                if not mw or not getattr(mw, "col", None):
+                    showInfo("No Anki collection is currently open.")
+                    return
+                res = sample_template.import_sample_template(mw.col)
+                if getattr(mw, "state", "") == "deckBrowser":
+                    mw.deckBrowser.refresh()
+                zh = is_zh_lang(self._settings)
+                if res.get("created_model") and res.get("created_card"):
+                    msg = (
+                        f"已导入配套模板「{res['note_type']}」，并在牌组「{res['deck']}」中生成 1 张示例卡。"
+                        if zh
+                        else f"Imported template '{res['note_type']}' and added 1 sample card in deck '{res['deck']}'."
+                    )
+                elif res.get("created_card"):
+                    msg = (
+                        f"模板「{res['note_type']}」已刷新，并在牌组「{res['deck']}」中补上 1 张示例卡。"
+                        if zh
+                        else f"Refreshed template '{res['note_type']}' and added 1 sample card in deck '{res['deck']}'."
+                    )
+                else:
+                    msg = (
+                        f"模板「{res['note_type']}」已刷新为最新样式（示例卡已存在，未重复创建）。"
+                        if zh
+                        else f"Refreshed template '{res['note_type']}' to the latest style (sample card already exists)."
+                    )
+                showInfo(msg)
+            except Exception as e:
+                print(f"WebSettings: import sample template error: {e}")
 
         def _push_x_auth_status(self):
             try:
@@ -828,6 +863,9 @@ if _QT_AVAILABLE:
                     "Study Plan": "学习计划",
                     "Configure your study plan goals, deadlines and AI schedule.": "配置学习计划目标、截止日期与 AI 排期。",
                     "Configure Study Plan...": "配置学习计划...",
+                    "Flow Ruler Card Template & Demo": "流光刻尺配套模板与示例卡",
+                    "Import the standalone Study Atelier note template (Flow Ruler timer, misty ref fold, dewdrop tag reveal) plus 1 sample card into a demo deck. Never alters existing note types.": "导入独立的 Study Atelier 笔记模板（含流光刻尺、长引用雾化折叠、水珠标签），并在示例牌组生成 1 张演示卡。不会改动你现有的任何模板。",
+                    "Import Template & Sample": "导入模板与示例卡",
                     "Reviewer Fireworks & Praise": "复习烟花与暖心鼓励",
                     "Celebratory Fireworks": "开启复习烟花与声音反馈",
                     "Launch fireworks and warm encouragement banners when answering cards.": "在复习卡片作答时燃放轻盈烟花，并搭配渐隐鼓励或语音反馈。",

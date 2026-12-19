@@ -2244,7 +2244,7 @@ _DECK_OPTIONS_FOCUS_RULER_JS = r"""
         </div>
         <div id="bjDconfStatus" style="font-size:0.78rem;color:#3b7a57;min-height:1.1em;margin-bottom:4px;"></div>
         <p class="mb-0" style="font-size:0.78rem;opacity:0.72;line-height:1.5;">
-          Set 0 to disable. Requires a card template integrating the Flow Ruler timer hook (<code>window.__bjSetFocusCfg</code>).
+          Set 0 to disable. Works out of the box with the built-in <b>Study Atelier</b> template (Settings → General → Import Template &amp; Sample).
         </p>
       </div>
     `;
