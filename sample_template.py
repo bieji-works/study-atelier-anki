@@ -505,6 +505,7 @@ TIMER_SCRIPT = f"""{SCRIPT_START}
 
   const placeInlineAudio = () => {{
     const pairs = [
+      [".wr-main-row", ".wr-main"],
       [".wr-ref-row", ".wr-ref-text"],
       [".wr-answer-row", ".wr-answer"],
     ];
@@ -667,7 +668,7 @@ TIMER_SCRIPT = f"""{SCRIPT_START}
 BIEJI_QFMT = (
     '<div class="wr-card">\n'
     '{{#Tags}}<div class="mytag">{{clickable:Tags}}</div>{{/Tags}}\n'
-    '<div class="wr-main linkRender">{{edit:A}}</div>\n'
+    '<div class="wr-main-row"><div class="wr-main linkRender">{{edit:A}}</div>{{#Audio}}<div class="audio-button">{{Audio}}</div>{{/Audio}}</div>\n'
     + FRONT_HORIZON_HTML
     + "\n"
     + TIMER_SCRIPT
@@ -679,8 +680,7 @@ BIEJI_AFMT = (
     '{{FrontSide}}\n'
     '{{#B}}' + BACK_DIVIDER_HTML + '{{/B}}'
     '{{^B}}{{#C}}' + BACK_DIVIDER_HTML + '{{/C}}{{/B}}\n'
-    '{{#B}}<div class="wr-answer-row"><div class="wr-answer linkRender">{{edit:B}}</div>{{#Audio}}<div class="audio-button">{{Audio}}</div>{{/Audio}}</div>{{/B}}\n'
-    '{{^B}}{{#Audio}}<div class="audio-button">{{Audio}}</div>{{/Audio}}{{/B}}\n'
+    '{{#B}}<div class="wr-answer-row"><div class="wr-answer linkRender">{{edit:B}}</div></div>{{/B}}\n'
     '{{#C}}<div class="wr-ref myref wr-ref-row"><div class="wr-ref-text">{{edit:C}}</div>{{#AudioSub}}<div class="audio-button">{{AudioSub}}</div>{{/AudioSub}}</div>{{/C}}\n'
     '{{^C}}{{#AudioSub}}<div class="wr-audio-sub">{{AudioSub}}</div>{{/AudioSub}}{{/C}}\n'
     '{{#Related}}<details class="bj-fold"><summary>Related</summary><div class="bj-fold-body">{{edit:Related}}</div></details>{{/Related}}\n'
@@ -872,7 +872,7 @@ hr {
 }
 
 /* ===== 答案行与鼠尾草绿音频按钮 ===== */
-.wr-answer-row { display: block; }
+.wr-main-row, .wr-answer-row { display: block; }
 .wr-answer-row .wr-answer { display: block; }
 .audio-button { display: inline-flex; align-items: center; flex-shrink: 0; }
 .wr-audio-sub { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
