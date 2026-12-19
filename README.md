@@ -25,8 +25,15 @@ An atmospheric, distraction-free Anki 25.09+ / 26+ workspace combining visual se
 - **Integrated Review Power Tools**: Clickable Tags (`{{clickable:Tags}}`), Quick Editor Font Colours, Reviewer Quick Tagging (`q`, `w`, custom hotkeys), and right-click Edit Field During Review (`{{edit:Field}}`).
 
 ## Installation
-- **AnkiWeb / File install**: Install from AnkiWeb or download `StudyAtelier-1.1.0.ankiaddon` from the [Releases](https://github.com/bieji-works/study-atelier-anki/releases) page, then open Anki → **Tools → Add-ons → Install from file...** and restart Anki.
+- **AnkiWeb / File install**: Install from AnkiWeb or download `StudyAtelier-1.2.0.ankiaddon` from the [Releases](https://github.com/bieji-works/study-atelier-anki/releases) page, then open Anki → **Tools → Add-ons → Install from file...** and restart Anki.
 - **macOS Audio Bass Pulse (Optional)**: If Xcode Command Line Tools (`xcode-select --install`) are available, `mygo_bass_tap.swift` compiles automatically on first launch to `~/Library/Caches/StudyAtelier/mygo_bass_tap`; otherwise ambient shader breathing continues cleanly.
+
+## What's New in v1.2.0
+- Added **Flow Ruler · Focus Pace** right inside Anki 26's native **Deck Options** (`auxData()` fix, dynamic custom flag names, custom text tags, `subdecks` / `all presets` one-click apply, gentle Web Audio reminder chime, and simultaneous auto-flag/tag + auto-reveal).
+- Added opt-in **Import Template & Sample** under **Settings → General → Quick Actions**: installs the standalone `Study Atelier` note template (warm paper, sage green, full-width Flow Ruler, 2-level dewdrop tag reveal, misty long-ref fold, inline audio, left-aligned hover-zoom images, system serif font stack) plus 1 demo card without touching existing note types.
+- Fixed top-right Anki Flag icon (`#_flag`) overlapping the reviewer gamification HUD via dynamic `MutationObserver` offset.
+- Consolidated `Configure Study Plan...` into **Settings → General → Quick Actions** and kept `Tools → Study Atelier` clean.
+- Added AI Mind Studio, Radar Sources (X / RSS / Bluesky / V2EX / HN / GitHub), Study Plan AI, and Math Academy-inspired reviewer XP modules.
 
 ## What's New in v1.1.0
 - Added **On This Day (那年今日)** unified editorial card with Flomo cloud sync, Obsidian daily diary, random authentic note shuffle & right-edge hover full-text popover, and ChatGPT cross-year summary bridge.
