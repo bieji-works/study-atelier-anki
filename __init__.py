@@ -1337,8 +1337,11 @@ def on_profile_close():
     except Exception:
         pass
     if _synapse_tools_menu is not None:
-        try: mw.form.menuTools.removeAction(_synapse_tools_menu.menuAction())
-        except Exception: pass
+        try:
+            _act = _synapse_tools_menu.menuAction() if hasattr(_synapse_tools_menu, "menuAction") else _synapse_tools_menu
+            mw.form.menuTools.removeAction(_act)
+        except Exception:
+            pass
         _synapse_tools_menu = None
     
     for attr in ["gamification_manager", "deadline_manager", "learning_plan_manager", "daily_widgets", "gamification_sidebar"]:
@@ -2455,18 +2458,20 @@ def _add_menus():
     # avoid a second identical "SynapsePro" entry stacking up.
     if _synapse_tools_menu is not None:
         try:
-            mw.form.menuTools.removeAction(_synapse_tools_menu.menuAction())
+            _act = _synapse_tools_menu.menuAction() if hasattr(_synapse_tools_menu, "menuAction") else _synapse_tools_menu
+            mw.form.menuTools.removeAction(_act)
         except Exception:
             pass
         _synapse_tools_menu = None
-    # "SynapsePro" is the brand/product name and is intentionally not translated.
-    m = mw.form.menuTools.addMenu("Study Atelier")
-    _synapse_tools_menu = m
-    m.addAction(_("Settings..."), show_settings_dialog)
     from . import developer_console
     if developer_console.enabled:
+        m = mw.form.menuTools.addMenu("Study Atelier")
+        _synapse_tools_menu = m
+        m.addAction(_("Settings..."), show_settings_dialog)
         m.addSeparator()
         m.addAction(_("Developer console"), lambda: developer_console.open_console())
+    else:
+        _synapse_tools_menu = mw.form.menuTools.addAction("Study Atelier", show_settings_dialog)
 
 def on_gamification_collection_change(changes, _handler=None):
     """Refresh custom streaks after adding, deleting or importing cards."""

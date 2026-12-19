@@ -5,7 +5,7 @@
 An atmospheric, distraction-free workspace for **Anki 25.09+ / 26+**. Study Atelier brings together visual calm (warm paper & night sky shaders), unified daily planning, *On This Day* reflection, *Follow Radar* insight curation, *Flow Ruler* deck pacing, an *Endel Focus Pod*, a *Focus Music Player*, gentle *Fireworks & Praise* encouragement, and battle-tested review power tools in one cohesive add-on.
 
 > **Quick Start (3 Minutes)**
-> 1. **Install**: Get it from AnkiWeb (`1310147420`) or download `StudyAtelier-1.2.0.ankiaddon` from [Releases](https://github.com/bieji-works/study-atelier-anki/releases) → **Tools → Add-ons → Install from file…** → restart Anki.
+> 1. **Install**: Get it from AnkiWeb (`1310147420`) or download `StudyAtelier-1.2.1.ankiaddon` from [Releases](https://github.com/bieji-works/study-atelier-anki/releases) → **Tools → Add-ons → Install from file…** → restart Anki.
 > 2. **Try the Optional Card Template**: Go to **Tools → Study Atelier → Settings… → General → Quick Actions → Import Template & Sample**. This adds the standalone **`Study Atelier`** note type + 1 demo card in **`Study Atelier Demo`** without modifying any of your existing note types.
 > 3. **Set Your Deck Rhythm**: Click any deck's **gear icon → Options**, scroll to **Add-ons → Flow Ruler · Focus Pace**, tune your alert / reveal / auto-flag timings, and click **Save & apply to deck + subdecks** (or **Apply to all presets**).
 
@@ -110,7 +110,7 @@ Click the bottom-right **`✦ Praise`** pill during review to open the compact c
 ## 中文详细说明 — 核心功能与使用详解
 
 > **3 分钟快速上手**
-> 1. **安装插件**：从 AnkiWeb（`1310147420`）安装，或到 [Releases](https://github.com/bieji-works/study-atelier-anki/releases) 下载 `StudyAtelier-1.2.0.ankiaddon` → Anki 顶部 **工具 → 插件 → 从文件安装…** → 重启 Anki。
+> 1. **安装插件**：从 AnkiWeb（`1310147420`）安装，或到 [Releases](https://github.com/bieji-works/study-atelier-anki/releases) 下载 `StudyAtelier-1.2.1.ankiaddon` → Anki 顶部 **工具 → 插件 → 从文件安装…** → 重启 Anki。
 > 2. **导入配套模板（可选，零侵入）**：打开 **工具 → Study Atelier → 设置… → 通用 → 快捷操作 → 导入模板与示例卡**，自动创建独立模板 **`Study Atelier`** 并在 **`Study Atelier Demo`** 牌组生成 1 张演示卡，绝不修改你现有的任何模板。
 > 3. **配置牌组节奏**：点击任意牌组右侧**齿轮 → 选项**，滑到最下方 **Add-ons → 流光刻尺 · 专注节奏**，设好提示音 / 自动翻面 / 自动旗标或标签秒数，点 **`保存并应用到当前及子牌组`**（或 **`应用到全部预设`**）。
 
@@ -195,8 +195,15 @@ Click the bottom-right **`✦ Praise`** pill during review to open the compact c
 
 ## Installation & Compatibility（安装与兼容）
 - **Requirements / 环境要求**: Anki **25.09+ / 26.09+** (PyQt6).
-- **Download / 安装方式**: AnkiWeb (`1310147420`) or [`StudyAtelier-1.2.0.ankiaddon`](https://github.com/bieji-works/study-atelier-anki/releases/tag/v1.2.0).
+- **Download / 安装方式**: AnkiWeb (`1310147420`) or [`StudyAtelier-1.2.1.ankiaddon`](https://github.com/bieji-works/study-atelier-anki/releases/tag/v1.2.1).
 - **macOS Audio Bass Pulse (Optional)**: Automatically compiles `mygo_bass_tap.swift` when Xcode Command Line Tools are available; gracefully skipped on Windows/Linux.
+
+## What's New in v1.2.1
+- Clicking **Tools → Study Atelier** now opens **Settings** directly instead of expanding a single-item submenu (submenu is kept only when Developer Console is unlocked).
+- Removed the redundant **Toggle Gamification Sidebar** menu entry (the sidebar launcher button remains unchanged).
+- Retired the legacy **Minimalist Dashboard** toggle and automatically migrated old configs back to the redesigned dashboard.
+- Cleaned up remaining **Daily Fact / 每日知识** UI strings in favor of **Mind Studio / 思维工坊**.
+- Added an **Enable On This Day (Time Capsule)** toggle under **Settings → Dashboard** to show or completely hide the On This Day band while keeping AI Mind Studio independent (clean balanced 2-column Scholar Ribbon when hidden).
 
 ## What's New in v1.2.0
 - Added **Flow Ruler · Focus Pace** inside Anki 26 Deck Options (`options.auxData()` fix, dynamic custom flag names, custom tags, `subdecks` / `all presets` one-click apply, gentle Web Audio reminder chime, and simultaneous auto-flag/tag + auto-reveal).
