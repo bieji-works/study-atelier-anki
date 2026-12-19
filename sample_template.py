@@ -513,6 +513,9 @@ TIMER_SCRIPT = f"""{SCRIPT_START}
         const btn = row.querySelector(":scope > .audio-button");
         const textBox = row.querySelector(textSel);
         if (!btn || !textBox || !btn.innerHTML.trim()) return;
+        const isHiddenMeta = (el) => Boolean(
+          el && el.closest && el.closest("script, style, noscript, template, svg, .audio-button")
+        );
         const walker = document.createTreeWalker(
           textBox,
           NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT
@@ -520,12 +523,17 @@ TIMER_SCRIPT = f"""{SCRIPT_START}
         let lastText = null;
         let node;
         while ((node = walker.nextNode())) {{
-          if (node.nodeType === 1 && node.tagName === "IMG") break;
-          if (node.nodeType === 3 && node.nodeValue && node.nodeValue.trim().length > 0) {{
+          if (node.nodeType === 1) {{
+            if (node.tagName === "IMG" && lastText) break;
+            continue;
+          }}
+          if (isHiddenMeta(node.parentElement)) continue;
+          if (node.nodeValue && node.nodeValue.trim().length > 0) {{
             lastText = node;
           }}
         }}
         if (lastText && lastText.parentNode) {{
+          btn.setAttribute("contenteditable", "false");
           btn.style.marginLeft = "8px";
           btn.style.verticalAlign = "middle";
           lastText.parentNode.insertBefore(btn, lastText.nextSibling);
@@ -548,7 +556,7 @@ TIMER_SCRIPT = f"""{SCRIPT_START}
       const walker = document.createTreeWalker(textBox, NodeFilter.SHOW_TEXT);
       let tnode;
       while ((tnode = walker.nextNode())) {{
-        if (tnode.parentElement && tnode.parentElement.closest(".audio-button")) continue;
+        if (tnode.parentElement && tnode.parentElement.closest("script, style, noscript, template, svg, .audio-button")) continue;
         const v = tnode.nodeValue || "";
         rawText += v;
       }}

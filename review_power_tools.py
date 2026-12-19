@@ -525,7 +525,12 @@ def _render_edit_field(text: str, field: str, flt: str, context: Any) -> str:
                         el.dataset.spBlurBound = '1';
                         el.addEventListener('blur', function() {{
                             if (window.pycmd) {{
-                                pycmd("ankisave#" + el.getAttribute('data-field') + "#" + el.getAttribute('data-nid') + "#" + el.innerHTML);
+                                var clone = el.cloneNode(true);
+                                var strip = clone.querySelectorAll('.audio-button, .bj-ref-bar');
+                                for (var j = 0; j < strip.length; j++) {{
+                                    if (strip[j].parentNode) strip[j].parentNode.removeChild(strip[j]);
+                                }}
+                                pycmd("ankisave#" + el.getAttribute('data-field') + "#" + el.getAttribute('data-nid') + "#" + clone.innerHTML);
                             }}
                         }});
                     }}
