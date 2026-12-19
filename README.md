@@ -1,146 +1,191 @@
 # Study Atelier – Atmosphere, Endel Focus & Review Workspace
 
-An atmospheric, distraction-free workspace for **Anki 25.09+ / 26+**.
-专为 **Anki 25.09+ / 26+** 打造的沉浸式静心学习工作区：整合光影氛围、今日专注与计划、那年今日、关注雷达、流光刻尺专注节奏、Endel 声景舱、专注音乐播放器、烟花夸夸鼓励与效率复习工具。
+**English** | [中文说明](#中文详细说明)
 
-> **Quick Start（3 分钟上手）**
-> 1. **Install**: Install from AnkiWeb (`1310147420`) or download `StudyAtelier-1.2.0.ankiaddon` from [Releases](https://github.com/bieji-works/study-atelier-anki/releases) → **Tools → Add-ons → Install from file...** → restart Anki.
-> 2. **Try the Card Template (Optional & Safe)**: Open **Tools → Study Atelier → Settings… → General → Quick Actions → Import Template & Sample** to install the standalone **`Study Atelier`** note type + 1 demo card inside **`Study Atelier Demo`**. Never modifies your existing note types.
-> 3. **Set Your Deck Rhythm**: Click any deck's **gear icon → Options**, scroll to **Add-ons → Flow Ruler · Focus Pace**, set your alert / reveal / auto-flag timing, and click **Save & apply to deck + subdecks** (or **Apply to all presets**).
+An atmospheric, distraction-free workspace for **Anki 25.09+ / 26+**. Study Atelier brings together visual calm (warm paper & night sky shaders), unified daily planning, *On This Day* reflection, *Follow Radar* insight curation, *Flow Ruler* deck pacing, an *Endel Focus Pod*, a *Focus Music Player*, gentle *Fireworks & Praise* encouragement, and battle-tested review power tools in one cohesive add-on.
+
+> **Quick Start (3 Minutes)**
+> 1. **Install**: Get it from AnkiWeb (`1310147420`) or download `StudyAtelier-1.2.0.ankiaddon` from [Releases](https://github.com/bieji-works/study-atelier-anki/releases) → **Tools → Add-ons → Install from file…** → restart Anki.
+> 2. **Try the Optional Card Template**: Go to **Tools → Study Atelier → Settings… → General → Quick Actions → Import Template & Sample**. This adds the standalone **`Study Atelier`** note type + 1 demo card in **`Study Atelier Demo`** without modifying any of your existing note types.
+> 3. **Set Your Deck Rhythm**: Click any deck's **gear icon → Options**, scroll to **Add-ons → Flow Ruler · Focus Pace**, tune your alert / reveal / auto-flag timings, and click **Save & apply to deck + subdecks** (or **Apply to all presets**).
 
 ---
 
-## Feature Guide & How to Use（核心功能与使用详解）
+## English Guide — Core Features & How to Use
 
-### 1. Unified Home Dashboard（统一主界面：光影氛围 × 顶栏战绩 × 双栏工作区 × 增强牌组树）
+### 1. Unified Home Dashboard (Atmosphere · Ribbon · Plan & Radar · Deck Tree · Heatmap)
 
 ![Dashboard & On This Day Atelier](docs/screenshots/dashboard_stage.jpg)
 
-从上到下分为四个专注区块，底部搭配热力图与右下角氛围预设胶囊（如 `极简纸 / 暖墨 / 林雾 / 夜灯`）：
+- **Floating Top Navigation**: Leftmost button toggles the tool sidebar; keeps `Decks / Add / Browse / Stats / Sync` centered cleanly.
+- **Scholar Ribbon & On This Day**
+  - **Daily Focus XP & Level**: Tracks focused effort (e.g., `Lv.87 · 23.6 / 30 XP`) with anti-gaming protection (rushed clicks under the think threshold earn `0 XP` and block fireworks; honest *Again* still counts as real effort).
+  - **Study Streak**: Live consecutive-day counter.
+  - **On This Day**: Switch past years (`2024 / 2023…`) to view review count, duration, accuracy, per-deck breakdown, and past review notes or Flomo/Obsidian diary entries. Click **`Shuffle`** (`↻`) for another entry or the right split-view button to open the side window.
+- **Two-Column Workspace**
+  - **Left — Today's Plan**: Date pill, `+` button to add timed blocks, calendar toggle, **Deck Rhythm** progress bars (minutes & remaining cards), **Timed Schedule** and **`+ Habit`** rows with one-click **`▶`** launch.
+  - **Right — Follow Radar**: Curates high-signal insights from followed X accounts, X bookmarks, blogs/Substack RSS, Bluesky, V2EX/HN/GitHub. Click **`@handle ↗`** to jump to the original post, **`Shuffle`** to flip instantly through pre-cached cards, **`Fetch & Curate`** to refresh, or expand **`Thinking Exercise ▾`**.
+- **Enhanced Multi-Column Deck Tree**: Shows `Deck / New / Learning / Due / Buried/Suspended / Mature/Consolidated / Preset`. Right-click column headers to reorder or toggle columns; click the gear icon to open Deck Options.
+- **Review Heatmap & Atmosphere Pill**: Integrated heatmap beneath the deck list, plus a bottom-right pill to switch Atmosphere presets (`Minimal Paper / Warm Ink / Greenwood Mist / Night Lamp`).
 
-- **顶部悬浮导航栏**：最左侧一键收起/展开工具侧边栏，右侧保留 `Decks / Add / Browse / Stats / Sync`。
-- **顶栏战绩与「那年今日」（Scholar Ribbon）**
-  - **今日专注 XP 与等级**：例如 `Lv.87 · 23.6 / 30 XP` 进度条，采用防刷分机制（低于思考阈值不计 XP 且不放烟花，诚实点「重来」仍计入有效努力）。
-  - **连续学习天数**：实时统计连续打卡天数（如 `第 987 天`）。
-  - **那年今日（On This Day）**：用年份下拉框切换 `2024 / 2023…`，右侧自动汇总当年今日复习张数、时长、正确率及各牌组明细；下方展示历史复习摘录或 Flomo/Obsidian 个人日记，点 **`↻ 换一条`** 随机切换，点最右分屏按钮展开完整侧窗。
-- **双栏核心区**
-  - **左侧「今日计划」**：显示今日日期、`+` 新建定时排期、日历视图；**牌组进度**（按时长与剩余卡数跟踪，如 `_Reading 22分·剩5`、`_Language ✓ 5分`）；**定时排期与 `+ 微习惯`** 可直接点击 **`▶`** 开始专注计时。
-  - **右侧「关注雷达」**：从 X 账号、X 书签与博客/RSS 源精选高价值洞见并提炼为卡片；支持 **`@账号 ↗`** 直跳原帖、**`↻ 换一条`** 零延迟切换预存卡片、**`✨ 抓取筛选`** 手动更新，底部可 **`展开思考练习 ▾`** 做主动思考。
-- **增强多列牌组树**：整合自定义多列统计（`牌组 / 新卡 / 学习中 / 到期 / 搁置/暂停 / 熟卡/巩固 / 预设`），鼠标右键表头可自定义列顺序与显示项，点击齿轮直达牌组选项。
-- **学习热力图与氛围切换**：底部集成复习热力图，右下角胶囊一键切换氛围视觉风格。
+### 2. Deck Options: Flow Ruler · Focus Pace
 
----
+Embedded directly inside Anki 26's native **Deck Gear → Options → Add-ons** panel (**no Shift-click to legacy options needed**):
 
-### 2. Flow Ruler · Focus Pace in Deck Options（牌组齿轮 → 选项：流光刻尺 · 专注节奏）
+1. **Gentle alert chime (sec)** (e.g., `15`): Plays a soft Web Audio `C5–E5` chime and subtle amber pulse once on the question side without interrupting Anki's native card audio.
+2. **Auto-reveal answer (sec)** (e.g., `0`): `0` disables; positive values reveal the answer automatically at the set second.
+3. **Auto action (sec) + Action**: Supports **Again / Good / Bury**, all **7 custom Anki flag names loaded dynamically from your profile**, and **Custom tag(s)** (space/comma separated).
+4. **Two Key Checkboxes**:
+   - **Trigger on question side (without waiting to flip)** — e.g., auto-flag a card at `30s` if you haven't flipped yet.
+   - **Also reveal answer when auto-flag/tag fires** — e.g., set `Alert = 15s`, `Auto action = 30s`, `Flag · Optimize`, and tick both boxes to get: **soft chime at 15s → auto-flag & flip answer at 30s** (flag/tag writes first, then flips `80ms` later).
+5. **One-Click Cross-Preset Sync**:
+   - **Save & apply to deck + subdecks** (solves parent/child decks using different presets such as `Notes/0.90`, `Notes/0.85`, `Notes/0.70`).
+   - **Apply to all presets** (updates only Flow Ruler's pacing keys — never touches FSRS, intervals, or daily limits).
+   - When both Alert and Auto-reveal are `0`, the front side defaults to a gentle `Overdue · Split?` cue and soft chime at `45s`.
 
-直接嵌入 Anki 26 新版 **牌组齿轮 → 选项 → Add-ons** 下方，**无需按住 Shift 打开旧界面**：
+### 3. Endel Focus Pod
 
-1. **轻柔提示音 + 琥珀脉冲（秒）**（如 `15`）：正面计时达到设定秒数时，发出温润的 `C5–E5` 双音轻铃并轻脉冲一次（纯 Web Audio 合成，**不打断 Anki 原生单词/句子发音**）。
-2. **正面自动翻面（秒）**（如 `0`）：设 `0` 关闭，设正整数则在到达时自动翻开背面。
-3. **自动动作（秒）+ 执行动作**：
-   - 支持 **重来 (Again) / 良好 (Good) / 搁置 (Bury)**；
-   - **动态读取你在 Anki 中自定义的 7 个旗标名称**（如 `旗标 · 🀚优化`）；
-   - 支持 **`自定义标签…`**（空格或逗号分隔多个标签，如 `需优化 待拆卡`）。
-4. **两个关键勾选框（实现「提醒 → 自动打旗标/标签 → 同时翻面」闭环）**：
-   - **`在正面直接计时触发（不等待翻面）`**：适合“想超过 30s 还没翻面就自动标记需优化”的场景。
-   - **`触发标旗/标签时同时自动显示答案`**：配合上一项，例如设 `提示音 = 15s`、`自动动作 = 30s`、`执行动作 = 旗标 · 🀚优化` 并同时勾选两项，即可在 **15s 轻响提醒 → 30s 自动打旗标并翻开答案**（且先写入旗标/标签，80ms 后再翻面，确保状态即时更新）。
-5. **跨预设一键保存**：
-   - **`保存并应用到当前及子牌组`**：解决父牌组与其子牌组绑定不同预设（如 `Notes/0.90`、`Notes/0.85`、`Notes/0.70`）时逐个改的麻烦。
-   - **`应用到全部预设`**：一次同步所有牌组预设（只更新流光刻尺的 7 个节奏字段，绝不触碰 FSRS 参数、间隔或每日上限）。
-   - 设为 `0` 表示关闭；若既未设提示音也未设自动翻面，正面默认在 `45s` 提醒「超时 · 建议拆卡」并轻响一次。
+Open from the sidebar or click **`▶`** on a timed plan item:
 
----
+- **Breathing Timer Ring**: Click the ring to pause/resume; **`Pause / Reset / Skip`** buttons and **`15m / 25m / 45m / 60m`** presets.
+- **Zero-Dependency Web Audio Soundscapes**: **`Focus / Study / Deep / Relax`**, independent volume slider, and **`Auto-start/stop with Pomodoro`**.
+- **Optional macOS `Endel.app` Bridge**: **`Auto-sync`** and **`Open Endel`** (automatically hidden on Windows/Linux).
 
-### 3. Endel Focus Pod（Endel 专注声景舱）
+### 4. Focus Music Player
 
-打开侧边栏或点击「今日计划」排期旁的 **`▶`** 即可唤出悬浮专注舱：
+- **Dual Modes**: **`Local`** and **`SoundCloud`**.
+- **Three Player Skins**: **`Cassette`**, **`Vinyl`**, and **`Cover`**, with progress scrubber, prev/play/next, and volume slider.
+- **Category Cards & Resume on Launch**: `Alpha Waves / Beta Waves / Library / Jazz / Rain / Cozy` slots plus **`Resume on startup`** toggle.
+  - *Note: No copyrighted MP3 files are bundled in the public release — add your own local tracks or use SoundCloud / Endel Web Audio soundscapes.*
 
-- **呼吸计时环**：点击圆环暂停/继续，提供 **`暂停 / 重置 / 跳过`** 三个主控按钮，以及 **`15m / 25m / 45m / 60m`** 一键切换。
-- **内置零依赖 Web Audio 声景（Soundscape）**：提供 **`专注 / 记忆 / 深潜 / 舒缓`** 四档实时合成环境音，勾选 **`随番茄自动启停`** 后随计时自动淡入淡出，并配独立音量滑块。
-- **Endel 桌面客户端联动（macOS 可选）**：支持 **`自动联动`** 与一键 **`打开 Endel`**（Windows/Linux 自动隐藏无关选项）。
+### 5. Settings: AI Mind Studio & Follow Radar
 
----
+Open **Tools → Study Atelier → Settings…**:
 
-### 4. Focus Music Player（专注音乐播放器）
+- **AI Engine & API Keys**: Local Ollama needs no key; cloud API keys are stored locally with **`0600`** permissions and can be cleared in one click.
+- **Mind Studio / Tasks Widget**: Toggle the home card, switch between **AI Thinking Cards** and **To-Do List**, or select **`Follow Radar · X / RSS Curated`** as the training theme.
+- **Personal Context Grounding**: Optionally ground prompts in your recent 14 days of Flomo memos/diaries (bills filtered), Obsidian daily notes, daily focus, and active Anki decks.
+- **Follow Radar Data Engine**: Default **`Auto (X Direct / Smart RSS / Gemini rotation)`**, plus optional xAI Grok native `x_search`.
+- **Built-in X Sign-in**: Sign in once via the built-in browser; credentials save locally (`0600`) with rate-limit circuit breaker protection. Optional **`Also curate my X Bookmarks`**.
+- **Following List & Open Feeds**: Comma-separated `@handles`; newline-separated blog/Substack URLs (auto-discovers RSS), Bluesky, V2EX/HN/GitHub URLs.
+- **Quick Actions (`Settings → General`)**: Houses **`Configure Study Plan…`** and **`Import Template & Sample`**, keeping the `Tools → Study Atelier` menu uncluttered.
 
-- **双源切换**：顶部切换 **`本地`** 或 **`SoundCloud`**。
-- **三种唱片机皮肤**：自由切换 **`Cassette`（磁带机）/ `Vinyl`（黑胶）/ `Cover`（封面）**，带播放进度条、上一首/播放/下一首与音量调节。
-- **分类曲目与启动续播**：提供 Alpha Waves / Beta Waves / Library / Jazz / Rain / Cozy 六组场景入口；开启底部 **`启动时继续播放`** 后打开 Anki 自动恢复专注氛围。
-  - *合规说明：公开版出于版权原因不内置 MP3 音频文件，请自行添加本地音频或使用 Endel 声景舱 / SoundCloud。*
+### 6. Review Desk: Flow Ruler, Dewdrop Tags & HUD
 
----
+- **2-Level Dewdrop Tag Bar**: First two levels (book/subject) stay legible while deeper spoiler levels dissolve into the background — glide your cursor over the bar to peek through a radial spotlight.
+- **Top-Right XP Pill**: Displays live daily XP; click for Today/Weekly quota details or Compact mode. **Automatically shifts left whenever an Anki flag is visible (zero overlap).**
+- **Center Flow Ruler Divider**: Clean phase wording (`Recall / Deep / Overdue · Split?` on Front; `Fast / Check / Read` on Back). Auto-pauses when switching away/blurring (**`Away`**), editing/typing in any field (**`Typing`**), or opening dialogs. Click the pill or press **`P`** to pause and cancel the active countdown on that card; **double-click** to reset.
+- **Optional `Study Atelier` Template Styling**: Warm paper + sage green, 3-tier hierarchy (Q `1.06em` > A `1.02em` > Ref `0.88em`), misty auto-fold for long references, inline `▶` audio buttons beside text, and left-aligned compact thumbnails with viewport-capped hover zoom.
+  - *Font note: Uses legal cross-platform system serif/sans fallbacks (no bundled commercial `.ttf` font). You may add your own `@font-face` in `Tools → Note Types → Study Atelier → Styling`.*
 
-### 5. Settings: AI Mind Studio & Follow Radar（设置：AI 思维工坊与关注雷达）
-
-打开 **Tools → Study Atelier → 设置…** 配置：
-
-- **AI 引擎与密钥**：支持本地 Ollama（免密）或云端模型 API；云端密钥以 **`0600` 权限仅保存于本地**，随时可点 **`清除密钥`**。
-- **思维工坊 / 任务小组件**：开关首页卡片并在 **`AI 时代思维卡片`** 与 **`待办清单`** 之间切换；`思维训练主题` 支持切到 **`关注雷达 · X / RSS 精选`**。
-- **联动个人笔记与牌组主题**：开启后优先结合近 14 天的 Flomo 闪念/日记（过滤账单类内容）、Obsidian 日记、日常聚焦与正在学习的 Anki 牌组出题。
-- **关注雷达数据引擎**：默认 **`自动（X 直连 / 智能 RSS / Gemini 轮换）`**，也可切换 xAI Grok 原生搜索。
-- **内置 X 账号登录**：点击 **`登录 X`** 在内置浏览器完成一次登录，凭据以 `0600` 权限仅存本地并带限流熔断保护；可勾选 **`同时精选我的 X 书签 (Bookmarks)`**。
-- **关注名单与开放信源**：逗号分隔 `@账号` 或人物名；下方文本框每行一条博客/Substack 主页（自动嗅探 RSS）、Bluesky、V2EX/HN/GitHub 地址。
-- **快捷操作（设置 → 通用 → Quick Actions）**：集中收纳 **`配置学习计划…`** 与 **`导入模板与示例卡`**，保持 `Tools → Study Atelier` 菜单清爽。
-
----
-
-### 6. Review Desk: Flow Ruler, Dewdrop Tags & HUD（复习界面：流光刻尺 · 水珠标签 · XP 胶囊）
-
-- **顶部渐隐水珠标签**：前两级标签（如 `A1Book::如何阅读一本书`）清晰保留以明确学科/书名，第 3 级起自动溶入背景防泄题；**鼠标滑过时呈水珠聚光效果渐显完整路径**。
-- **右上角 `XP` 胶囊**：实时显示今日专注进度（如 `23.6 / 30 XP`）；点击展开今日/本周配额详情或切换极简模式。**打上 Anki 旗标时，XP 胶囊、浮动 `+XP` 提示与详情弹窗会自动平滑左移避让，零重叠。**
-- **中央「流光刻尺」计时分割线**：
-  - 正面显示 `Recall / Deep / Overdue · Split?`（中文版 `回忆 / 深思 / 超时 · 建议拆卡`），背面显示 `Fast / Check / Read`（中文版 `快翻 / 核对 / 精读`），简洁克制不塞多余文字。
-  - **三种防误计自动暂停**：切换窗口或离开屏幕（**`离屏暂停`**）、在输入框/内联字段编辑（**`编辑暂停`**）、打开 Browse/Edit 等弹窗。
-  - **手势操作**：点击计时框或按 **`P` 键**暂停并取消本张卡的自动翻面/自动标旗（再按恢复秒表但不重启自动动作）；**双击**计时框重置计时。
-- **配套卡片排版（通过「导入模板与示例卡」按需启用）**：暖纸底色 + 鼠尾草绿点缀、三级字号（问 `1.06em` > 答 `1.02em` > 引 `0.88em`）、超长引用自动雾化折叠（点击展开全文）、音频播放按钮紧贴句末、图片靠左缩略并在悬停时视口内平滑放大。
-  - *字体说明：公开版使用跨平台系统衬线/人文无衬线字体栈，不打包任何商业版权字体文件；如需个人字体，可在 `Tools → Note Types → Study Atelier → Styling` 中自行添加 `@font-face`。*
-
----
-
-### 7. Fireworks & Praise Controls（复习界面右下角：烟花与鼓励面板）
+### 7. Fireworks & Praise Controls (Bottom-Right `✦ Praise` Button)
 
 ![Reviewer Fireworks](docs/screenshots/reviewer_fireworks.jpg)
 
-复习界面右下角常驻 **`✦ 鼓励`** 浮标，点击展开紧凑控制面板：
+Click the bottom-right **`✦ Praise`** pill during review to open the compact control popover:
 
-- **烟花与鼓励**：一键总开关（`已开启 / 已关闭`），白天为矿物颜料质感，夜间为微光星尘效果。
-- **鼓励文字**：可单独切换 `显示 / 隐藏`（方便只想听夸夸语音、不想分散注意力的场景）。
-- **选择夸夸语音 / 音效**：五档即时切换 —— **`中文夸夸` / `英文夸夸` / `风铃` / `烟花` / `静音`**（也支持放入自定义语音文件 `SynapsePro_Data/custom_praise_voices/{zh,en}/`）。
-- **触发时机**：选择 **`好/简单放烟花`** 或 **`每次都放烟花`**。
-- **音量滑块（`0–100%`）** 与 **`✦ 试听鼓励 · 放烟花`** 一键预览效果。
+- **Fireworks & Praise**: Master on/off toggle (mineral pigments in Day mode; luminous bursts in Night mode).
+- **Praise Text**: Toggle text independently for audio-only encouragement.
+- **Voice / Sound Selector**: **`Chinese Praise` / `English Praise` / `Chime` / `Firework` / `Mute`** (also supports custom voices in `SynapsePro_Data/custom_praise_voices/{zh,en}/`).
+- **Trigger Mode**: **`Good/Easy`** or **`Every review`**.
+- **Volume Slider (`0–100%`)** and **`Test Praise & Fireworks`** preview button.
 
 ---
 
-## Installation & Compatibility
-- **Requirements**: Anki **25.09+ / 26.09+** (PyQt6).
-- **AnkiWeb / File install**: Install from AnkiWeb (`1310147420`) or download `StudyAtelier-1.2.0.ankiaddon` from the [Releases](https://github.com/bieji-works/study-atelier-anki/releases) page, then open Anki → **Tools → Add-ons → Install from file…** and restart Anki.
-- **macOS Audio Bass Pulse (Optional)**: If Xcode Command Line Tools (`xcode-select --install`) are available, `mygo_bass_tap.swift` compiles automatically on first launch to `~/Library/Caches/StudyAtelier/mygo_bass_tap`; otherwise ambient shader breathing continues cleanly.
+<a id="中文详细说明"></a>
+## 中文详细说明 — 核心功能与使用详解
+
+> **3 分钟快速上手**
+> 1. **安装插件**：从 AnkiWeb（`1310147420`）安装，或到 [Releases](https://github.com/bieji-works/study-atelier-anki/releases) 下载 `StudyAtelier-1.2.0.ankiaddon` → Anki 顶部 **工具 → 插件 → 从文件安装…** → 重启 Anki。
+> 2. **导入配套模板（可选，零侵入）**：打开 **工具 → Study Atelier → 设置… → 通用 → 快捷操作 → 导入模板与示例卡**，自动创建独立模板 **`Study Atelier`** 并在 **`Study Atelier Demo`** 牌组生成 1 张演示卡，绝不修改你现有的任何模板。
+> 3. **配置牌组节奏**：点击任意牌组右侧**齿轮 → 选项**，滑到最下方 **Add-ons → 流光刻尺 · 专注节奏**，设好提示音 / 自动翻面 / 自动旗标或标签秒数，点 **`保存并应用到当前及子牌组`**（或 **`应用到全部预设`**）。
+
+### 1. 统一主界面仪表盘（光影氛围 × 顶栏战绩 × 今日计划/关注雷达 × 增强牌组树 × 热力图）
+
+- **顶部悬浮导航栏**：最左按钮收起/展开侧边栏，保留 `Decks / Add / Browse / Stats / Sync`。
+- **顶栏战绩与「那年今日」**：
+  - **今日专注 XP 与等级**：如 `Lv.87 · 23.6 / 30 XP` 进度条，内置防刷分机制（低于思考阈值不计 XP 且不触发烟花，诚实按「重来」仍计入有效努力）。
+  - **连续学习天数**：实时统计打卡连胜天数。
+  - **那年今日**：通过年份下拉框切换 `2024 / 2023…`，汇总当年今日复习张数、时长、正确率与各牌组明细；下方展示历史卡片摘录或 Flomo/Obsidian 日记，点 **`↻ 换一条`** 切换，点最右按钮展开侧边分屏。
+- **双栏核心工作区**：
+  - **左侧「今日计划」**：日期胶囊、`+` 新建定时排期、日历视图；**牌组进度**（按时长和剩余卡数展示）；**定时排期与 `+ 微习惯`** 点 **`▶`** 直接开练。
+  - **右侧「关注雷达」**：精选 X 关注账号、X 书签、博客/Substack RSS、Bluesky、V2EX/HN/GitHub 洞见；支持 **`@账号 ↗`** 直跳原帖、**`↻ 换一条`** 零延迟切卡、**`✨ 抓取筛选`** 手动拉新、底部 **`展开思考练习 ▾`**。
+- **增强多列牌组树**：显示 `牌组 / 新卡 / 学习中 / 到期 / 搁置/暂停 / 熟卡/巩固 / 预设`，右键表头可增减与重排列，点齿轮直达选项。
+- **底部热力图与氛围切换**：集成学习热力图，右下角胶囊一键切换 `极简纸 / 暖墨 / 林雾 / 夜灯`。
+
+### 2. 牌组齿轮 → 选项：流光刻尺 · 专注节奏
+
+直接嵌入 Anki 26 原生 **牌组选项 → Add-ons** 区，**不用按住 Shift 打开旧界面**：
+
+1. **轻柔提示音 + 琥珀脉冲（秒）**（如 `15`）：正面到达该秒数轻响 `C5–E5` 双音并脉冲一次（纯 Web Audio 合成，**不打断 Anki 原生发音**）。
+2. **正面自动翻面（秒）**（如 `0`）：设 `0` 关闭。
+3. **自动动作（秒）+ 执行动作**：支持 **重来 / 良好 / 搁置**、**动态读取你在 Anki 里自定义的 7 个旗标名称**（如 `旗标 · 🀚优化`）、以及 **`自定义标签…`**（空格或逗号分隔多标签）。
+4. **两个关键勾选框**：
+   - **`在正面直接计时触发（不等待翻面）`**
+   - **`触发标旗/标签时同时自动显示答案`**（例：设 `提示音 = 15s`、`自动动作 = 30s`、`旗标 · 🀚优化` 并勾选两项，实现 **15s 轻响 → 30s 自动标旗并翻面**；先标旗/打标签，80ms 后再翻面）。
+5. **跨预设一键保存**：**`保存并应用到当前及子牌组`**（一次同步父子牌组绑定的不同预设如 `Notes/0.90 / 0.85 / 0.70`）与 **`应用到全部预设`**（只写节奏字段，不动 FSRS 参数、间隔和上限）。
+
+### 3. Endel 专注声景舱
+
+- 呼吸计时圆环（点击暂停/继续）、`暂停 / 重置 / 跳过` 与 **`15m / 25m / 45m / 60m`** 快捷档位。
+- 零依赖 Web Audio 四档声景：**`专注 / 记忆 / 深潜 / 舒缓`**，支持 **`随番茄自动启停`** 与音量滑块。
+- macOS 可选联动 **Endel 桌面客户端**（`自动联动` / `打开 Endel`；Windows/Linux 自动隐藏）。
+
+### 4. 专注音乐播放器
+
+- 顶部切换 **`本地`** / **`SoundCloud`**。
+- 三种播放皮肤：**`Cassette`（磁带机）/ `Vinyl`（黑胶）/ `Cover`（封面）**，带进度条、切歌、音量滑块及 **`启动时继续播放`**。
+- *合规说明：公开版出于版权原因不内置 MP3 文件，请自行添加本地音频或使用 SoundCloud / Endel 声景舱。*
+
+### 5. 设置：AI 思维工坊与关注雷达
+
+- **API 密钥**：本地 Ollama 免密；云端密钥以 **`0600`** 权限仅存本地，支持一键清除。
+- **思维工坊 / 任务小组件**：在 `AI 时代思维卡片` 与 `待办清单` 间切换；训练主题可选 **`关注雷达 · X / RSS 精选`**。
+- **联动个人笔记与牌组主题**：结合近 14 天 Flomo（过滤账单）、Obsidian 日记、日常聚焦与在学牌组出题。
+- **关注雷达引擎与内置 X 登录**：默认 **`自动（X 直连 / 智能 RSS / Gemini 轮换）`**；内置浏览器登录一次 X（`0600` 本地凭据 + 限流熔断），可选 **`同时精选我的 X 书签`**。
+- **关注名单与智能信源**：逗号分隔 `@账号`，每行一条博客/Substack 主页（自动嗅探 RSS）、Bluesky、V2EX/HN/GitHub 地址。
+- **快捷操作（设置 → 通用）**：收纳 **`配置学习计划…`** 与 **`导入模板与示例卡`**。
+
+### 6. 复习界面：流光刻尺 · 水珠标签 · XP 胶囊
+
+- **渐隐水珠标签**：前两级（书名/学科）清晰显示，第 3 级起溶入背景防泄题，鼠标滑过水珠聚光显形。
+- **右上角 `XP` 胶囊**：点击看今日/本周配额或切极简模式；**卡片有旗标时自动左移避让，零重叠。**
+- **中央「流光刻尺」**：简洁状态文案（`回忆 / 深思 / 超时 · 建议拆卡`；背面 `快翻 / 核对 / 精读`）。支持 **离屏暂停 / 编辑暂停 / 打开弹窗暂停**；点击计时框或按 **`P` 键**暂停并取消本卡自动动作，双击重置。
+- **配套模板**：暖纸 + 鼠尾草绿、三级字号（问 `1.06em` > 答 `1.02em` > 引 `0.88em`）、长引用雾化折叠、内联音标、靠左缩略图悬停放大（公开版使用合法系统衬线字体栈，不打包商业字体）。
+
+### 7. 烟花与鼓励悬浮面板（右下角 `✦ 鼓励`）
+
+- 总开关（`已开启 / 已关闭`）、鼓励文字独立开关（`显示 / 隐藏`）。
+- 语音/音效：**`中文夸夸` / `英文夸夸` / `风铃` / `烟花` / `静音`**（支持自定义语音目录 `SynapsePro_Data/custom_praise_voices/{zh,en}/`）。
+- 触发时机：**`好/简单放烟花`** / **`每次都放烟花`**，带音量滑块与 **`✦ 试听鼓励 · 放烟花`** 预览。
+
+---
+
+## Installation & Compatibility（安装与兼容）
+- **Requirements / 环境要求**: Anki **25.09+ / 26.09+** (PyQt6).
+- **Download / 安装方式**: AnkiWeb (`1310147420`) or [`StudyAtelier-1.2.0.ankiaddon`](https://github.com/bieji-works/study-atelier-anki/releases/tag/v1.2.0).
+- **macOS Audio Bass Pulse (Optional)**: Automatically compiles `mygo_bass_tap.swift` when Xcode Command Line Tools are available; gracefully skipped on Windows/Linux.
 
 ## What's New in v1.2.0
-- Added **Flow Ruler · Focus Pace** right inside Anki 26's native **Deck Options** (`options.auxData()` fix, dynamic custom flag names, custom text tags, `subdecks` / `all presets` one-click apply, gentle Web Audio reminder chime, and simultaneous auto-flag/tag + auto-reveal).
-- Added opt-in **Import Template & Sample** under **Settings → General → Quick Actions**: installs the standalone `Study Atelier` note template (warm paper, sage green, full-width Flow Ruler, 2-level dewdrop tag reveal, misty long-ref fold, inline audio, left-aligned hover-zoom images, legal system serif font stack) plus 1 demo card without touching existing note types.
+- Added **Flow Ruler · Focus Pace** inside Anki 26 Deck Options (`options.auxData()` fix, dynamic custom flag names, custom tags, `subdecks` / `all presets` one-click apply, gentle Web Audio reminder chime, and simultaneous auto-flag/tag + auto-reveal).
+- Added opt-in **Import Template & Sample** under **Settings → General → Quick Actions** (`Study Atelier` note type + 1 demo card; legal system serif font stack, never alters existing note types).
 - Fixed top-right Anki Flag icon (`#_flag`) overlapping the reviewer gamification HUD via dynamic `MutationObserver` offset.
-- Consolidated `Configure Study Plan…` into **Settings → General → Quick Actions** and kept `Tools → Study Atelier` clean.
-- Added AI Mind Studio, Radar Sources (X / RSS / Bluesky / V2EX / HN / GitHub), Study Plan AI, and Math Academy-inspired reviewer XP modules.
-
-## What's New in v1.1.0
-- Added **On This Day (那年今日)** unified editorial card with Flomo cloud sync, Obsidian daily diary, random authentic note shuffle & right-edge hover full-text popover, and ChatGPT cross-year summary bridge.
-- Renamed user-facing branding from `MyGo` to **Atmosphere (`光影氛围`)**.
-- Unified `920px` card & deck tree alignment and typography scale across the dashboard, plus wider `480px` docked side window.
-- Symmetrized Reviewer praise & fireworks popover layout and updated interval tooltips to `≥ 21`.
+- Consolidated `Configure Study Plan…` into **Settings → General → Quick Actions**.
+- Added AI Mind Studio, Radar Sources, Study Plan AI, and Math Academy-inspired reviewer XP modules.
 
 ## Acknowledgements & Upstream Add-ons（致谢与参考改造的插件）
 
-Study Atelier stands on the shoulders of generous open-source Anki developers. Warm thanks to all of the following authors and projects:
+Study Atelier stands on the shoulders of generous open-source Anki developers. Warm thanks to every author and project below / 衷心感谢以下所有开源作者与原插件：
 
-| Add-on / Project | Author(s) | Role in Study Atelier | Original Links |
+| Add-on / Project | Author(s) | Role in Study Atelier（作用与改造说明） | Original Links（原地址） |
 | --- | --- | --- | --- |
-| **Synapse / SynapsePro** | MobesaMedia | Original workspace architecture & MIT-licensed source foundation（工作台整体基础架构、学习计划、侧边栏、番茄钟与仪表盘原型） | [GitHub](https://github.com/mobesamedia/SynapsePro) |
-| **Enhance main window** | Arthur Milchior | Customizable multi-column deck tree stats, preset column & deck highlights（主界面多列牌组统计、预设列与高亮，`enhanced_deck_tree.py`） | [AnkiWeb `877182321`](https://ankiweb.net/shared/info/877182321) · [GitHub](https://github.com/Arthur-Milchior/anki-enhance-main-window) |
-| **Clickable Tags** | Abdolmahdi Saravi, Joseph Lorimer, AnKingMed (v2.0 port) | Click / double-click `{{clickable:Tags}}` to filter cards in Browser（复习页点击/双击标签筛选卡片，`review_power_tools.py`） | [AnkiWeb `1739176371`](https://ankiweb.net/shared/info/1739176371) · [GitHub](https://github.com/jdlorimer/anki-misc) |
-| **Quick Colour Changing** | Ankitects Pty Ltd & contributors | Editor keyboard shortcuts for fast font colour formatting（编辑器快捷键快速改字色，`review_power_tools.py`） | [AnkiWeb `2491935955`](https://ankiweb.net/shared/info/2491935955) |
-| **Quick Tagging** | Cayenne Boyer & Arthur Milchior | Instant reviewer tagging, bury & suspend hotkeys（复习页快捷键快速打标签/搁置/暂停，`review_power_tools.py`） | [AnkiWeb `304770511`](https://ankiweb.net/shared/info/304770511) · [GitHub](https://github.com/Arthur-Milchior/Quick_Tagging) |
-| **Edit Field During Review** | Nickolay Nonard (`kelciour`) & BlueGreenMagick (Cloze fork) | Right-click inline `{{edit:Field}}` editing during review（复习页内联直接编辑字段，`review_power_tools.py`） | [AnkiWeb `1020366288`](https://ankiweb.net/shared/info/1020366288) · [Cloze Fork `385888438`](https://ankiweb.net/shared/info/385888438) · [GitHub](https://github.com/kelciour/edit-field-during-review) |
+| **Synapse / SynapsePro** | MobesaMedia | Original workspace architecture & MIT source foundation（工作台整体基础架构、学习计划、侧边栏、番茄钟与仪表盘原型） | [GitHub](https://github.com/mobesamedia/SynapsePro) |
+| **Schema Weaver - XXHK** | 学习骇客 (XXHK) | Design & concept inspiration for the **Concept Tags** hierarchical context dock beside the reviewer（复习界面两侧层级标签树与图式联想侧栏设计灵感，`schema_weaver.py`） | [AnkiWeb `1564281814`](https://ankiweb.net/shared/info/1564281814) · [xxhk.org](https://xxhk.org) |
+| **Enhance main window** | Arthur Milchior | Customizable multi-column deck tree stats, preset column & deck highlights（主界面多列牌组统计、预设列与高亮，`enhanced_deck_tree.py`，AGPLv3） | [AnkiWeb `877182321`](https://ankiweb.net/shared/info/877182321) · [GitHub](https://github.com/Arthur-Milchior/anki-enhance-main-window) |
+| **Clickable Tags** | Abdolmahdi Saravi, Joseph Lorimer, AnKingMed (v2.0) | Click / double-click `{{clickable:Tags}}` to filter cards in Browser（复习页点击/双击标签筛选卡片，`review_power_tools.py`，AGPLv3） | [AnkiWeb `1739176371`](https://ankiweb.net/shared/info/1739176371) · [GitHub](https://github.com/jdlorimer/anki-misc) |
+| **Quick Colour Changing** | Ankitects Pty Ltd & contributors | Editor keyboard shortcuts for fast font colour formatting（编辑器快捷键快速改字色，`review_power_tools.py`，GPLv3+） | [AnkiWeb `2491935955`](https://ankiweb.net/shared/info/2491935955) |
+| **Quick Tagging** | Cayenne Boyer & Arthur Milchior | Instant reviewer tagging, bury & suspend hotkeys（复习页快捷键快速打标签/搁置/暂停，`review_power_tools.py`，GPLv3+） | [AnkiWeb `304770511`](https://ankiweb.net/shared/info/304770511) · [GitHub](https://github.com/Arthur-Milchior/Quick_Tagging) |
+| **Edit Field During Review** | Nickolay Nonard (`kelciour`) & BlueGreenMagick (Cloze fork) | Right-click inline `{{edit:Field}}` editing during review（复习页内联直接编辑字段，`review_power_tools.py`，GPLv3+） | [AnkiWeb `1020366288`](https://ankiweb.net/shared/info/1020366288) · [Cloze `385888438`](https://ankiweb.net/shared/info/385888438) · [GitHub](https://github.com/kelciour/edit-field-during-review) |
 | **Speed Focus Mode** | Glutanimate | Deck-level alert / auto-reveal / auto-action & pause rhythm adapted into **Flow Ruler · Focus Pace**（按牌组节奏提醒、自动翻面、自动动作与暂停思路，改造融入「流光刻尺」） | [AnkiWeb `1046608507`](https://ankiweb.net/shared/info/1046608507) · [GitHub](https://github.com/glutanimate/speed-focus-mode) |
 
 Additional open-source libraries & assets: **PDF.js 3.11.174** ([GitHub](https://github.com/mozilla/pdf.js/tree/v3.11.174)), **wordcloud2.js** ([GitHub](https://github.com/timdream/wordcloud2.js)), **Piper Voices** ([Hugging Face](https://huggingface.co/rhasspy/piper-voices)), and **Lucide Icons** ([GitHub](https://github.com/lucide-icons/lucide)).

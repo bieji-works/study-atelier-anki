@@ -208,6 +208,7 @@ Source: <https://huggingface.co/rhasspy/piper-voices> (MIT / open voice dataset 
 ## Integrated & Referenced Anki Add-ons
 
 - **Synapse / SynapsePro** (Copyright (c) 2026 MobesaMedia) — MIT License (source code) — <https://github.com/mobesamedia/SynapsePro>
+- **Schema Weaver - XXHK** (by 学习骇客 / XXHK; design & concept inspiration for the Concept Tags hierarchical review dock, `schema_weaver.py`) — <https://ankiweb.net/shared/info/1564281814> · <https://xxhk.org>
 - **Enhance main window** (Copyright (c) 2018–2024 Arthur Milchior) — GNU AGPLv3 (`enhanced_deck_tree.py`) — <https://ankiweb.net/shared/info/877182321> · <https://github.com/Arthur-Milchior/anki-enhance-main-window>
 - **Clickable Tags** (Copyright (c) 2013 Abdolmahdi Saravi; Copyright (c) 2019 Joseph Lorimer; v2.0 port by AnKingMed) — GNU AGPLv3 (`review_power_tools.py`) — <https://ankiweb.net/shared/info/1739176371> · <https://github.com/jdlorimer/anki-misc>
 - **Quick Colour Changing** (Copyright (c) Ankitects Pty Ltd and contributors) — GNU GPLv3+ (`review_power_tools.py`) — <https://ankiweb.net/shared/info/2491935955>
