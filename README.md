@@ -30,6 +30,8 @@ An atmospheric, distraction-free workspace for **Anki 25.09+ / 26+**. Study Atel
 
 ### 2. Deck Options: Flow Ruler · Focus Pace
 
+> **Important:** To use **Flow Ruler** (visual divider, timer, soft chime, auto-flag/tag & auto-reveal), you must first import the companion template via **Tools → Study Atelier → Settings… → General → Quick Actions → Import Template & Sample** (public edition imports the standalone `Study Atelier` note type — equivalent to the personal `bieji` template — plus 1 demo card; never alters existing note types).
+
 Embedded directly inside Anki 26's native **Deck Gear → Options → Add-ons** panel (**no Shift-click to legacy options needed**):
 
 1. **Gentle alert chime (sec)** (e.g., `15`): Plays a soft Web Audio `C5–E5` chime and subtle amber pulse once on the question side without interrupting Anki's native card audio.
@@ -114,6 +116,8 @@ Click the bottom-right **`✦ Praise`** pill during review to open the compact c
 - **底部热力图与氛围切换**：集成学习热力图，右下角胶囊一键切换 `极简纸 / 暖墨 / 林雾 / 夜灯`。
 
 ### 2. 牌组齿轮 → 选项：流光刻尺 · 专注节奏
+
+> **重要提示：** 若要使用「流光刻尺」功能（分割线计时、轻柔提示音、自动翻面/打旗标/标签、水珠标签与长引用雾化折叠），请先在 **工具 → Study Atelier → 设置 → 常规 → 快捷操作** 中点击 **`导入模板与示例卡`**（公开版对应个人版的 `bieji` 模板，导入为独立的 `Study Atelier` 模板 + 1 张演示卡；不会改动你原有的任何模板）。
 
 直接嵌入 Anki 26 原生 **牌组选项 → Add-ons** 区，**不用按住 Shift 打开旧界面**：
 
