@@ -3,6 +3,7 @@ import json
 import math
 import os
 import shutil
+import threading
 import time
 import traceback
 from typing import Callable, Optional
@@ -705,8 +706,18 @@ class MindmapPanel(QWidget):
                 if not path:
                     return
                 payload = {"version": 1, "active": active["id"], "maps": [active]}
-                with open(path, "w", encoding="utf-8") as handle:
-                    json.dump(payload, handle, ensure_ascii=False, indent=2)
+                tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
+                try:
+                    with open(tmp, "w", encoding="utf-8") as handle:
+                        json.dump(payload, handle, ensure_ascii=False, indent=2)
+                    os.replace(tmp, path)
+                except Exception:
+                    try:
+                        if os.path.exists(tmp):
+                            os.remove(tmp)
+                    except OSError:
+                        pass
+                    raise
             except Exception:
                 if self.web_view:
                     self.web_view.page().runJavaScript("alert(" + json.dumps(_("Export failed. Please try again.")) + ");")

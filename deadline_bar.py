@@ -337,10 +337,11 @@ class DeadlineManager:
                 align-items: center;
                 gap: 8px;
                 background-color: var(--stat-bg);
-                border-radius: 12px;
+                border-radius: 16px;
                 padding: 10px 16px;
-                margin: 0px auto 15px;
+                width: min({DEADLINE_BAR_MAX_WIDTH}, calc(100% - 20px));
                 max-width: {DEADLINE_BAR_MAX_WIDTH};
+                margin: 0 auto 12px auto;
                 border: 1px solid var(--stat-border);
                 box-sizing: border-box;
             }}

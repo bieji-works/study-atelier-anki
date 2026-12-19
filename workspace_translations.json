@@ -1440,16 +1440,16 @@
     "hi": "बड़ा दस्तावेज़: संपादन धीमा हो सकता है। बैकअप निर्यात करें और छोटे मानचित्रों में बाँटने पर विचार करें।",
     "pl": "Duży dokument: edycja może zwolnić. Wyeksportuj kopię zapasową i rozważ podział na mniejsze mapy."
   },
-  "Please keep this window open and export your changes. Send the error details to help.synapse.pro@gmail.com.": {
-    "de": "Lass dieses Fenster offen und exportiere deine Änderungen. Sende die Fehlerdetails an help.synapse.pro@gmail.com.",
-    "es": "Mantén esta ventana abierta y exporta los cambios. Envía los detalles a help.synapse.pro@gmail.com.",
-    "ko": "창을 열어 두고 변경 사항을 내보내세요. 오류 세부 정보: help.synapse.pro@gmail.com.",
-    "pt": "Mantenha esta janela aberta e exporte as alterações. Envie os detalhes para help.synapse.pro@gmail.com.",
-    "fr": "Gardez cette fenêtre ouverte et exportez vos modifications. Envoyez les détails à help.synapse.pro@gmail.com.",
-    "vi": "Giữ cửa sổ mở và xuất thay đổi. Gửi chi tiết lỗi tới help.synapse.pro@gmail.com.",
-    "zh": "请保持窗口打开并导出更改。将错误详情发送至 help.synapse.pro@gmail.com。",
-    "hi": "विंडो खुली रखें और बदलाव निर्यात करें। त्रुटि विवरण help.synapse.pro@gmail.com पर भेजें।",
-    "pl": "Nie zamykaj okna i wyeksportuj zmiany. Wyślij szczegóły błędu na help.synapse.pro@gmail.com."
+  "Please keep this window open and export your changes. Send the error details to github.com/bieji-works/study-atelier-anki/issues.": {
+    "de": "Lass dieses Fenster offen und exportiere deine Änderungen. Sende die Fehlerdetails an github.com/bieji-works/study-atelier-anki/issues.",
+    "es": "Mantén esta ventana abierta y exporta los cambios. Envía los detalles a github.com/bieji-works/study-atelier-anki/issues.",
+    "ko": "창을 열어 두고 변경 사항을 내보내세요. 오류 세부 정보: github.com/bieji-works/study-atelier-anki/issues.",
+    "pt": "Mantenha esta janela aberta e exporte as alterações. Envie os detalhes para github.com/bieji-works/study-atelier-anki/issues.",
+    "fr": "Gardez cette fenêtre ouverte et exportez vos modifications. Envoyez les détails à github.com/bieji-works/study-atelier-anki/issues.",
+    "vi": "Giữ cửa sổ mở và xuất thay đổi. Gửi chi tiết lỗi tới github.com/bieji-works/study-atelier-anki/issues.",
+    "zh": "请保持窗口打开并导出更改。将错误详情发送至 github.com/bieji-works/study-atelier-anki/issues。",
+    "hi": "विंडो खुली रखें और बदलाव निर्यात करें। त्रुटि विवरण github.com/bieji-works/study-atelier-anki/issues पर भेजें।",
+    "pl": "Nie zamykaj okna i wyeksportuj zmiany. Wyślij szczegóły błędu na github.com/bieji-works/study-atelier-anki/issues."
   },
   "Link to Anki": {
     "de": "Mit Anki verknüpfen",

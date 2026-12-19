@@ -616,8 +616,6 @@ class SettingsDialog(QDialog):
              _("A new fact on your Anki home screen each day.")),
             ("deadline_bar_enabled", _("Deadline Bar"),
              _("A countdown bar towards your exam or deadline.")),
-            ("statistics_widget_enabled", _("Advanced Statistics"),
-             _("An extra panel with detailed review statistics.")),
         ]
         for key, text, desc in features:
             self.add_checkbox(key, text, layout, desc)
@@ -984,13 +982,13 @@ class SettingsDialog(QDialog):
         self.visual_theme_combo.setCurrentIndex(idx if idx != -1 else max(0, self.visual_theme_combo.findData("medical_theme.css")))
 
     def open_ankiweb_link(self):
-        QDesktopServices.openUrl(QUrl("https://ankiweb.net/shared/review/236979321"))
+        QDesktopServices.openUrl(QUrl("https://ankiweb.net/shared/info/1310147420"))
 
     def open_changelog(self):
-        QDesktopServices.openUrl(QUrl("https://www.synapse-pro.de/changelog"))
+        QDesktopServices.openUrl(QUrl("https://github.com/bieji-works/study-atelier-anki/releases"))
 
     def open_news(self):
-        QDesktopServices.openUrl(QUrl("https://www.reddit.com/r/SynapseProAnki/"))
+        QDesktopServices.openUrl(QUrl("https://github.com/bieji-works/study-atelier-anki"))
 
     def get_new_settings(self) -> Dict:
         settings = {

@@ -10,6 +10,7 @@ into a zero-clutter Scholar Ribbon slot + Liquid Glass Time Capsule modal.
 
 from __future__ import annotations
 
+import copy
 import datetime
 import html as _html_mod
 import json
@@ -19,6 +20,7 @@ import sqlite3
 import subprocess
 import sys
 import threading
+import time
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -46,8 +48,22 @@ _CACHE_FILE = "on_this_day_cache.json"
 _AI_SECRET_FILE = "on_this_day_ai.json"
 
 _CACHE_LOCK = threading.Lock()
+_JSON_FILE_LOCK = threading.Lock()
+_JSON_FILE_CACHE: Dict[str, Tuple[Tuple[int, int], Any]] = {}
+_WARN_LAST_TS: Dict[str, float] = {}
+_OBS_DIR_CACHE: Tuple[float, str] = (0.0, "")
 _MEM_PAYLOAD_CACHE: Dict[Tuple[Any, ...], Dict[str, Any]] = {}
 _AI_IN_FLIGHT: set[str] = set()
+
+
+def _warn_throttled(key: str, exc: Any) -> None:
+    now = time.monotonic()
+    with _JSON_FILE_LOCK:
+        prev = _WARN_LAST_TS.get(key, 0.0)
+        if now - prev < 60.0:
+            return
+        _WARN_LAST_TS[key] = now
+    print(f"StudyAtelier WARN [on_this_day:{key}]: {exc}")
 
 
 # ── Profile Storage Paths & Safe JSON Helpers ───────────────────────────────
@@ -65,19 +81,37 @@ def _data_dir() -> str:
 
 
 def _read_json(path: str, default: Any) -> Any:
-    if not path or not os.path.isfile(path):
-        return default
+    if not path:
+        return copy.deepcopy(default)
+    try:
+        st = os.stat(path)
+        sig = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        with _JSON_FILE_LOCK:
+            _JSON_FILE_CACHE.pop(path, None)
+        return copy.deepcopy(default)
+
+    with _JSON_FILE_LOCK:
+        cached = _JSON_FILE_CACHE.get(path)
+        if cached is not None and cached[0] == sig:
+            return copy.deepcopy(cached[1])
+
     try:
         with open(path, "r", encoding="utf-8") as fh:
-            return json.load(fh)
-    except Exception:
-        return default
+            data = json.load(fh)
+    except Exception as exc:
+        _warn_throttled(f"read:{os.path.basename(path)}", exc)
+        return copy.deepcopy(default)
+
+    with _JSON_FILE_LOCK:
+        _JSON_FILE_CACHE[path] = (sig, copy.deepcopy(data))
+    return data
 
 
 def _write_json(path: str, data: Any, private_perms: bool = False) -> bool:
     if not path:
         return False
-    tmp = f"{path}.tmp.{os.getpid()}"
+    tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(tmp, "w", encoding="utf-8") as fh:
@@ -85,8 +119,16 @@ def _write_json(path: str, data: Any, private_perms: bool = False) -> bool:
         if private_perms and os.name == "posix":
             os.chmod(tmp, 0o600)
         os.replace(tmp, path)
+        try:
+            st = os.stat(path)
+            with _JSON_FILE_LOCK:
+                _JSON_FILE_CACHE[path] = ((st.st_mtime_ns, st.st_size), copy.deepcopy(data))
+        except OSError:
+            with _JSON_FILE_LOCK:
+                _JSON_FILE_CACHE.pop(path, None)
         return True
-    except Exception:
+    except Exception as exc:
+        _warn_throttled(f"write:{os.path.basename(path)}", exc)
         try:
             if os.path.exists(tmp):
                 os.remove(tmp)
@@ -96,8 +138,12 @@ def _write_json(path: str, data: Any, private_perms: bool = False) -> bool:
 
 
 def invalidate_cache() -> None:
+    global _OBS_DIR_CACHE
     with _CACHE_LOCK:
         _MEM_PAYLOAD_CACHE.clear()
+        _OBS_DIR_CACHE = (0.0, "")
+    with _JSON_FILE_LOCK:
+        _JSON_FILE_CACHE.clear()
 
 
 # ── AI Key Storage (isolated from addon_settings.json) ──────────────────────
@@ -123,8 +169,33 @@ def save_ai_api_key(key: str) -> bool:
     p = _ai_secret_path()
     if not p:
         return False
-    clean = str(key or "").strip()
-    return _write_json(p, {"api_key": clean}, private_perms=True)
+    cur = _read_json(p, {})
+    if not isinstance(cur, dict):
+        cur = {}
+    cur["api_key"] = str(key or "").strip()
+    return _write_json(p, cur, private_perms=True)
+
+
+def load_xai_api_key() -> str:
+    data = _read_json(_ai_secret_path(), {})
+    if isinstance(data, dict):
+        return str(data.get("xai_api_key", "") or "").strip()
+    return ""
+
+
+def get_xai_secret_status() -> bool:
+    return bool(load_xai_api_key())
+
+
+def save_xai_api_key(key: str) -> bool:
+    p = _ai_secret_path()
+    if not p:
+        return False
+    cur = _read_json(p, {})
+    if not isinstance(cur, dict):
+        cur = {}
+    cur["xai_api_key"] = str(key or "").strip()
+    return _write_json(p, cur, private_perms=True)
 
 
 # ── Pinned ChatGPT / Reflection Cards ───────────────────────────────────────
@@ -178,14 +249,21 @@ def save_pin(text: str, source: str = "ChatGPT", today: Optional[datetime.date] 
         return False, "no_profile"
     d = today or datetime.date.today()
     mmdd = d.strftime("%m-%d")
-    all_pins = _read_json(p, {})
-    if not isinstance(all_pins, dict):
-        all_pins = {}
+    raw_pins = _read_json(p, {})
+    all_pins: Dict[str, Any] = {}
+    if isinstance(raw_pins, dict):
+        for k, v in raw_pins.items():
+            ks = str(k or "").strip()
+            if re.match(r"^\d{2}-\d{2}$", ks) and isinstance(v, dict):
+                all_pins[ks] = v
     all_pins[mmdd] = {
         "text": clean,
         "source": str(source or "ChatGPT").strip()[:40] or "ChatGPT",
         "date": d.isoformat(),
     }
+    if len(all_pins) > 366:
+        ordered = sorted(all_pins.items(), key=lambda kv: str(kv[1].get("date") or ""), reverse=True)[:366]
+        all_pins = dict(ordered)
     ok = _write_json(p, all_pins)
     invalidate_cache()
     return ok, ("ok" if ok else "write_failed")
@@ -242,7 +320,15 @@ def _discover_obsidian_vaults() -> List[str]:
 
 
 def detect_obsidian_diary_dir() -> str:
-    """Auto-detect the active Obsidian Daily Notes folder if present on disk."""
+    """Auto-detect the active Obsidian Daily Notes folder if present on disk (cached 60s)."""
+    global _OBS_DIR_CACHE
+    now_ts = time.monotonic()
+    with _CACHE_LOCK:
+        cached_ts, cached_dir = _OBS_DIR_CACHE
+        if cached_ts > 0.0 and (now_ts - cached_ts) < 60.0:
+            return cached_dir
+
+    detected = ""
     for vault_path in _discover_obsidian_vaults():
         daily_cfg = _read_json(os.path.join(vault_path, ".obsidian", "daily-notes.json"), {})
         candidates: List[str] = []
@@ -259,7 +345,6 @@ def detect_obsidian_diary_dir() -> str:
         for rel in candidates:
             full = os.path.normpath(os.path.join(vault_path, rel)) if rel else vault_path
             if os.path.isdir(full):
-                # Require at least one YYYY-MM-DD* markdown file if guessing fallback names
                 if rel in ("", "00日记", "Daily Notes", "Daily", "Journal", "日记"):
                     try:
                         has_date_md = any(
@@ -267,12 +352,19 @@ def detect_obsidian_diary_dir() -> str:
                             for fn in os.listdir(full)[:200]
                         )
                         if has_date_md or (isinstance(daily_cfg, dict) and daily_cfg.get("folder") == rel):
-                            return full
+                            detected = full
+                            break
                     except OSError:
                         continue
                 else:
-                    return full
-    return ""
+                    detected = full
+                    break
+        if detected:
+            break
+
+    with _CACHE_LOCK:
+        _OBS_DIR_CACHE = (now_ts, detected)
+    return detected
 
 
 def resolve_obsidian_diary_dir(settings: Optional[Dict[str, Any]] = None) -> str:
@@ -553,12 +645,15 @@ def _clean_snippet_body(raw_text: str) -> Tuple[str, str, str]:
     if not primary_tag and tags:
         primary_tag = f"#{tags[0]}"
 
-    cleaned_lines: List[str] = []
+    full_lines: List[str] = []
+    short_lines: List[str] = []
     for raw_ln in raw_norm.splitlines():
         s = raw_ln.strip()
         if not s:
-            if cleaned_lines and cleaned_lines[-1] != "":
-                cleaned_lines.append("")
+            if full_lines and full_lines[-1] != "":
+                full_lines.append("")
+            if short_lines and short_lines[-1] != "":
+                short_lines.append("")
             continue
         if _DATE_HEADING_RE.match(s):
             continue
@@ -577,25 +672,39 @@ def _clean_snippet_body(raw_text: str) -> Tuple[str, str, str]:
         if _BILL_LINE_RE.match(s) or _INLINE_BILL_FIELD_RE.search(s):
             continue
         # Strip heading markers while keeping meaningful section text, plus wikilinks/emphasis.
-        ln_clean = re.sub(r"^#{1,6}\s+", "", s)
-        ln_clean = re.sub(r"^(?:[-*+]\s+(?:\[[ xX]\]\s+)?|>\s+)", "", ln_clean)
-        ln_clean = re.sub(r"\[\[([^|\]]+\|)?([^\]]+)\]\]", r"\2", ln_clean)
-        ln_clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", ln_clean)
-        ln_clean = re.sub(r"[`*_~]+", "", ln_clean).strip()
-        if not ln_clean or ln_clean.endswith((":", "：")) or ln_clean in ("今日支出", "今日收入", "总支出"):
-            continue
-        cleaned_lines.append(ln_clean)
+        base_clean = re.sub(r"^#{1,6}\s+", "", s)
+        base_clean = re.sub(r"^(?:[-*+]\s+(?:\[[ xX]\]\s+)?|>\s+)", "", base_clean)
+        base_clean = re.sub(r"<(https?://[^<>\s]+)>", r"\1", base_clean)
+        base_clean = re.sub(r"\[\[([^|\]]+\|)?([^\]]+)\]\]", r"\2", base_clean)
 
-    while cleaned_lines and cleaned_lines[0] == "":
-        cleaned_lines.pop(0)
-    while cleaned_lines and cleaned_lines[-1] == "":
-        cleaned_lines.pop()
+        # Preserve links in full_text for hover popover, while stripping markdown emphasis safely
+        ln_full = re.sub(r"[`*_~]+", "", base_clean).strip()
+        if ln_full and not ln_full.endswith((":", "：")) and ln_full not in ("今日支出", "今日收入", "总支出"):
+            full_lines.append(ln_full)
 
-    full_text = "\n".join(cleaned_lines).strip()
-    if len(full_text) > 1600:
-        full_text = full_text[:1599].rstrip() + "…"
+        # Keep 2-line preview quote clean by converting [label](url) -> label and removing bare URL lines
+        ln_short = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1", base_clean)
+        ln_short = re.sub(r"(?:^|\s)(?:URL|Link|链接)\s*[:：]\s*https?://\S+", "", ln_short, flags=re.IGNORECASE)
+        ln_short = re.sub(r"https?://\S+", "", ln_short)
+        ln_short = re.sub(r"[`*_~]+", "", ln_short).strip()
+        if ln_short and not ln_short.endswith((":", "：")) and ln_short not in ("今日支出", "今日收入", "总支出"):
+            short_lines.append(ln_short)
 
-    collapsed = re.sub(r"\s+", " ", full_text).strip()
+    while full_lines and full_lines[0] == "":
+        full_lines.pop(0)
+    while full_lines and full_lines[-1] == "":
+        full_lines.pop()
+    while short_lines and short_lines[0] == "":
+        short_lines.pop(0)
+    while short_lines and short_lines[-1] == "":
+        short_lines.pop()
+
+    full_text = "\n".join(full_lines).strip()
+    if len(full_text) > 4000:
+        full_text = full_text[:3999].rstrip() + "…"
+
+    short_base = "\n".join(short_lines).strip() or full_text
+    collapsed = re.sub(r"\s+", " ", short_base).strip()
     if len(collapsed) > 220:
         short_text = collapsed[:219].rstrip() + "…"
     else:
@@ -1196,7 +1305,11 @@ def get_dashboard_payload(
     pin = _load_pin_for(mmdd)
     ai_digest = _load_ai_digest(date_iso)
     ai_enabled = bool(cfg.get("otd_ai_enabled", False))
-    ai_configured = bool(ai_enabled and get_ai_secret_status())
+    try:
+        from . import ai_mind_studio
+        ai_configured = bool(ai_mind_studio.resolve_llm_config(cfg, load_ai_api_key())["is_ready"])
+    except Exception:
+        ai_configured = bool(ai_enabled and get_ai_secret_status())
     note_source = "flomo" if str(cfg.get("otd_note_source", "obsidian") or "obsidian").strip().lower() == "flomo" else "obsidian"
     flomo_mcp_configured = bool(flomo_mcp and flomo_mcp.has_flomo_token())
     flomo_cloud_cache = (
@@ -1420,7 +1533,7 @@ def _open_external_url(url: str) -> bool:
 
 def open_url(url: str) -> bool:
     clean = str(url or "").strip()
-    if not clean.startswith(("https://", "flomo://")):
+    if not clean.startswith(("https://", "http://", "flomo://")):
         return False
     return _open_external_url(clean)
 
@@ -1519,17 +1632,26 @@ def append_to_today_diary(
     )
     block = f"\n\n### ✨ Anki 学习记录 ({now_str})\n> {stat_line}\n\n{clean}\n"
 
+    tmp = f"{target}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
         if not os.path.isfile(target):
             header = f"---\ndate: {ymd}\n---\n\n## 📅 {d_today.year}年{d_today.month}月{d_today.day}日\n"
-            with open(target, "w", encoding="utf-8") as fh:
-                fh.write(header + block.lstrip("\n"))
+            payload = header + block.lstrip("\n")
         else:
-            with open(target, "a", encoding="utf-8") as fh:
-                fh.write(block)
+            with open(target, "r", encoding="utf-8") as fh:
+                existing = fh.read()
+            payload = existing + block
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(payload)
+        os.replace(tmp, target)
         invalidate_cache()
         return True, target
     except OSError as exc:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
         return False, str(exc)
 
 
@@ -1664,16 +1786,18 @@ def trigger_ai_digest_async(
     on_done: Optional[Callable[[bool, str], None]] = None,
     force: bool = False,
 ) -> Tuple[bool, str]:
+    from . import ai_mind_studio
+
     cfg = settings or {}
     if not cfg.get("otd_ai_enabled", False):
         return False, "ai_disabled"
     api_key = load_ai_api_key()
-    if not api_key:
-        return False, "no_api_key"
-    api_url = str(cfg.get("otd_ai_api_url", "") or "https://api.openai.com/v1/chat/completions").strip()
-    if not _is_allowed_ai_endpoint(api_url):
+    llm_conf = ai_mind_studio.resolve_llm_config(cfg, api_key)
+    if not ai_mind_studio.is_allowed_endpoint(llm_conf["url"]):
         return False, "invalid_endpoint"
-    model = str(cfg.get("otd_ai_model", "") or "gpt-4o-mini").strip()
+    if llm_conf["requires_key"] and not llm_conf["api_key"]:
+        return False, "no_api_key"
+    model = llm_conf["model"]
 
     payload = get_dashboard_payload(col_or_conn, cfg, streak=streak)
     date_iso = payload["date"]
@@ -1686,28 +1810,24 @@ def trigger_ai_digest_async(
         _AI_IN_FLIGHT.add(date_iso)
 
     prompt = build_chatgpt_prompt(payload, zh=True)
-    req_body = json.dumps({
-        "model": model,
-        "temperature": 0.5,
-        "max_tokens": 360,
-        "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "You write concise, warm, grounded cross-year study reflections. "
-                    "Return strict JSON with keys 'headline' (<= 36 chars) and 'summary' (<= 160 chars)."
-                ),
-            },
-            {"role": "user", "content": prompt},
-        ],
-    }).encode("utf-8")
-
+    system_prompt = (
+        "You write concise, warm, grounded cross-year study reflections. "
+        "Return strict JSON with keys 'headline' (<= 36 chars) and 'summary' (<= 160 chars)."
+    )
+    cfg_snapshot = dict(cfg)
     cache_file = _ai_cache_path()
 
     def _notify(ok: bool, msg: str) -> None:
         if on_done is None:
             return
-        if QTimer is not None and mw is not None:
+        taskman = getattr(mw, "taskman", None) if mw is not None else None
+        if taskman is not None and hasattr(taskman, "run_on_main"):
+            try:
+                taskman.run_on_main(lambda: on_done(ok, msg))
+                return
+            except Exception:
+                pass
+        if QTimer is not None:
             try:
                 QTimer.singleShot(0, lambda: on_done(ok, msg))
                 return
@@ -1717,19 +1837,15 @@ def trigger_ai_digest_async(
 
     def _worker() -> None:
         try:
-            req = urllib.request.Request(
-                api_url,
-                data=req_body,
-                method="POST",
-                headers={
-                    "Content-Type": "application/json",
-                    "Authorization": f"Bearer {api_key}",
-                },
+            content = ai_mind_studio.call_llm_text(
+                cfg_snapshot,
+                api_key,
+                system_prompt,
+                prompt,
+                max_tokens=360,
+                temperature=0.5,
+                timeout=22,
             )
-            with urllib.request.urlopen(req, timeout=22) as resp:
-                raw = resp.read().decode("utf-8", errors="replace")
-            obj = json.loads(raw)
-            content = str(obj["choices"][0]["message"]["content"] or "").strip()
             headline = ""
             summary = ""
             json_match = re.search(r"\{.*\}", content, re.DOTALL)

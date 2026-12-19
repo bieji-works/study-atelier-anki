@@ -25,6 +25,15 @@ try:
 except Exception:
     pass
 
+
+def _is_night_mode() -> bool:
+    try:
+        if mw and getattr(mw, "pm", None):
+            return bool(mw.pm.night_mode())
+    except Exception:
+        pass
+    return bool(is_night_mode)
+
 try:
     from .theme import palette as _palette, FONT_FAMILY as _FONT_FAMILY
 except ImportError:
@@ -313,7 +322,10 @@ def generate_learning_plan_widget(
         '<line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
     )
 
-    date_style = "font-size: 0.85em; font-weight: 700; color: var(--plan-date-color); white-space: nowrap;"
+    date_style = (
+        "font-size: 0.8em; font-weight: 700; color: var(--plan-date-color); white-space: nowrap; "
+        "padding: 2px 8px; border-radius: 999px; background: rgba(77, 138, 96, 0.11);"
+    )
     header_style = "display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 13px 15px 8px 15px;"
     header_html = (
         f'<div class="plan-widget-header" style="{header_style}">'
@@ -375,7 +387,8 @@ def generate_learning_plan_widget(
                 f'<div class="sp2-bar-track"><div class="{fill_cls}" style="width:{pct}%;"></div></div>'
                 f'</div>'
             )
-        decks_inner = '<div class="sp2-decks">' + "".join(deck_rows_parts) + '</div>'
+        decks_cls = "sp2-decks sp2-decks--grid" if len(deck_rows_parts) >= 2 else "sp2-decks"
+        decks_inner = f'<div class="{decks_cls}">' + "".join(deck_rows_parts) + '</div>'
     else:
         empty_decks_msg = "今日牌组已清完，节奏稳健" if zh else "All decks caught up today."
         decks_inner = f'<div class="sp2-empty-hint">{html.escape(empty_decks_msg)}</div>'
@@ -408,18 +421,17 @@ def generate_learning_plan_widget(
                 f'</div>'
             )
         habits_inner = '<div class="sp2-habits">' + "".join(h_parts) + '</div>'
-    else:
-        hint_msg = "点右上角 + 添加每日微习惯或今日重点。" if zh else "Tap + above to add a daily habit or today focus."
-        habits_inner = f'<div class="sp2-empty-hint">{html.escape(hint_msg)}</div>'
+    elif not dated_items:
+        hint_btn_txt = "添加每日微习惯或今日重点" if zh else "Add daily habit or today focus"
+        habits_inner = (
+            f'<button type="button" class="sp2-empty-cta" '
+            f'onclick="window.__sp2ToggleComposer && window.__sp2ToggleComposer()">'
+            f'<span class="sp2-empty-plus">+</span><span>{html.escape(hint_btn_txt)}</span>'
+            f'</button>'
+        )
 
     col_decks_lbl = "牌组进度" if zh else "Deck Rhythm"
     col_habits_lbl = "每日微习惯 · 今日聚焦" if zh else "Focus & Daily Habits"
-    two_col_html = (
-        f'<div class="sp2-grid">'
-        f'<div class="sp2-col sp2-col-decks"><div class="sp2-kicker-row"><span class="sp2-kicker">{col_decks_lbl}</span>{summary_pill}</div>{decks_inner}</div>'
-        f'<div class="sp2-col sp2-col-habits"><div class="sp2-kicker">{col_habits_lbl}</div>{composer_html}{habits_inner}</div>'
-        f'</div>'
-    )
 
     focus_js = f'''
     <script>
@@ -488,19 +500,26 @@ def generate_learning_plan_widget(
     </script>
     '''
 
-    # Section C: Legacy Calendar Timed Items
+    # Section C: Calendar Timed Study Plan Items
     modal_html = f'''
     <style>
         .ptm-btn {{
-            border-radius: 6px; padding: 9px 12px; font-weight: 500; font-size: 14px;
+            border-radius: 10px; padding: 10px 14px; font-weight: 620; font-size: 13.5px;
             cursor: pointer; text-align: center; user-select: none; box-sizing: border-box;
+            transition: filter 0.14s ease, transform 0.12s ease;
         }}
-        #ptm-btn-cancel {{ background-color: white !important; color: black !important; border: 1px solid #ccc !important; }}
+        .ptm-btn:hover {{ filter: brightness(0.96); }}
+        .ptm-btn:active {{ transform: scale(0.98); }}
+        #ptm-btn-cancel {{
+            background-color: rgba(140, 134, 120, 0.12) !important;
+            color: var(--text-color) !important;
+            border: 1px solid rgba(140, 134, 120, 0.25) !important;
+        }}
     </style>
-    <div id="plan-timer-modal" style="display:none; position:fixed; z-index:10000; left:0; top:0; width:100%; height:100%; background:transparent; align-items:center; justify-content:center;">
-        <div style="background-color:var(--stat-bg); border-radius:10px; padding:20px; width:300px; text-align:center; box-shadow: 0 4px 15px rgba(0,0,0,0.4); border: 1px solid var(--stat-border);">
-            <h3 style="color:var(--text-color); margin-top:0; margin-bottom:10px; font-size:1.3em;">{label_modal_title}</h3>
-            <p id="ptm-msg" style="color:var(--text-color); font-size:1.0em; margin-top:0; margin-bottom:20px;"></p>
+    <div id="plan-timer-modal" style="display:none; position:fixed; z-index:10040; left:0; top:0; width:100%; height:100%; background:rgba(20, 24, 21, 0.36); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); align-items:center; justify-content:center;">
+        <div style="background-color:var(--stat-bg); border-radius:16px; padding:20px; width:310px; text-align:center; box-shadow: 0 20px 50px rgba(0,0,0,0.28); border: 1px solid var(--stat-border);">
+            <h3 style="color:var(--text-color); margin-top:0; margin-bottom:8px; font-size:1.18em;">{label_modal_title}</h3>
+            <p id="ptm-msg" style="color:var(--text-color-light); font-size:0.95em; margin-top:0; margin-bottom:16px;"></p>
             <div id="ptm-buttons" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
     </div>
@@ -508,13 +527,13 @@ def generate_learning_plan_widget(
 
     dated_html = ""
     if dated_items:
+        _night_now = _is_night_mode()
+        _accent_now = _palette(_night_now)["blue"]
+        _accent_b_now = _palette(_night_now)["blue_bright"]
         rows_content = ""
         js_timer_logic = f'''
         <script>
             (function() {{
-                const DONE_COLOR = '{PLAN_ROW_DONE_COLOR}';
-                const RUNNING_COLOR = '{_palette(is_night_mode)["blue_bright"]}';
-                const PAUSED_COLOR = '{PLAN_ROW_PAUSED_COLOR}';
                 const STORAGE_KEY = 'synapsepro_plan_state_{profile_scope}';
                 const TODAY_KEY = {_js(plan_day_key)};
                 const LBL_DONE = {_js(label_done)};
@@ -572,16 +591,18 @@ def generate_learning_plan_widget(
                     const state = getState();
                     const now = Date.now();
                     const key = subject + "_" + TODAY_KEY;
-                    const BLUE = '{_palette(is_night_mode)["blue"]}';
+                    const BLUE = '{_accent_now}';
+                    const RUNNING_COLOR = '{_accent_b_now}';
+                    const DONE_COLOR = '{PLAN_ROW_DONE_COLOR}';
                     if (!state[key]) state[key] = {{ status: 'idle', elapsedTime: 0 }};
                     const actionPause = () => {{
                         state[key].status = 'paused';
                         state[key].elapsedTime = (state[key].elapsedTime || 0) + (Date.now() - state[key].startTime) / 1000;
-                        saveState(state); notifyTimerCancel(subject); renderRow(element, state[key], duration, element.dataset.originalBg);
+                        saveState(state); notifyTimerCancel(subject); renderRow(element, state[key], duration);
                     }};
                     const actionReset = () => {{
                         state[key].status = 'idle'; state[key].elapsedTime = 0; delete state[key].startTime;
-                        saveState(state); notifyTimerCancel(subject); renderRow(element, state[key], duration, element.dataset.originalBg);
+                        saveState(state); notifyTimerCancel(subject); renderRow(element, state[key], duration);
                     }};
                     const actionResume = () => {{
                         state[key].status = 'running'; state[key].startTime = Date.now();
@@ -589,11 +610,11 @@ def generate_learning_plan_widget(
                     }};
                     const actionDone = () => {{
                         state[key].status = 'done'; saveState(state); notifyTimerCancel(subject);
-                        renderRow(element, state[key], duration, element.dataset.originalBg);
+                        renderRow(element, state[key], duration);
                     }};
                     if (state[key].status === 'running') {{
                         showCustomModal(LBL_TIMER_RUNNING, [
-                            {{ text: LBL_PAUSE, bg: '#DDDDDD', color: '#222', cb: actionPause }},
+                            {{ text: LBL_PAUSE, bg: 'rgba(140,134,120,0.20)', color: 'var(--text-color)', cb: actionPause }},
                             {{ text: LBL_DONE_EARLY, bg: DONE_COLOR, color: 'white', cb: actionDone }},
                             {{ text: LBL_RESET, bg: BLUE, color: 'white', cb: actionReset }}
                         ]);
@@ -611,28 +632,57 @@ def generate_learning_plan_widget(
                         saveState(state); notifyTimerStart(subject, duration - (state[key].elapsedTime || 0)); updateTimers();
                     }}
                 }};
-                function renderRow(el, itemState, originalDuration, originalBg) {{
+                function renderRow(el, itemState, originalDuration) {{
                     const timeSpan = el.querySelector('.time-display');
-                    if (!itemState || itemState.status === 'idle') {{ el.style.backgroundColor = originalBg; timeSpan.textContent = el.dataset.initialText; return; }}
-                    if (itemState.status === 'done') {{ el.style.backgroundColor = DONE_COLOR; timeSpan.textContent = LBL_DONE; return; }}
+                    const iconSpan = el.querySelector('.sp2-plan-icon');
+                    const fillSpan = el.querySelector('.sp2-plan-prog-fill');
+                    const dur = Math.max(1, originalDuration || 1);
+                    el.style.removeProperty('background-color');
+                    if (!itemState || itemState.status === 'idle') {{
+                        el.setAttribute('data-state', 'idle');
+                        if (iconSpan) iconSpan.textContent = '▶';
+                        if (fillSpan) fillSpan.style.width = '0%';
+                        if (timeSpan) timeSpan.textContent = el.dataset.initialText;
+                        return;
+                    }}
+                    if (itemState.status === 'done') {{
+                        el.setAttribute('data-state', 'done');
+                        if (iconSpan) iconSpan.textContent = '✓';
+                        if (fillSpan) fillSpan.style.width = '100%';
+                        if (timeSpan) timeSpan.textContent = LBL_DONE;
+                        return;
+                    }}
                     if (itemState.status === 'paused') {{
-                        el.style.backgroundColor = PAUSED_COLOR;
-                        timeSpan.textContent = formatTime(Math.max(0, Math.floor(originalDuration - (itemState.elapsedTime || 0)))) + " (" + LBL_PAUSED + ")";
+                        const elapsed = Math.max(0, Math.min(dur, itemState.elapsedTime || 0));
+                        const pct = Math.max(0, Math.min(100, Math.round((elapsed / dur) * 100)));
+                        el.setAttribute('data-state', 'paused');
+                        if (iconSpan) iconSpan.textContent = '⏸';
+                        if (fillSpan) fillSpan.style.width = pct + '%';
+                        if (timeSpan) timeSpan.textContent = formatTime(Math.max(0, Math.floor(dur - elapsed))) + " · " + LBL_PAUSED;
                         return;
                     }}
                     if (itemState.status === 'running') {{
-                        el.style.backgroundColor = RUNNING_COLOR;
-                        const remaining = originalDuration - ((itemState.elapsedTime || 0) + (Date.now() - itemState.startTime) / 1000);
+                        const elapsed = (itemState.elapsedTime || 0) + (Date.now() - itemState.startTime) / 1000;
+                        const remaining = dur - elapsed;
                         if (remaining <= 0) {{
                             itemState.status = 'done';
                             let st = getState(); st[el.dataset.subject + "_" + TODAY_KEY] = itemState; saveState(st);
-                            el.style.backgroundColor = DONE_COLOR; timeSpan.textContent = LBL_DONE;
-                        }} else {{ timeSpan.textContent = formatTime(Math.floor(remaining)); }}
+                            el.setAttribute('data-state', 'done');
+                            if (iconSpan) iconSpan.textContent = '✓';
+                            if (fillSpan) fillSpan.style.width = '100%';
+                            if (timeSpan) timeSpan.textContent = LBL_DONE;
+                        }} else {{
+                            const pct = Math.max(2, Math.min(100, Math.round((elapsed / dur) * 100)));
+                            el.setAttribute('data-state', 'running');
+                            if (iconSpan) iconSpan.textContent = '●';
+                            if (fillSpan) fillSpan.style.width = pct + '%';
+                            if (timeSpan) timeSpan.textContent = formatTime(Math.floor(remaining));
+                        }}
                     }}
                 }}
                 function updateTimers() {{
                     const state = getState();
-                    document.querySelectorAll('.plan-row-item').forEach(row => renderRow(row, state[row.dataset.subject + "_" + TODAY_KEY], parseInt(row.dataset.seconds), row.dataset.originalBg));
+                    document.querySelectorAll('.plan-row-item').forEach(row => renderRow(row, state[row.dataset.subject + "_" + TODAY_KEY], parseInt(row.dataset.seconds)));
                 }}
                 setInterval(updateTimers, 1000);
                 setTimeout(updateTimers, 100);
@@ -650,6 +700,7 @@ def generate_learning_plan_widget(
         </script>
         '''
         rows_content += js_timer_logic
+        dated_total_sec = 0
         for i, item in enumerate(dated_items):
             subject = item.get('subject', _('Unknown Subject'))
             subject_safe = html.escape(str(subject), quote=True)
@@ -657,30 +708,91 @@ def generate_learning_plan_widget(
                 target_seconds = max(1, min(86400, int(item.get('target_seconds', 0))))
             except (TypeError, ValueError):
                 target_seconds = 1
-            adjusted_bg_color = adjust_hex_color(_palette(is_night_mode)["blue"], i * PLAN_COLOR_ADJUST_STEP)
+            dated_total_sec += target_seconds
             time_display_text = format_seconds(target_seconds)
-            mb = "0" if i == len(dated_items) - 1 else "6px"
-            current_row_style = f"background-color:{adjusted_bg_color}; color:{PLAN_TEXT_COLOR}; border-radius:8px; padding: 7px 11px; margin-bottom:{mb}; display:flex; justify-content:space-between; align-items:center; font-size: 0.9em; font-weight: 500; cursor: pointer; transition: background-color 0.2s ease;"
             rows_content += (
-                f'<div id="lp-item-{i}" class="plan-row-item" style="{current_row_style}" '
-                f'data-subject="{subject_safe}" data-seconds="{target_seconds}" data-original-bg="{adjusted_bg_color}" data-initial-text="{time_display_text}" '
+                f'<div id="lp-item-{i}" class="plan-row-item" data-state="idle" '
+                f'data-subject="{subject_safe}" data-seconds="{target_seconds}" '
+                f'data-initial-text="{html.escape(time_display_text, quote=True)}" '
                 f'onclick="handlePlanClick(this)">'
-                f'<span style="flex-grow: 1; margin-right: 10px; pointer-events: none;">{subject_safe}</span>'
-                f'<span class="time-display" style="font-weight:bold; white-space: nowrap; pointer-events: none;">{time_display_text}</span>'
+                f'<div class="sp2-plan-main">'
+                f'<span class="sp2-plan-icon" aria-hidden="true">▶</span>'
+                f'<span class="sp2-plan-subj">{subject_safe}</span>'
+                f'<span class="time-display sp2-plan-badge">{html.escape(time_display_text)}</span>'
+                f'</div>'
+                f'<div class="sp2-plan-prog"><div class="sp2-plan-prog-fill" style="width:0%;"></div></div>'
                 f'</div>'
             )
-        dated_html = f'<div class="plan-widget-rows sp2-dated">{rows_content}{modal_html}</div>'
+        dated_kicker = "定时排期" if zh else "Scheduled Focus"
+        dated_total_txt = (f"共 {format_seconds(dated_total_sec)}" if zh else f"{format_seconds(dated_total_sec)} total")
+        dated_cls = "sp2-dated-section" if habits else "sp2-dated-section sp2-dated-section--lead"
+        ghost_habit_btn = (
+            ""
+            if habits
+            else (
+                f'<button type="button" class="sp2-ghost-chip" title="{add_title}" '
+                f'onclick="window.__sp2ToggleComposer && window.__sp2ToggleComposer()">'
+                f'{"+ 微习惯" if zh else "+ Habit"}</button>'
+            )
+        )
+        dated_html = (
+            f'<div class="{dated_cls}">'
+            f'<div class="sp2-kicker-row">'
+            f'<span class="sp2-kicker">{dated_kicker}</span>'
+            f'<span class="sp2-dated-actions">'
+            f'{ghost_habit_btn}'
+            f'<span class="sp2-dated-total" title="{cal_title}" '
+            f'onclick="window.pycmd && window.pycmd(\'pycmd:planFocus:openCalendar\')">{html.escape(dated_total_txt)}</span>'
+            f'</span>'
+            f'</div>'
+            f'<div class="plan-widget-rows sp2-dated">{rows_content}{modal_html}</div>'
+            f'</div>'
+        )
 
-    body_inner = f"{two_col_html}{dated_html}{focus_js}"
+    if habits or not dated_items:
+        habits_col_inner = f'<div class="sp2-kicker">{col_habits_lbl}</div>{composer_html}{habits_inner}{dated_html}'
+    else:
+        habits_col_inner = f'{composer_html}{dated_html}'
+
+    two_col_html = (
+        f'<div class="sp2-grid">'
+        f'<div class="sp2-col sp2-col-decks"><div class="sp2-kicker-row"><span class="sp2-kicker">{col_decks_lbl}</span>{summary_pill}</div>{decks_inner}</div>'
+        f'<div class="sp2-col sp2-col-habits">{habits_col_inner}</div>'
+        f'</div>'
+    )
+
+    body_inner = f"{two_col_html}{focus_js}"
     rows_html = f'<div class="plan-widget-content sp2-body">{body_inner}</div>'
 
-    widget_style = f"{base_style} flex: {PLAN_WIDGET_FLEX_GROW} {PLAN_WIDGET_FLEX_SHRINK} {PLAN_WIDGET_FLEX_BASIS}; max-width: {PLAN_WIDGET_MAX_WIDTH}; min-width: 230px; min-height: 100px; display: flex; flex-direction: column; justify-content: flex-start;"
+    widget_style = f"{base_style} width: 100%; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start;"
     is_truly_empty = not (decks or habits or dated_items)
     plan_state_class = " plan-widget-is-empty" if is_truly_empty else " plan-widget-is-multiple plan-widget-count-2"
     return f'<div class="daily-widget plan-widget sp2-plan-widget{plan_state_class}" style="{widget_style}">{header_html}{rows_html}</div>'
 
-def generate_fact_widget(fact_theme: str = "Medical", display_index=None) -> str:
-    """Generiert das HTML für das Fakten-Widget basierend auf dem gewählten Thema."""
+def generate_fact_widget(
+    fact_theme: str = "Random",
+    display_index=None,
+    settings: Optional[Dict] = None,
+) -> str:
+    """Render the AI-Era Mind Studio widget (with graceful fallback to legacy facts)."""
+    try:
+        from . import ai_mind_studio
+        zh = (get_effective_language() == "zh")
+        return ai_mind_studio.render_mind_widget_html(
+            topic=fact_theme,
+            settings=settings,
+            zh=zh,
+            palette_fn=_palette,
+            is_night=_is_night_mode(),
+            display_index=display_index,
+        )
+    except Exception as e:
+        print(f"WARNING: ai_mind_studio render fallback: {e}")
+    return _legacy_generate_fact_widget(fact_theme, display_index)
+
+
+def _legacy_generate_fact_widget(fact_theme: str = "Medical", display_index=None) -> str:
+    """Fallback static fact card if Mind Studio is unavailable."""
     global _debug_day_offset
 
     if fact_theme == "Random":
@@ -811,7 +923,7 @@ def generate_todo_widget() -> str:
         rows = f'<li class="sp-task-empty">{esc(message)}</li>'
     count = '' if failed else f'<span class="sp-task-count" title="{esc(_("Open tasks"))}" aria-label="{esc(_("Open tasks"))}: {len(tasks)}">{len(tasks)}</span><span class="sp-task-count sp-task-completed" title="{esc(_("Completed tasks"))}" aria-label="{esc(_("Completed tasks"))}: {completed_count}">{completed_count}</span>'
     return f'''<style>
-    .sp-todo-widget {{box-sizing:border-box;min-width:0;width:100%;max-width:100%;flex:1 1 300px;padding:12px 16px 16px;background:var(--stat-bg,var(--sp-min-surface));color:var(--text-color,var(--sp-min-text));border:1px solid var(--stat-border,var(--sp-min-border));border-radius:12px;text-align:left;}}
+    .sp-todo-widget {{box-sizing:border-box;display:flex;flex-direction:column;height:100%;min-width:0;width:100%;max-width:100%;flex:1 1 300px;padding:12px 16px 16px;background:var(--stat-bg,var(--sp-min-surface));color:var(--text-color,var(--sp-min-text));border:1px solid var(--stat-border,var(--sp-min-border));border-radius:12px;text-align:left;}}
     .sp-task-heading {{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap;}}
     .sp-task-heading h5 {{margin:0 auto 0 0;font-size:1.1em;}}
     .sp-task-manager {{font:inherit;font-size:10px;line-height:1.2;min-height:0;background:transparent;color:inherit;border:1px solid var(--stat-border,var(--sp-min-border));border-radius:5px;padding:2px 5px;cursor:pointer;}}
@@ -843,6 +955,7 @@ def generate_daily_widgets_html(
     widget_content: str = "facts",
     display_fact_index=None,
     upgraded_plan_state: Optional[Dict] = None,
+    settings: Optional[Dict] = None,
 ) -> str:
     _cl = _palette(False)
     _cd = _palette(True)
@@ -1141,14 +1254,31 @@ def generate_daily_widgets_html(
             background: var(--plan-date-color); color: #fff; cursor: pointer; white-space: nowrap;
         }}
         .sp2-decks {{ display: flex; flex-direction: column; gap: 6px; }}
-        .sp2-deck-row {{
-            padding: 6px 9px; border-radius: 9px; cursor: pointer;
-            background: rgba(140, 134, 120, 0.07);
-            transition: background-color 0.15s ease;
+        .sp2-decks.sp2-decks--grid {{
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
         }}
-        .sp2-deck-row:hover {{ background: rgba(97, 153, 113, 0.13); }}
+        @media (max-width: 520px) {{
+            .sp2-decks.sp2-decks--grid {{
+                grid-template-columns: minmax(0, 1fr);
+            }}
+        }}
+        .sp2-deck-row {{
+            padding: 6px 9px; border-radius: 10px; cursor: pointer;
+            min-width: 0;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(140, 134, 120, 0.14);
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }}
+        .sp2-deck-row:hover {{
+            background: rgba(97, 153, 113, 0.12);
+            border-color: rgba(77, 138, 96, 0.28);
+        }}
+        html.night-mode .sp2-deck-row,
         body.night_mode .sp2-deck-row, body.nightMode .sp2-deck-row {{
-            background: rgba(255, 255, 255, 0.045);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.08);
         }}
         .sp2-deck-top {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }}
         .sp2-deck-name {{ font-size: 13px; font-weight: 600; color: var(--text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
@@ -1187,7 +1317,209 @@ def generate_daily_widgets_html(
         .sp2-habit-row:hover .sp2-del-btn {{ opacity: 0.85; }}
         .sp2-del-btn:hover {{ opacity: 1 !important; color: #D9635B; }}
         .sp2-empty-hint {{ font-size: 11.5px; color: var(--text-color-light); text-align: left; padding: 4px 2px; }}
-        .sp2-dated {{ display: flex; flex-direction: column; margin-top: 2px; }}
+        .sp2-empty-cta {{
+            width: 100%; display: inline-flex; align-items: center; gap: 7px;
+            padding: 7px 10px; border-radius: 10px; box-sizing: border-box;
+            border: 1px dashed rgba(140, 134, 120, 0.34);
+            background: rgba(255, 255, 255, 0.45);
+            color: var(--text-color-light); font: inherit; font-size: 12px; font-weight: 560;
+            cursor: pointer; text-align: left;
+            transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+        }}
+        .sp2-empty-cta:hover {{
+            border-color: var(--plan-date-color);
+            color: var(--plan-date-color);
+            background: rgba(77, 138, 96, 0.08);
+        }}
+        html.night-mode .sp2-empty-cta,
+        body.night_mode .sp2-empty-cta, body.nightMode .sp2-empty-cta {{
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.16);
+        }}
+        .sp2-empty-plus {{
+            width: 16px; height: 16px; border-radius: 5px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(77, 138, 96, 0.15); color: var(--plan-date-color);
+            font-weight: 800; font-size: 12px; line-height: 1;
+        }}
+        .sp2-dated-section {{
+            border-top: 1px solid rgba(140, 134, 120, 0.16);
+            padding-top: 9px; margin-top: 8px;
+        }}
+        .sp2-dated-section.sp2-dated-section--lead {{
+            border-top: none;
+            padding-top: 0;
+            margin-top: 0;
+        }}
+        html.night-mode .sp2-dated-section,
+        body.night_mode .sp2-dated-section, body.nightMode .sp2-dated-section {{
+            border-top-color: rgba(255, 255, 255, 0.09);
+        }}
+        .sp2-dated-actions {{
+            display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+        }}
+        .sp2-ghost-chip {{
+            border: 1px dashed rgba(140, 134, 120, 0.34);
+            background: rgba(255, 255, 255, 0.45);
+            color: var(--text-color-light);
+            font: inherit; font-size: 10.5px; font-weight: 600;
+            padding: 1.5px 7px; border-radius: 999px;
+            cursor: pointer; white-space: nowrap;
+            transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+        }}
+        .sp2-ghost-chip:hover {{
+            border-color: var(--plan-date-color);
+            color: var(--plan-date-color);
+            background: rgba(77, 138, 96, 0.09);
+        }}
+        html.night-mode .sp2-ghost-chip,
+        body.night_mode .sp2-ghost-chip, body.nightMode .sp2-ghost-chip {{
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.16);
+        }}
+        #daily-widgets-container {{
+            display: grid;
+            grid-template-columns: minmax(290px, 0.96fr) minmax(0, 1.38fr);
+            align-items: stretch;
+            gap: 14px;
+            width: 100%;
+            max-width: {DAILY_WIDGETS_MAX_WIDTH};
+            margin: 0 auto {DAILY_WIDGETS_MARGIN_BOTTOM} auto;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }}
+        #daily-widgets-container.single-widget {{
+            grid-template-columns: minmax(0, 1fr);
+        }}
+        #daily-widgets-container > .daily-widget {{
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0 !important;
+            height: 100%;
+            box-sizing: border-box;
+        }}
+        @media (max-width: 760px) {{
+            #daily-widgets-container {{
+                grid-template-columns: minmax(0, 1fr);
+            }}
+        }}
+        .sp2-dated-total {{
+            font-size: 11px; font-weight: 650; color: var(--plan-date-color);
+            background: rgba(77, 138, 96, 0.11); padding: 1.5px 7px; border-radius: 999px;
+            cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums;
+        }}
+        .sp2-dated {{ display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }}
+        .plan-row-item {{
+            display: flex; flex-direction: column; gap: 6px;
+            padding: 9px 11px 7px; border-radius: 12px; cursor: pointer;
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(140, 134, 120, 0.22);
+            color: var(--text-color);
+            box-sizing: border-box;
+            transition: transform 0.15s ease, border-color 0.18s ease, background-color 0.18s ease;
+        }}
+        .plan-row-item:hover {{
+            border-color: rgba(77, 138, 96, 0.45);
+            background: rgba(255, 255, 255, 0.96);
+        }}
+        .plan-row-item[data-state="running"] {{
+            background: rgba(77, 138, 96, 0.13);
+            border-color: rgba(77, 138, 96, 0.46);
+        }}
+        .plan-row-item[data-state="paused"] {{
+            background: rgba(212, 148, 69, 0.13);
+            border-color: rgba(212, 148, 69, 0.40);
+        }}
+        .plan-row-item[data-state="done"] {{
+            background: rgba(77, 138, 96, 0.14);
+            border-color: rgba(77, 138, 96, 0.38);
+        }}
+        .sp2-plan-main {{
+            display: flex; align-items: center; gap: 8px; min-width: 0; pointer-events: none;
+        }}
+        .sp2-plan-icon {{
+            width: 20px; height: 20px; border-radius: 999px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 9.5px; font-weight: 800; line-height: 1;
+            background: rgba(77, 138, 96, 0.14); color: var(--plan-date-color);
+        }}
+        .plan-row-item[data-state="running"] .sp2-plan-icon {{
+            background: var(--plan-date-color); color: #fff;
+            animation: sp2-dot-pulse 1.6s ease-in-out infinite;
+        }}
+        .plan-row-item[data-state="paused"] .sp2-plan-icon {{
+            background: rgba(212, 148, 69, 0.22); color: #9A5E14;
+        }}
+        .plan-row-item[data-state="done"] .sp2-plan-icon {{
+            background: #3D8B5B; color: #fff; font-size: 11px;
+        }}
+        .sp2-plan-subj {{
+            flex: 1 1 auto; min-width: 0; text-align: left;
+            font-size: 13px; font-weight: 640; color: var(--text-color);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }}
+        .plan-row-item[data-state="done"] .sp2-plan-subj {{
+            opacity: 0.78;
+        }}
+        .sp2-plan-badge {{
+            flex: 0 0 auto; font-size: 11.5px; font-weight: 680;
+            padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+            background: rgba(140, 134, 120, 0.12); color: var(--text-color);
+        }}
+        .plan-row-item[data-state="running"] .sp2-plan-badge {{
+            background: var(--plan-date-color); color: #fff;
+        }}
+        .plan-row-item[data-state="paused"] .sp2-plan-badge {{
+            background: rgba(212, 148, 69, 0.22); color: #8A5311;
+        }}
+        .plan-row-item[data-state="done"] .sp2-plan-badge {{
+            background: rgba(77, 138, 96, 0.18); color: #245B38; font-weight: 720;
+        }}
+        .sp2-plan-prog {{
+            width: 100%; height: 3.5px; border-radius: 999px; overflow: hidden;
+            background: rgba(140, 134, 120, 0.16); pointer-events: none;
+        }}
+        .sp2-plan-prog-fill {{
+            height: 100%; border-radius: 999px;
+            background: linear-gradient(90deg, {_cl["blue"]}, {_cl["blue_bright"]});
+            transition: width 0.35s ease;
+        }}
+        .plan-row-item[data-state="paused"] .sp2-plan-prog-fill {{ background: #D49445; }}
+        .plan-row-item[data-state="done"] .sp2-plan-prog-fill {{ background: #4E9F6E; }}
+        html.night-mode .plan-row-item,
+        body.night_mode .plan-row-item, body.nightMode .plan-row-item {{
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.13);
+        }}
+        html.night-mode .plan-row-item:hover,
+        body.night_mode .plan-row-item:hover, body.nightMode .plan-row-item:hover {{
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(143, 212, 164, 0.42);
+        }}
+        html.night-mode .plan-row-item[data-state="running"],
+        body.night_mode .plan-row-item[data-state="running"], body.nightMode .plan-row-item[data-state="running"],
+        html.night-mode .plan-row-item[data-state="done"],
+        body.night_mode .plan-row-item[data-state="done"], body.nightMode .plan-row-item[data-state="done"] {{
+            background: rgba(111, 179, 130, 0.18);
+            border-color: rgba(143, 212, 164, 0.36);
+        }}
+        html.night-mode .plan-row-item[data-state="done"] .sp2-plan-badge,
+        body.night_mode .plan-row-item[data-state="done"] .sp2-plan-badge, body.nightMode .plan-row-item[data-state="done"] .sp2-plan-badge {{
+            background: rgba(111, 179, 130, 0.24); color: #A6EAC0;
+        }}
+        html.night-mode .plan-row-item[data-state="paused"] .sp2-plan-badge,
+        body.night_mode .plan-row-item[data-state="paused"] .sp2-plan-badge, body.nightMode .plan-row-item[data-state="paused"] .sp2-plan-badge {{
+            color: #F5D58A;
+        }}
+        html.night-mode .sp2-plan-badge,
+        body.night_mode .sp2-plan-badge, body.nightMode .sp2-plan-badge {{
+            background: rgba(255, 255, 255, 0.10);
+        }}
+        @keyframes sp2-dot-pulse {{
+            0%, 100% {{ transform: scale(1); opacity: 1; }}
+            50% {{ transform: scale(1.12); opacity: 0.78; }}
+        }}
     </style>
     """
 
@@ -1196,17 +1528,11 @@ def generate_daily_widgets_html(
         try: plan_widget_html = generate_learning_plan_widget(learning_plan_data, upgraded_state=upgraded_plan_state)
         except Exception as e: print(f"ERROR generating plan widget: {e}"); traceback.print_exc(); plan_widget_html = "<!-- Error -->"
     if show_daily_fact:
-        try: fact_widget_html = generate_todo_widget() if widget_content == "tasks" else generate_fact_widget(fact_theme, display_fact_index)
+        try: fact_widget_html = generate_todo_widget() if widget_content == "tasks" else generate_fact_widget(fact_theme, display_fact_index, settings=settings)
         except Exception as e: print(f"ERROR generating fact widget: {e}"); traceback.print_exc(); fact_widget_html = "<!-- Error -->"
 
-    container_style = f"""
-        display: flex; align-items: flex-start; flex-wrap: wrap;
-        gap: {DAILY_WIDGETS_GAP}; width: 100%; max-width: {DAILY_WIDGETS_MAX_WIDTH};
-        margin: 0 auto {DAILY_WIDGETS_MARGIN_BOTTOM} auto;
-        padding: 0 10px; box-sizing: border-box;
-    """
     enabled_widget_count = int(show_study_plan) + int(show_daily_fact)
     container_class = "single-widget" if enabled_widget_count == 1 else ""
-    container_html = f'''<div id="daily-widgets-container" class="{container_class}" style="{container_style}">{plan_widget_html}{fact_widget_html}</div>'''
+    container_html = f'''<div id="daily-widgets-container" class="{container_class}">{plan_widget_html}{fact_widget_html}</div>'''
 
     return css_styles + container_html

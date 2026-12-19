@@ -2231,7 +2231,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 </ol>
 
 <p>If you believe your key is valid but not working, or for any other issues, please contact us:</p>
-<p><a href='mailto:help.synapse.pro@gmail.com'>help.synapse.pro@gmail.com</a></p>
+<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>
 """: {
         "de": """
 <h2>Fehlerbehebung &amp; Manuelle Entfernung</h2>
@@ -2248,7 +2248,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 </ol>
 
 <p>Falls du glaubst, dass dein Schlüssel gültig ist, aber nicht funktioniert, oder bei anderen Problemen, kontaktiere uns bitte:</p>
-<p><a href='mailto:help.synapse.pro@gmail.com'>help.synapse.pro@gmail.com</a></p>
+<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>
 """,
         "es": """
 <h2>Solución de problemas y eliminación manual</h2>
@@ -2265,7 +2265,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 </ol>
 
 <p>Si crees que tu clave es válida pero no funciona, o para cualquier otro problema, contáctanos:</p>
-<p><a href='mailto:help.synapse.pro@gmail.com'>help.synapse.pro@gmail.com</a></p>
+<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>
 """,
         "ko": """
 <h2>문제 해결 및 수동 제거</h2>
@@ -2282,7 +2282,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 </ol>
 
 <p>키가 유효하지만 작동하지 않는다고 생각되거나 다른 문제가 있으면 문의하세요:</p>
-<p><a href='mailto:help.synapse.pro@gmail.com'>help.synapse.pro@gmail.com</a></p>
+<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>
 """,
         "pt": """
 <h2>Solução de Problemas e Remoção Manual</h2>
@@ -2299,7 +2299,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 </ol>
 
 <p>Se acreditar que sua chave é válida mas não está funcionando, ou para quaisquer outros problemas, entre em contato:</p>
-<p><a href='mailto:help.synapse.pro@gmail.com'>help.synapse.pro@gmail.com</a></p>
+<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>
 """,
         "fr": """
 <h2>Dépannage et suppression manuelle</h2>
@@ -2316,7 +2316,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 </ol>
 
 <p>Si vous pensez que votre clé est valide mais ne fonctionne pas, ou pour tout autre problème, contactez-nous :</p>
-<p><a href='mailto:help.synapse.pro@gmail.com'>help.synapse.pro@gmail.com</a></p>
+<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>
 """,
         "vi": """
 <h2>Khắc phục sự cố và Gỡ cài đặt thủ công</h2>
@@ -2333,7 +2333,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 </ol>
 
 <p>Nếu bạn cho rằng khóa của mình hợp lệ nhưng không hoạt động, hoặc có vấn đề khác, hãy liên hệ:</p>
-<p><a href='mailto:help.synapse.pro@gmail.com'>help.synapse.pro@gmail.com</a></p>
+<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>
 """,
         "zh": """
 <h2>故障排除与手动卸载</h2>
@@ -2350,7 +2350,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 </ol>
 
 <p>如果您认为密钥有效但无法使用，或遇到其他问题，请联系我们：</p>
-<p><a href='mailto:help.synapse.pro@gmail.com'>help.synapse.pro@gmail.com</a></p>
+<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>
 """,
         "hi": """
 <h2>समस्या निवारण और मैन्युअल निष्कासन</h2>
@@ -2367,7 +2367,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 </ol>
 
 <p>यदि आपको लगता है कि आपकी कुंजी वैध है लेकिन काम नहीं कर रही, या किसी अन्य समस्या के लिए, हमसे संपर्क करें:</p>
-<p><a href='mailto:help.synapse.pro@gmail.com'>help.synapse.pro@gmail.com</a></p>
+<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>
 """,
     },
 
@@ -3555,15 +3555,15 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "zh": "在此输入您的许可证密钥...",
         "hi": "यहाँ लाइसेंस कुंजी दर्ज करें...",
     },
-    "Get Key at synapse-pro.de": {
-        "de": "Schlüssel auf synapse-pro.de holen",
-        "es": "Obtener clave en synapse-pro.de",
-        "ko": "synapse-pro.de에서 키 받기",
-        "pt": "Obter chave em synapse-pro.de",
-        "fr": "Obtenir une clé sur synapse-pro.de",
-        "vi": "Lấy khóa tại synapse-pro.de",
-        "zh": "在 synapse-pro.de 获取密钥",
-        "hi": "synapse-pro.de पर कुंजी प्राप्त करें",
+    "Get Key at github.com/bieji-works/study-atelier-anki": {
+        "de": "Schlüssel auf github.com/bieji-works/study-atelier-anki holen",
+        "es": "Obtener clave en github.com/bieji-works/study-atelier-anki",
+        "ko": "github.com/bieji-works/study-atelier-anki에서 키 받기",
+        "pt": "Obter chave em github.com/bieji-works/study-atelier-anki",
+        "fr": "Obtenir une clé sur github.com/bieji-works/study-atelier-anki",
+        "vi": "Lấy khóa tại github.com/bieji-works/study-atelier-anki",
+        "zh": "在 github.com/bieji-works/study-atelier-anki 获取密钥",
+        "hi": "github.com/bieji-works/study-atelier-anki पर कुंजी प्राप्त करें",
     },
     "Enter your <b>OpenRouter</b> API Key to use the AI Assistant.\n\nThis add-on is completely non-profit — I earn nothing from it. However, AI API calls have unavoidable costs that I can't cover for all users for free. With your own key, you pay only for what you actually use.": {
         "de": "Gib Deinen <b>OpenRouter</b>-API-Schlüssel ein, um den KI-Assistenten zu nutzen.\n\nDieses Add-on ist vollständig gemeinnützig – ich verdiene nichts damit. KI-API-Aufrufe verursachen jedoch unvermeidliche Kosten, die ich nicht für alle Nutzer kostenlos übernehmen kann. Mit deinem eigenen Schlüssel zahlst du nur für das, was du tatsächlich verwendest.",
@@ -3755,15 +3755,15 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "zh": "帮助",
         "hi": "सहायता",
     },
-    "Contact help.synapse.pro@gmail.com if you have issues with your license key.": {
-        "de": "Wende Dich an help.synapse.pro@gmail.com, falls Du Probleme mit Deinem Lizenzschlüssel hast.",
-        "es": "Contacta con help.synapse.pro@gmail.com si tienes problemas con tu clave de licencia.",
-        "ko": "라이선스 키 문제가 있으면 help.synapse.pro@gmail.com으로 연락하세요.",
-        "pt": "Entre em contato com help.synapse.pro@gmail.com se tiver problemas com sua chave de licença.",
-        "fr": "Contactez help.synapse.pro@gmail.com si vous avez des problèmes avec votre clé de licence.",
-        "vi": "Liên hệ help.synapse.pro@gmail.com nếu bạn có vấn đề với khóa giấy phép.",
-        "zh": "如果您的许可证密钥有问题，请联系 help.synapse.pro@gmail.com。",
-        "hi": "यदि आपकी लाइसेंस कुंजी में समस्या है तो help.synapse.pro@gmail.com से संपर्क करें।",
+    "Contact github.com/bieji-works/study-atelier-anki/issues if you have issues with your license key.": {
+        "de": "Wende Dich an github.com/bieji-works/study-atelier-anki/issues, falls Du Probleme mit Deinem Lizenzschlüssel hast.",
+        "es": "Contacta con github.com/bieji-works/study-atelier-anki/issues si tienes problemas con tu clave de licencia.",
+        "ko": "라이선스 키 문제가 있으면 github.com/bieji-works/study-atelier-anki/issues으로 연락하세요.",
+        "pt": "Entre em contato com github.com/bieji-works/study-atelier-anki/issues se tiver problemas com sua chave de licença.",
+        "fr": "Contactez github.com/bieji-works/study-atelier-anki/issues si vous avez des problèmes avec votre clé de licence.",
+        "vi": "Liên hệ github.com/bieji-works/study-atelier-anki/issues nếu bạn có vấn đề với khóa giấy phép.",
+        "zh": "如果您的许可证密钥有问题，请联系 github.com/bieji-works/study-atelier-anki/issues。",
+        "hi": "यदि आपकी लाइसेंस कुंजी में समस्या है तो github.com/bieji-works/study-atelier-anki/issues से संपर्क करें।",
     },
     "Manage Your License Key": {
         "de": "Lizenzschlüssel verwalten",
@@ -9237,6 +9237,33 @@ TRANSLATIONS.update({
     "Show deck preset": {"zh": "显示预设组"},
     "Show zero values": {"zh": "显示零值"},
     "Filtered": {"zh": "筛选牌组"},
+    # Study Plan & AI Planner redesign
+    "Configure Study Plan & Deadline": {"zh": "配置学习计划与截止日期"},
+    "Subject": {"zh": "科目 / 主题"},
+    "Duration": {"zh": "计划时长"},
+    "Duration:": {"zh": "时长："},
+    "Open AI Planner": {"zh": "打开 AI 排期助手"},
+    "End": {"zh": "结束"},
+    "Clear Entire Plan": {"zh": "清空全部计划"},
+    "This will permanently delete all scheduled days from your study plan.\nAre you sure you want to start fresh?": {
+        "zh": "此操作将永久删除当前学习计划中的所有日程，确定重新开始吗？"
+    },
+    "Daily Budget:": {"zh": "每日预算："},
+    "Subjects:": {"zh": "科目 / 主题："},
+    "Strategy:": {"zh": "排期策略："},
+    "Days Off:": {"zh": "休息日："},
+    "Notes:": {"zh": "补充要求："},
+    "Generate with Built-in AI": {"zh": "用内置模型生成"},
+    "Generating...": {"zh": "正在生成..."},
+    "Schedule Preview": {"zh": "排期预览"},
+    "Auto-populated Prompt (updates as you edit parameters above):": {
+        "zh": "自动生成的提示词（随上方参数实时更新）："
+    },
+    "Parse & Preview": {"zh": "解析并预览"},
+    "Prompt & Manual JSON": {"zh": "提示词与手动 JSON"},
+    "Merge into existing plan (keep other dates)": {"zh": "合并到现有计划（保留其他日期）"},
+    "Replace entire plan": {"zh": "替换全部现有计划"},
+    "Apply to Study Plan": {"zh": "应用到学习计划"},
 })
 
 

@@ -8,7 +8,98 @@ from typing import Optional, List, Dict, Tuple
 import os
 import urllib.parse
 
-BROWSER_HOME_URL = "https://www.synapse-pro.de/browser"
+BROWSER_HOME_URL = "studyatelier://home"
+
+
+def _build_atelier_home_html(dark: bool) -> str:
+    """Return an offline-first Study Atelier Start Page matching the active theme."""
+    bg = "#1b1c20" if dark else "#f6f3eb"
+    card = "rgba(38, 40, 47, 0.92)" if dark else "rgba(255, 255, 255, 0.90)"
+    border = "rgba(255, 255, 255, 0.11)" if dark else "rgba(145, 136, 118, 0.22)"
+    ink = "#ebeae6" if dark else "#242623"
+    muted = "#9c9da6" if dark else "#6f6d65"
+    accent = "#68b882" if dark else "#4c865d"
+    accent_bg = "rgba(104, 184, 130, 0.16)" if dark else "rgba(76, 134, 93, 0.12)"
+    links = [
+        ("ChatGPT", "https://chatgpt.com", "AI Study Assistant"),
+        ("Flomo", "https://v.flomoapp.com/mine/", "Quick Memos"),
+        ("Google", "https://www.google.com/", "Web Search"),
+        ("GitHub", "https://github.com/bieji-works/study-atelier-anki", "Study Atelier Repo"),
+        ("Wikipedia", "https://en.wikipedia.org/", "Encyclopedia"),
+        ("YouTube", "https://www.youtube.com/", "Video Lectures"),
+    ]
+    cards_html = "".join(
+        f'<a class="card" href="{url}"><span class="name">{name}</span><span class="sub">{sub}</span></a>'
+        for name, url, sub in links
+    )
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Atelier</title>
+<style>
+  * {{ box-sizing: border-box; }}
+  html, body {{
+    margin: 0; padding: 0; min-height: 100%;
+    background: {bg}; color: {ink};
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  }}
+  .wrap {{
+    max-width: 520px; margin: 0 auto; padding: 36px 18px 28px;
+  }}
+  .kicker {{
+    font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: {accent}; margin-bottom: 6px;
+  }}
+  h1 {{
+    margin: 0 0 6px; font-size: 22px; font-weight: 740; letter-spacing: -0.02em;
+  }}
+  .lead {{
+    margin: 0 0 18px; font-size: 13px; color: {muted};
+  }}
+  .search-form {{
+    display: flex; gap: 8px; margin-bottom: 18px;
+  }}
+  .search-inp {{
+    flex: 1 1 auto; min-width: 0; padding: 9px 13px; border-radius: 11px;
+    border: 1px solid {border}; background: {card}; color: {ink};
+    font: inherit; font-size: 13.5px; outline: none;
+  }}
+  .search-inp:focus {{ border-color: {accent}; }}
+  .search-btn {{
+    padding: 9px 15px; border-radius: 11px; border: none;
+    background: {accent}; color: #fff; font: inherit; font-size: 13px;
+    font-weight: 650; cursor: pointer;
+  }}
+  .grid {{
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+  }}
+  .card {{
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 11px 13px; border-radius: 12px;
+    background: {card}; border: 1px solid {border};
+    text-decoration: none; color: inherit;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+  }}
+  .card:hover {{ border-color: {accent}; background: {accent_bg}; }}
+  .name {{ font-size: 13.5px; font-weight: 680; }}
+  .sub {{ font-size: 11.5px; color: {muted}; }}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="kicker">Study Atelier</div>
+    <h1>Start Page</h1>
+    <p class="lead">Search or jump straight to your study references.</p>
+    <form class="search-form" action="https://www.google.com/search" method="GET">
+      <input class="search-inp" type="text" name="q" placeholder="Search with Google..." autocomplete="off">
+      <button class="search-btn" type="submit">Go</button>
+    </form>
+    <div class="grid">{cards_html}</div>
+  </div>
+</body>
+</html>"""
 
 # --- Local Imports ---
 from . import constants, diagnostics
@@ -258,44 +349,8 @@ def _apply_window_icon(btn, active: bool = False) -> None:
         pass
 
 def _install_dark_scrollbar_script(profile) -> None:
-    """Give pages on synapse-pro.de dark scrollbars.
-
-    The hosted browser home page is dark-designed, but its scrollbar renders
-    light because the page never sets ``color-scheme: dark``. A tiny injected
-    script fixes that — scoped strictly to the synapse-pro.de domain so no
-    other website is touched.
-    """
-    try:
-        from PyQt6.QtWebEngineCore import QWebEngineScript
-        js = (
-            "(function(){try{"
-            "if(!/(^|\\.)synapse-pro\\.de$/.test(location.hostname)) return;"
-            # Only in dark mode — Anki propagates its theme to the webview via
-            # prefers-color-scheme, so light mode keeps the light scrollbar.
-            "if(!(window.matchMedia"
-            " && matchMedia('(prefers-color-scheme: dark)').matches)) return;"
-            "if(document.getElementById('sp-dark-scroll')) return;"
-            "var s=document.createElement('style');"
-            "s.id='sp-dark-scroll';"
-            "s.textContent=':root{color-scheme:dark;}';"
-            "(document.head||document.documentElement).appendChild(s);"
-            "}catch(e){}})();"
-        )
-        script = QWebEngineScript()
-        script.setName("sp_dark_scrollbars")
-        script.setSourceCode(js)
-        script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentReady)
-        script.setWorldId(QWebEngineScript.ScriptWorldId.ApplicationWorld)
-        script.setRunsOnSubFrames(False)
-        # Avoid duplicates when the dock is torn down and recreated.
-        try:
-            for old in profile.scripts().find("sp_dark_scrollbars"):
-                profile.scripts().remove(old)
-        except Exception:
-            pass
-        profile.scripts().insert(script)
-    except Exception as e:
-        print(f"WS Warn: could not install scrollbar script: {e}")
+    """No-op hook retained for backwards compatibility (start page is local)."""
+    return None
 
 
 # --- Module Globals ---
@@ -466,6 +521,10 @@ def delete_custom_site(index_to_delete: int):
 
 def load_url_in_webview(webview: Optional[QWebEngineView], url_str: str):
     if not webview or QWebEngineView is object or QUrl is object or not _qt_available: return
+    if str(url_str or "").strip() == BROWSER_HOME_URL:
+        is_dark = bool(mw and getattr(mw, "pm", None) and mw.pm.night_mode())
+        webview.setHtml(_build_atelier_home_html(is_dark))
+        return
     url = QUrl.fromUserInput(url_str)
     if url.isValid() and url.scheme() in ["http", "https"]:
         webview.setUrl(url)
@@ -961,17 +1020,16 @@ def toggle_website_dock():
         traceback.print_exc()
 
 def _sync_browser_home_theme() -> None:
-    """Style only our home page, never sites visited by the user."""
+    """Refresh our local Start Page theme when switching light/dark mode."""
     if sidebar_webview is None:
         return
     try:
-        from .browser_appearance import home_theme_script, is_home_url
-        if not is_home_url(sidebar_webview.url().toString()):
-            return
-        night = bool(mw and mw.pm.night_mode())
-        sidebar_webview.page().runJavaScript(home_theme_script(night))
+        cur = sidebar_webview.url().toString()
+        if cur in ("", "about:blank", BROWSER_HOME_URL) or cur.startswith("data:text/html"):
+            night = bool(mw and getattr(mw, "pm", None) and mw.pm.night_mode())
+            sidebar_webview.setHtml(_build_atelier_home_html(night))
     except Exception as error:
-        print(f"SynapsePro: browser home theme refresh failed: {error}")
+        print(f"Study Atelier: browser home theme refresh failed: {error}")
 
 
 # --- Theme Refresh Function ---

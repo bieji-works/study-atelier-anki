@@ -95,7 +95,7 @@ html.mygo-reviewer body.card {{
   background-color: transparent !important;
   background-image: none !important;
   margin: 0 !important;
-  padding: 34px 36px 40px !important;
+  padding: 40px 36px 40px !important;
   min-height: 100vh;
   box-sizing: border-box;
 }}
@@ -155,6 +155,11 @@ html.mygo-reviewer body.night_mode #qa hr#answer {{
   html.mygo-reviewer body.card {{ padding: 20px 26px 26px !important; }}
   html.mygo-reviewer #qa hr,
   html.mygo-reviewer #qa hr#answer {{ margin: 16px 0 !important; }}
+}}
+html.sp-resizing * {{
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: none !important;
 }}
 </style>"""
 
@@ -433,15 +438,15 @@ body.night_mode.bottom-toolbar #ease4 {{
         return ""
 
     glass_blur_css = (
-        "backdrop-filter: blur(24px) saturate(185%); -webkit-backdrop-filter: blur(24px) saturate(185%);"
+        "backdrop-filter: blur(20px) saturate(155%); -webkit-backdrop-filter: blur(20px) saturate(155%);"
         if glass_enabled
         else ""
     )
-    light_surface = "rgba(255, 253, 249, 0.54)" if glass_enabled else "#FDFCF9"
-    dark_surface = "rgba(18, 21, 29, 0.56)" if glass_enabled else "#18191E"
+    light_surface = "rgba(253, 251, 247, 0.84)" if glass_enabled else "#FDFCF9"
+    dark_surface = "rgba(20, 23, 30, 0.84)" if glass_enabled else "#18191E"
     if custom_bg_active and glass_enabled:
-        light_surface = "rgba(255, 253, 249, 0.50)"
-        dark_surface = "rgba(18, 20, 26, 0.50)"
+        light_surface = "rgba(253, 251, 247, 0.80)"
+        dark_surface = "rgba(20, 23, 30, 0.80)"
 
     smoke_css = ""
     if smoke_enabled:
@@ -541,8 +546,8 @@ body.overview {{
 }}
 
 /* Keep interactive content above #mygo-stage-canvas (z-index: 0) */
-body.deckbrowser > *:not(#mygo-stage-canvas):not(#mygo-stage-ctl):not(#mygo-home-fw):not(#sp-otd-popover),
-body.overview > *:not(#mygo-stage-canvas):not(#mygo-stage-ctl):not(#mygo-home-fw):not(#sp-otd-popover),
+body.deckbrowser > *:not(#mygo-stage-canvas):not(#mygo-stage-ctl):not(#mygo-home-fw):not(#sp-otd-popover):not(#sp-ma-popover),
+body.overview > *:not(#mygo-stage-canvas):not(#mygo-stage-ctl):not(#mygo-home-fw):not(#sp-otd-popover):not(#sp-ma-popover),
 body.deckbrowser #gamification-widgets-container,
 body.deckbrowser #daily-widgets-container,
 body.deckbrowser .stats-widget-container,
@@ -579,9 +584,9 @@ body.fancy.deckbrowser > center > table,
 #custom-dashboard .white-box {{
   background: var(--mygo-glass-light) !important;
   {glass_blur_css}
-  border: 1px solid rgba(255, 255, 255, 0.72) !important;
-  border-radius: 20px !important;
-  box-shadow: var(--mygo-rim-light), var(--mygo-shadow-light) !important;
+  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 0 0 1px rgba(140, 134, 120, 0.12), var(--mygo-rim-light), var(--mygo-shadow-light) !important;
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
               border-color 0.24s ease,
               box-shadow 0.26s ease,
@@ -654,20 +659,13 @@ body.night_mode.deckbrowser .streak-widget p {{
   text-shadow: 0 0 18px rgba(245, 213, 138, 0.32);
 }}
 body.deckbrowser .plan-row-item {{
-  border-radius: 11px !important;
-  background: rgba(255, 255, 255, 0.38) !important;
-  border: 1px solid rgba(155, 148, 134, 0.16) !important;
-  transition: background-color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
-}}
-html.night-mode body.deckbrowser .plan-row-item,
-body.nightMode.deckbrowser .plan-row-item,
-body.night_mode.deckbrowser .plan-row-item {{
-  background: rgba(255, 255, 255, 0.04) !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 12px !important;
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }}
 body.deckbrowser .plan-row-item:hover {{
-  background-color: rgba({r}, {g}, {b}, 0.11) !important;
-  border-color: rgba({r}, {g}, {b}, 0.30) !important;
+  transform: translateY(-1px);
+  border-color: rgba({r}, {g}, {b}, 0.42) !important;
+  box-shadow: 0 6px 14px -6px rgba({r}, {g}, {b}, 0.22);
 }}
 
 /* Refined Deck List Library — overriding Anki 26.09 fancy table */
@@ -676,6 +674,7 @@ body.deckbrowser > center > table,
 body.fancy.deckbrowser > center > table {{
   max-width: 920px !important;
   width: min(920px, calc(100vw - 20px)) !important;
+  margin: 0 auto 10px auto !important;
   padding: 10px 14px !important;
 }}
 body.deckbrowser .decks-container table,
@@ -1090,32 +1089,32 @@ body.overview #custom-dashboard {{
     font-size: 18px !important;
   }}
   body.deckbrowser #daily-widgets-container {{
-    margin-bottom: 7px !important;
+    margin-bottom: 10px !important;
   }}
   body.deckbrowser .sp2-plan-widget .plan-widget-header {{
-    padding: 8px 14px 4px 14px !important;
+    padding: 10px 14px 6px 14px !important;
   }}
   body.deckbrowser .sp2-body {{
-    padding: 0 12px 8px 12px !important;
-    gap: 5px !important;
+    padding: 0 13px 10px 13px !important;
+    gap: 6px !important;
   }}
   body.deckbrowser .sp2-decks {{
-    gap: 4px !important;
+    gap: 5px !important;
   }}
   body.deckbrowser .sp2-deck-row {{
-    padding: 4px 8px !important;
+    padding: 5px 9px !important;
   }}
   body.deckbrowser .sp2-kicker,
   body.deckbrowser .sp2-kicker-row {{
-    margin-bottom: 3px !important;
+    margin-bottom: 4px !important;
   }}
   body.deckbrowser .decks-container,
   body.deckbrowser > center > table,
   body.fancy.deckbrowser > center > table {{
-    margin-top: 6px !important;
-    margin-bottom: 6px !important;
-    padding: 6px 12px !important;
-    border-radius: 16px !important;
+    margin-top: 0 !important;
+    margin-bottom: 8px !important;
+    padding: 8px 12px !important;
+    border-radius: 18px !important;
   }}
   body.deckbrowser .decks-container table,
   body.fancy.deckbrowser .decks-container table,
@@ -1241,6 +1240,11 @@ body.overview #custom-dashboard {{
     animation: none !important;
   }}
 }}
+html.sp-resizing * {{
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: none !important;
+}}
 </style>"""
 
 
@@ -1356,9 +1360,11 @@ def build_stage_body_script(
     }}
   }}
   function scheduleResize() {{
+    document.documentElement.classList.add('sp-resizing');
     if (resizeTimer) clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function() {{
       resizeTimer = 0;
+      document.documentElement.classList.remove('sp-resizing');
       resizePending = true;
       if (!raf) draw(performance.now());
     }}, 140);
@@ -1782,9 +1788,11 @@ def build_stage_body_script(
     }}
   }}
   function scheduleResize() {{
+    document.documentElement.classList.add('sp-resizing');
     if (resizeTimer) clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function() {{
       resizeTimer = 0;
+      document.documentElement.classList.remove('sp-resizing');
       resizePending = true;
       prevDraw = 0;
       drawFrame(performance.now());

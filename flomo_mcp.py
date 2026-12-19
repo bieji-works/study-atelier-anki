@@ -16,6 +16,7 @@ import json
 import os
 import re
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -34,9 +35,27 @@ FLOMO_MCP_GUIDE_URL = "https://help.flomoapp.com/advance/mcp/"
 _DATA_DIRNAME = "SynapsePro_Data"
 _TOKEN_FILE = "on_this_day_flomo.json"
 _CACHE_FILE = "on_this_day_flomo_cache.json"
+_CACHE_VERSION = 2
+_RECENT_CACHE_FILE = "flomo_recent_cache.json"
+_RECENT_CACHE_VERSION = 1
+_RECENT_TTL_SECONDS = 6 * 3600
 
 _SYNC_LOCK = threading.Lock()
+_RECENT_LOCK = threading.Lock()
+_WARN_LAST_TS: Dict[str, float] = {}
 _IN_FLIGHT: set[str] = set()
+
+
+def _warn_throttled(key: str, exc: Any) -> None:
+    now = time.monotonic()
+    with _SYNC_LOCK:
+        prev = _WARN_LAST_TS.get(key, 0.0)
+        if now - prev < 60.0:
+            return
+        _WARN_LAST_TS[key] = now
+    print(f"StudyAtelier WARN [flomo_mcp:{key}]: {exc}")
+_INFORMAL_BILL_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:元|块|rmb|¥)", re.IGNORECASE)
+_INFORMAL_BILL_TOKENS = ("支付宝", "微信支付", "账单", "消费", "支出", "¥")
 
 
 # ── Local Profile Storage ───────────────────────────────────────────────────
@@ -59,14 +78,15 @@ def _read_json(path: str, default: Any) -> Any:
     try:
         with open(path, "r", encoding="utf-8") as fh:
             return json.load(fh)
-    except Exception:
+    except Exception as exc:
+        _warn_throttled(f"read:{os.path.basename(path)}", exc)
         return default
 
 
 def _write_json(path: str, data: Any, private_perms: bool = False) -> bool:
     if not path:
         return False
-    tmp = f"{path}.tmp.{os.getpid()}"
+    tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(tmp, "w", encoding="utf-8") as fh:
@@ -75,7 +95,8 @@ def _write_json(path: str, data: Any, private_perms: bool = False) -> bool:
             os.chmod(tmp, 0o600)
         os.replace(tmp, path)
         return True
-    except Exception:
+    except Exception as exc:
+        _warn_throttled(f"write:{os.path.basename(path)}", exc)
         try:
             if os.path.exists(tmp):
                 os.remove(tmp)
@@ -84,18 +105,23 @@ def _write_json(path: str, data: Any, private_perms: bool = False) -> bool:
         return False
 
 
-def _token_path() -> str:
-    d = _data_dir()
+def _token_path(data_dir: Optional[str] = None) -> str:
+    d = data_dir if data_dir is not None else _data_dir()
     return os.path.join(d, _TOKEN_FILE) if d else ""
 
 
-def _cache_path() -> str:
-    d = _data_dir()
+def _cache_path(data_dir: Optional[str] = None) -> str:
+    d = data_dir if data_dir is not None else _data_dir()
     return os.path.join(d, _CACHE_FILE) if d else ""
 
 
-def load_flomo_token() -> str:
-    data = _read_json(_token_path(), {})
+def _recent_cache_path(data_dir: Optional[str] = None) -> str:
+    d = data_dir if data_dir is not None else _data_dir()
+    return os.path.join(d, _RECENT_CACHE_FILE) if d else ""
+
+
+def load_flomo_token(data_dir: Optional[str] = None) -> str:
+    data = _read_json(_token_path(data_dir), {})
     if isinstance(data, dict):
         tok = str(data.get("token", "") or "").strip()
         if tok.lower().startswith("bearer "):
@@ -104,17 +130,17 @@ def load_flomo_token() -> str:
     return ""
 
 
-def has_flomo_token() -> bool:
-    return bool(load_flomo_token())
+def has_flomo_token(data_dir: Optional[str] = None) -> bool:
+    return bool(load_flomo_token(data_dir))
 
 
-def clear_flomo_cache() -> None:
-    cp = _cache_path()
-    if cp and os.path.isfile(cp):
-        try:
-            os.remove(cp)
-        except OSError:
-            pass
+def clear_flomo_cache(data_dir: Optional[str] = None) -> None:
+    for cp in (_cache_path(data_dir), _recent_cache_path(data_dir)):
+        if cp and os.path.isfile(cp):
+            try:
+                os.remove(cp)
+            except OSError:
+                pass
 
 
 def save_flomo_token(token: str) -> bool:
@@ -133,7 +159,12 @@ def save_flomo_token(token: str) -> bool:
 
 def load_flomo_cache(date_iso: str) -> Optional[Dict[str, Any]]:
     data = _read_json(_cache_path(), {})
-    if isinstance(data, dict) and data.get("date") == date_iso and isinstance(data.get("years"), dict):
+    if (
+        isinstance(data, dict)
+        and int(data.get("cache_version", 1) or 1) >= _CACHE_VERSION
+        and data.get("date") == date_iso
+        and isinstance(data.get("years"), dict)
+    ):
         return data
     return None
 
@@ -142,6 +173,13 @@ def load_flomo_cache(date_iso: str) -> Optional[Dict[str, Any]]:
 
 
 _TAG_RE = re.compile(r"<[^>]+>")
+_HTML_ANCHOR_RE = re.compile(
+    r"<a\s+[^>]*href=[\"'](https?://[^\"']+)[\"'][^>]*>(.*?)</a>",
+    re.IGNORECASE | re.DOTALL,
+)
+_ANGLE_URL_RE = re.compile(r"<(https?://[^<>\s]+)>", re.IGNORECASE)
+_MD_ESCAPE_RE = re.compile(r"\\([.\-_>*#()\[\]])")
+_TRUNCATED_MARKER_RE = re.compile(r"\.\.\.\[\s*此处省略\s*\d+\s*字\s*\]\.\.\.", re.IGNORECASE)
 _YMD_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 _HMS_RE = re.compile(r"(?:^|[\sT])(\d{1,2}:\d{2}(?::\d{2})?)")
 _DIARY_TAG_RE = re.compile(
@@ -153,12 +191,23 @@ _DIARY_TAG_RE = re.compile(
 def _html_to_text(raw: str) -> str:
     if not raw:
         return ""
-    text = str(raw).replace("\r\n", "\n")
+    text = str(raw).replace("\r\n", "\n").replace("\u200b", "")
+    # Preserve <a href="...">label</a> and Markdown angle autolinks <https://...> before stripping HTML tags
     if "<" in text and ">" in text:
+        def _repl_anchor(match: re.Match) -> str:
+            url = match.group(1).strip()
+            lbl = _TAG_RE.sub("", match.group(2) or "").strip()
+            if lbl and lbl != url:
+                return f"[{lbl}]({url})"
+            return url
+
+        text = _HTML_ANCHOR_RE.sub(_repl_anchor, text)
+        text = _ANGLE_URL_RE.sub(r"\1", text)
         text = re.sub(r"</(?:p|div|li|h[1-6])>", "\n", text, flags=re.IGNORECASE)
         text = re.sub(r"<br\s*/?>", "\n", text, flags=re.IGNORECASE)
         text = _TAG_RE.sub("", text)
     text = _html_mod.unescape(text)
+    text = _MD_ESCAPE_RE.sub(r"\1", text)
     lines = [ln.rstrip() for ln in text.splitlines()]
     out = "\n".join(lines).strip()
     return re.sub(r"\n{3,}", "\n\n", out)
@@ -349,6 +398,15 @@ class FlomoMcpClient:
 
     @staticmethod
     def _build_search_args(tool_schema: Dict[str, Any], target_ymd: str) -> Dict[str, Any]:
+        return FlomoMcpClient._build_range_search_args(tool_schema, target_ymd, target_ymd, limit=20)
+
+    @staticmethod
+    def _build_range_search_args(
+        tool_schema: Dict[str, Any],
+        start_ymd: str,
+        end_ymd: str,
+        limit: int = 30,
+    ) -> Dict[str, Any]:
         schema = tool_schema.get("inputSchema") or {}
         props = schema.get("properties") if isinstance(schema, dict) else {}
         if not isinstance(props, dict):
@@ -356,12 +414,12 @@ class FlomoMcpClient:
         args: Dict[str, Any] = {}
 
         date_pairs = (
-            ("start_date", "end_date", target_ymd, target_ymd),
-            ("from", "to", target_ymd, target_ymd),
-            ("from_date", "to_date", target_ymd, target_ymd),
-            ("start_time", "end_time", f"{target_ymd} 00:00:00", f"{target_ymd} 23:59:59"),
-            ("created_after", "created_before", f"{target_ymd}T00:00:00", f"{target_ymd}T23:59:59"),
-            ("start", "end", target_ymd, target_ymd),
+            ("start_date", "end_date", start_ymd, end_ymd),
+            ("from", "to", start_ymd, end_ymd),
+            ("from_date", "to_date", start_ymd, end_ymd),
+            ("start_time", "end_time", f"{start_ymd} 00:00:00", f"{end_ymd} 23:59:59"),
+            ("created_after", "created_before", f"{start_ymd}T00:00:00", f"{end_ymd}T23:59:59"),
+            ("start", "end", start_ymd, end_ymd),
         )
         matched_date = False
         for k1, k2, v1, v2 in date_pairs:
@@ -373,18 +431,18 @@ class FlomoMcpClient:
                 matched_date = True
                 break
         if not matched_date and "date" in props:
-            args["date"] = target_ymd
+            args["date"] = end_ymd
 
         for lim_k in ("limit", "page_size", "count", "size"):
             if lim_k in props:
-                args[lim_k] = 20
+                args[lim_k] = int(limit)
                 break
 
         required = schema.get("required") if isinstance(schema, dict) else []
         if isinstance(required, list):
             for req_k in required:
                 if req_k not in args:
-                    args[req_k] = target_ymd if "date" in req_k.lower() else ""
+                    args[req_k] = end_ymd if "date" in req_k.lower() else ""
         return args
 
     @staticmethod
@@ -435,24 +493,34 @@ class FlomoMcpClient:
         if not batch_tool:
             return memos
 
-        missing_ids: List[str] = []
+        ids_to_hydrate: List[str] = []
+        seen_ids: set[str] = set()
         for m in memos:
-            has_body = bool(str(m.get("content") or m.get("text") or "").strip())
+            raw_body = str(m.get("content") or m.get("text") or m.get("body") or "").strip()
+            is_truncated = bool(m.get("content_truncated")) or bool(_TRUNCATED_MARKER_RE.search(raw_body))
             mid = str(m.get("slug") or m.get("memo_id") or m.get("id") or "").strip()
-            if not has_body and mid:
-                missing_ids.append(mid)
-        if not missing_ids:
+            if mid and (not raw_body or is_truncated) and mid not in seen_ids:
+                seen_ids.add(mid)
+                ids_to_hydrate.append(mid)
+        if not ids_to_hydrate:
             return memos
 
         props = ((batch_tool.get("inputSchema") or {}).get("properties") or {})
         param_key = next((k for k in ("ids", "slugs", "memo_ids") if k in props), "ids")
-        res = self._rpc("tools/call", {"name": batch_tool["name"], "arguments": {param_key: missing_ids}})
-        hydrated = self._extract_memo_dicts(res)
         by_id: Dict[str, Dict[str, Any]] = {}
-        for h in hydrated:
-            hid = str(h.get("slug") or h.get("memo_id") or h.get("id") or "").strip()
-            if hid:
-                by_id[hid] = h
+        for idx in range(0, len(ids_to_hydrate), 20):
+            chunk = ids_to_hydrate[idx : idx + 20]
+            try:
+                res = self._rpc("tools/call", {"name": batch_tool["name"], "arguments": {param_key: chunk}})
+                for h in self._extract_memo_dicts(res):
+                    hid = str(h.get("slug") or h.get("memo_id") or h.get("id") or "").strip()
+                    if hid:
+                        by_id[hid] = h
+            except Exception:
+                continue
+
+        if not by_id:
+            return memos
 
         merged: List[Dict[str, Any]] = []
         for m in memos:
@@ -534,6 +602,188 @@ class FlomoMcpClient:
 
         return cleaned
 
+    def fetch_recent_memos(
+        self,
+        days: int = 14,
+        bill_filter_fn: Optional[Callable[[str], bool]] = None,
+        limit: int = 30,
+    ) -> List[Dict[str, Any]]:
+        tools = self.list_tools()
+        search_tool = next(
+            (t for t in tools if t.get("name") == "memo_search"),
+            next((t for t in tools if "search" in str(t.get("name", "")).lower()), None),
+        )
+        if not search_tool:
+            raise RuntimeError("memo_search tool unavailable on MCP server")
+
+        end_d = datetime.date.today()
+        start_d = end_d - datetime.timedelta(days=max(1, int(days or 14)))
+        start_ymd = start_d.isoformat()
+        end_ymd = end_d.isoformat()
+
+        args = self._build_range_search_args(search_tool, start_ymd, end_ymd, limit=limit)
+        res = self._rpc("tools/call", {"name": search_tool["name"], "arguments": args})
+        raw_memos = self._hydrate_if_needed(self._extract_memo_dicts(res), tools)
+
+        cleaned: List[Dict[str, Any]] = []
+        for m in raw_memos:
+            dt_str = str(
+                m.get("created_at")
+                or m.get("createdAt")
+                or m.get("date")
+                or m.get("time")
+                or m.get("created")
+                or ""
+            ).strip()
+            ym = _YMD_RE.search(dt_str)
+            memo_ymd = ym.group(1) if ym else ""
+            if memo_ymd and (memo_ymd < start_ymd or memo_ymd > end_ymd):
+                continue
+
+            raw_body = str(m.get("content") or m.get("text") or m.get("body") or "").strip()
+            body = _html_to_text(raw_body)
+            if not body or len(body) < 6:
+                continue
+            if "粘贴并发送" in body or "Keep the reply compact" in body:
+                continue
+            if bill_filter_fn is not None and bill_filter_fn(body):
+                continue
+            if (
+                any(tok in body for tok in _INFORMAL_BILL_TOKENS)
+                and _INFORMAL_BILL_RE.search(body)
+            ):
+                continue
+
+            tags = m.get("tags")
+            if isinstance(tags, list) and tags:
+                tag_str = " ".join(
+                    f"#{str(t).lstrip('#').strip()}" for t in tags if str(t).strip()
+                )
+                if tag_str and bill_filter_fn is not None and bill_filter_fn(tag_str):
+                    continue
+                if tag_str and not any(f"#{str(t).lstrip('#')}" in body for t in tags):
+                    body = f"{body}\n{tag_str}".strip()
+
+            tm = _HMS_RE.search(dt_str)
+            time_label = tm.group(1) if tm else ""
+            slug = str(m.get("slug") or m.get("memo_id") or m.get("id") or "").strip()
+            raw_url = str(m.get("url") or m.get("link") or "").strip()
+            if not slug and raw_url:
+                um = re.search(r"memo_id=([A-Za-z0-9_-]+)", raw_url)
+                if um:
+                    slug = um.group(1)
+            memo_url = raw_url if raw_url.startswith("https://") else (
+                f"https://v.flomoapp.com/mine/?memo_id={urllib.parse.quote(slug)}" if slug else ""
+            )
+
+            cleaned.append({
+                "date": memo_ymd or end_ymd,
+                "time": time_label,
+                "content": body,
+                "slug": slug,
+                "url": memo_url,
+                "is_diary": bool(_DIARY_TAG_RE.search(body)),
+            })
+
+        cleaned.sort(
+            key=lambda item: (
+                1 if item.get("is_diary") else 0,
+                str(item.get("date") or ""),
+                str(item.get("time") or ""),
+            ),
+            reverse=True,
+        )
+        return cleaned
+
+
+def _read_recent_cache(
+    base_dir: str,
+    today_iso: str,
+    days: int,
+    allow_stale: bool = False,
+) -> Optional[List[Dict[str, Any]]]:
+    cp = _recent_cache_path(base_dir)
+    data = _read_json(cp, {})
+    if not isinstance(data, dict):
+        return None
+    memos = data.get("memos")
+    if not isinstance(memos, list):
+        return None
+    valid_memos = [m for m in memos if isinstance(m, dict) and str(m.get("content") or "").strip()]
+    if allow_stale:
+        return valid_memos
+    if (
+        int(data.get("cache_version", 0) or 0) >= _RECENT_CACHE_VERSION
+        and data.get("date") == today_iso
+        and int(data.get("days", 0) or 0) >= int(days)
+        and (time.time() - float(data.get("fetched_ts", 0) or 0)) < _RECENT_TTL_SECONDS
+    ):
+        return valid_memos
+    return None
+
+
+def get_recent_flomo_memos(
+    days: int = 14,
+    max_items: int = 6,
+    force: bool = False,
+    bill_filter_fn: Optional[Callable[[str], bool]] = None,
+    data_dir: Optional[str] = None,
+    endpoint: str = FLOMO_MCP_URL,
+    token: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """Fetch and locally cache the user's recent N days of Flomo memos (diaries prioritized, bills excluded)."""
+    base_dir = data_dir if data_dir is not None else _data_dir()
+    today_iso = datetime.date.today().isoformat()
+    cap = max(1, int(max_items or 6))
+
+    if not force and base_dir:
+        cached = _read_recent_cache(base_dir, today_iso, days, allow_stale=False)
+        if cached is not None:
+            return cached[:cap]
+
+    tok = token if token is not None else load_flomo_token(base_dir)
+    if not tok:
+        if base_dir:
+            stale = _read_recent_cache(base_dir, today_iso, days, allow_stale=True)
+            if stale:
+                return stale[:cap]
+        return []
+
+    with _RECENT_LOCK:
+        if not force and base_dir:
+            cached = _read_recent_cache(base_dir, today_iso, days, allow_stale=False)
+            if cached is not None:
+                return cached[:cap]
+        try:
+            client = FlomoMcpClient(tok, endpoint=endpoint, timeout=15)
+            client.initialize()
+            client.list_tools()
+            memos = client.fetch_recent_memos(days=days, bill_filter_fn=bill_filter_fn, limit=30)
+            if base_dir:
+                bounded_memos = []
+                for m in memos[:16]:
+                    mc = dict(m)
+                    mc["content"] = str(mc.get("content") or "")[:800]
+                    bounded_memos.append(mc)
+                _write_json(
+                    _recent_cache_path(base_dir),
+                    {
+                        "cache_version": _RECENT_CACHE_VERSION,
+                        "date": today_iso,
+                        "days": int(days),
+                        "fetched_ts": time.time(),
+                        "synced_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+                        "memos": bounded_memos,
+                    },
+                )
+            return memos[:cap]
+        except Exception:
+            if base_dir:
+                stale = _read_recent_cache(base_dir, today_iso, days, allow_stale=True)
+                if stale:
+                    return stale[:cap]
+            return []
+
 
 # ── Multi-Year On This Day Sync & Background Runner ─────────────────────────
 
@@ -582,11 +832,12 @@ def sync_on_this_day(
                 "date": target_ymd,
                 "count": len(memos),
                 "excerpt": _extract_excerpt(diary_md) or _extract_excerpt(md_body),
-                "content": md_body[:6000],
+                "content": md_body[:24000],
                 "memos": memos[:30],
             }
 
         cache_obj = {
+            "cache_version": _CACHE_VERSION,
             "date": date_iso,
             "mmdd": mmdd,
             "synced_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -623,7 +874,14 @@ def sync_on_this_day_async(
     def _notify(ok: bool, msg: str) -> None:
         if on_done is None:
             return
-        if QTimer is not None and mw is not None:
+        taskman = getattr(mw, "taskman", None) if mw is not None else None
+        if taskman is not None and hasattr(taskman, "run_on_main"):
+            try:
+                taskman.run_on_main(lambda: on_done(ok, msg))
+                return
+            except Exception:
+                pass
+        if QTimer is not None:
             try:
                 QTimer.singleShot(0, lambda: on_done(ok, msg))
                 return

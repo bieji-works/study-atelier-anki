@@ -378,12 +378,13 @@ def render_widget_html_internal(stats, visibility=None):
                contents can bottom-align flush via the flexible spacers */
             align-items: stretch;
             background-color: var(--stat-bg);
-            border-radius: 12px;
+            border-radius: 18px;
             /* extra right padding nudges the stats slightly left and leaves
                room for the info button; outer box dimensions are unchanged */
             padding: 16px 42px 16px 16px;
-            margin: -15px auto 20px;
+            width: min({WIDGET_MAX_WIDTH}, calc(100% - 20px));
             max-width: {WIDGET_MAX_WIDTH};
+            margin: 12px auto 14px auto;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             color: var(--text-color);
             border: 1px solid var(--stat-border);

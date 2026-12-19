@@ -109,6 +109,7 @@ _daily_maintenance_done = False
 _top_toolbar_redraw_generation = 0
 _profile_generation = 0
 _loaded_profile_folder: Optional[str] = None
+DATA_FOLDER_NAME = "SynapsePro_Data"
 
 _TOP_TOOLBAR_SIDEBAR_CMD = "synapsepro_toggle_launcher_sidebar"
 _TOP_TOOLBAR_SIDEBAR_ID = "synapsepro-sidebar-toggle"
@@ -122,7 +123,7 @@ def get_default_settings() -> Dict[str, Any]:
         "theme_enabled": True,
         "theme_restart_warning_suppressed": False,
         "active_theme": "mygo_partita.css",
-        "fact_theme": "Medical", 
+        "fact_theme": "Random", 
         "sidebar_visibility_mode": "always_show",
         "launcher_sidebar_open": True,
         "minimal_dashboard_enabled": False,
@@ -193,8 +194,27 @@ def get_default_settings() -> Dict[str, Any]:
         "otd_obsidian_dir": "",
         "otd_extra_notes_dir": "",
         "otd_ai_enabled": False,
+        "otd_ai_provider": "openai",
         "otd_ai_api_url": "https://api.openai.com/v1/chat/completions",
-        "otd_ai_model": "gpt-4o-mini",
+        "otd_ai_model": "gpt-6-luna",
+        "mind_personal_context_enabled": True,
+        "mind_radar_mode": "auto",
+        "mind_watch_handles": "@karpathy, @paulg, @naval, @sama",
+        "mind_watch_rss": "",
+        "mind_rsshub_base_url": "",
+        "mind_x_bookmarks_enabled": True,
+        "mind_radar_days": 7,
+        "mind_radar_auto_prefetch": True,
+        "mind_radar_cleanup_days": 7,
+        "mind_grok_model": "grok-4.3",
+        "gami_ma_enabled": True,
+        "gami_reviewer_hud_enabled": True,
+        "gami_daily_xp_goal": 30,
+        "gami_weekly_days_goal": 6,
+        "gami_quality_multiplier_enabled": True,
+        "gami_anti_gaming_enabled": True,
+        "gami_min_think_ms": 1200,
+        "gami_streak_min_reviews": 1,
     }
 
 # --- Custom solid background -------------------------------------------------
@@ -499,110 +519,6 @@ def on_state_change(new_state: str, old_state: str):
         pass
 
 # --- Startup & Logic ---
-def _apply_onboarding_result(result: dict):
-    """
-    Apply language, colour theme, and fact-category from the onboarding
-    payload directly to addon_settings (and to the live module globals),
-    then persist to disk.
-
-    result keys (all optional / have safe defaults):
-        lang        – e.g. "de", "en", "ko"
-        themeNumber – 1-based int matching THEME_INDEX_TO_NAME in onboarding_dialog
-        roleKey     – "medical" | "law" | "language" | "highschool" | "programmer" | "other"
-        source      – consented onboarding analytics key
-    """
-    if not result:
-        return
-
-    # ── Language ──────────────────────────────────────────────────────────────
-    valid_langs = {"auto", "en", "de", "es", "ko", "pt", "fr", "vi", "zh", "hi", "pl"}
-    lang = result.get("lang", "en")
-    if lang not in valid_langs:
-        lang = "en"
-    addon_settings["language"] = lang
-    locales.USER_LANG = lang
-
-    # ── Colour theme ──────────────────────────────────────────────────────────
-    try:
-        theme_num = int(result.get("themeNumber", 1))
-    except (ValueError, TypeError):
-        theme_num = 1
-    theme_name = onboarding_dialog.THEME_INDEX_TO_NAME.get(theme_num, "ocean")
-    addon_settings["active_color_theme"] = theme_name
-    try:
-        from .theme import set_active_theme
-        set_active_theme(theme_name)
-    except Exception as e:
-        print(f"SynapsePro Onboarding: could not apply theme '{theme_name}': {e}")
-
-    # ── Fact category (driven by user role) ───────────────────────────────────
-    role_key = result.get("roleKey", "other")
-    fact_theme = onboarding_dialog.ROLE_TO_FACT_THEME.get(role_key, "General")
-    addon_settings["fact_theme"] = fact_theme
-
-    # Keep the selected discovery source locally as part of the onboarding
-    # result, matching the consent screen shown before completion.
-    source_key = result.get("source", "other")
-    if not isinstance(source_key, str) or len(source_key) > 80:
-        source_key = "other"
-    addon_settings["onboarding_source"] = source_key
-
-    save_addon_settings()
-    print(f"SynapsePro Onboarding: applied — lang={lang}, theme={theme_name}, "
-          f"fact_theme={fact_theme}, role={role_key}")
-
-
-def _refresh_ui_after_onboarding():
-    """
-    Refresh all visible UI components after onboarding applies its settings.
-    Called via single_shot so it runs after the dialog has fully closed
-    and the event loop is clean.
-    """
-    # Sidebar icon strip
-    if sidebar_widget_instance:
-        try:
-            sidebar_widget_instance.apply_stylesheet()
-        except Exception:
-            pass
-
-    # Gamification sidebar
-    if gamification_sidebar:
-        try:
-            gamification_sidebar.refresh_style()
-        except Exception:
-            pass
-
-    # Website sidebar button colours
-    try:
-        from .website_sidebar import refresh_website_theme
-        refresh_website_theme()
-    except Exception:
-        pass
-
-    try:
-        from . import schema_weaver
-        if hasattr(schema_weaver, "apply_mygo_theme"):
-            schema_weaver.apply_mygo_theme()
-    except Exception as error:
-        print(f"SynapsePro: Schema Weaver theme refresh failed: {error}")
-
-    # Deck browser — re-renders all widgets (fact, gamification, deadline…)
-    if mw and mw.state == "deckBrowser":
-        try:
-            mw.deckBrowser.refresh()
-        except Exception:
-            pass
-    elif mw:
-        try:
-            mw.reset()
-        except Exception:
-            pass
-
-
-def run_onboarding_if_needed():
-    """Onboarding wizard disabled in Study Atelier clean release."""
-    return
-
 def _apply_saved_settings(new_settings):
     """Persist the returned settings and refresh every affected piece of UI.
     Shared by the HTML settings dialog and the native fallback."""
@@ -616,6 +532,16 @@ def _apply_saved_settings(new_settings):
                 on_this_day.save_ai_api_key(otd_api_key.strip())
         except Exception as exc:
             print(f"SynapsePro: save On This Day API key failed: {exc}")
+    mind_grok_key = new_settings.pop("mind_grok_api_key", None)
+    if isinstance(mind_grok_key, str):
+        try:
+            from . import on_this_day
+            if mind_grok_key == "__CLEAR__":
+                on_this_day.save_xai_api_key("")
+            elif mind_grok_key.strip():
+                on_this_day.save_xai_api_key(mind_grok_key.strip())
+        except Exception as exc:
+            print(f"SynapsePro: save Grok x_search API key failed: {exc}")
     otd_flomo_token = new_settings.pop("otd_flomo_mcp_token", None)
     if isinstance(otd_flomo_token, str):
         try:
@@ -634,6 +560,27 @@ def _apply_saved_settings(new_settings):
     if not new_settings.get("workspace_mindmap_tab", True) and not new_settings.get("workspace_roadmap_tab", True):
         new_settings["workspace_mindmap_tab"] = True
     addon_settings.update(new_settings); save_addon_settings()
+
+    if "gami_streak_min_reviews" in new_settings and gamification_manager:
+        try:
+            cur_rules = dict(gamification_manager.data.get("streak_rules") or {})
+            rev_min = max(1, min(100, int(new_settings.get("gami_streak_min_reviews") or 1)))
+            gamification_manager.set_streak_rules({
+                "reviews": rev_min,
+                "cards": max(1, int(cur_rules.get("cards", 1) or 1)),
+                "allowCards": bool(cur_rules.get("allowCards", False)),
+            })
+        except Exception as exc:
+            print(f"SynapsePro: sync streak min reviews failed: {exc}")
+    if gamification_manager:
+        try:
+            gamification_manager.invalidate_dashboard_cache()
+        except Exception:
+            pass
+    try:
+        setup_tools_menu()
+    except Exception:
+        pass
 
     # Enabling the compact dashboard may require plan/deadline managers even
     # when their large legacy widgets are switched off.
@@ -958,6 +905,17 @@ def toggle_gamification_sidebar():
             sidebar.update_display()
             sidebar.show()
             sidebar.raise_()
+    else:
+        try:
+            from .mygo_stage import is_zh_lang
+            msg = (
+                "当前已在「设置 → 侧边栏」关闭游戏化侧边栏；如需使用请先在设置里开启。"
+                if is_zh_lang(addon_settings)
+                else "Gamification Sidebar is disabled in Settings > Sidebar."
+            )
+            tooltip(msg)
+        except Exception:
+            pass
 
 def show_configuration_dialog():
     try:
@@ -1159,7 +1117,7 @@ def _init_launcher_dock() -> None:
 
 
 def on_profile_open():
-    global study_plan_config_json_path, addon_settings_path
+    global study_plan_config_json_path, addon_settings_path, _loaded_profile_folder
     global _dashboard_rendered_with_models, _daily_maintenance_done, _profile_generation
 
     _profile_generation += 1
@@ -1167,7 +1125,7 @@ def on_profile_open():
 
     try:
         profile_folder = mw.pm.profileFolder()
-        data_folder = os.path.join(profile_folder, "SynapsePro_Data")
+        data_folder = os.path.join(profile_folder, DATA_FOLDER_NAME)
         if not os.path.exists(data_folder):
             os.makedirs(data_folder)
 
@@ -1439,7 +1397,7 @@ def render_all_deck_browser_widgets(deck_browser: DeckBrowser, content: DeckBrow
     display_settings = dict(addon_settings)
     demo_stats = None
     if demo:
-        display_settings.update(statistics_widget_enabled=True, gamification_widgets_enabled=True,
+        display_settings.update(statistics_widget_enabled=False, gamification_widgets_enabled=True,
                                 daily_fact_widget_enabled=True, daily_widget_content="facts",
                                 stats_show_consistency=True, stats_show_efficiency=True,
                                 stats_show_retention=True, stats_show_new_cards=True,
@@ -1448,7 +1406,6 @@ def render_all_deck_browser_widgets(deck_browser: DeckBrowser, content: DeckBrow
                                                int(display_settings.get("stats_consistency_days", 30)))
     minimal_enabled = bool(display_settings.get("minimal_dashboard_enabled", False))
     if (not minimal_enabled
-            and not display_settings.get("statistics_widget_enabled", True)
             and not display_settings.get("gamification_widgets_enabled", True)
             and not display_settings.get("study_plan_widget_enabled", True)
             and not display_settings.get("daily_fact_widget_enabled", False)
@@ -1463,9 +1420,11 @@ def render_all_deck_browser_widgets(deck_browser: DeckBrowser, content: DeckBrow
     if minimal_enabled:
         _dashboard_rendered_with_models = bool(gm and lpm and dm)
         try:
-            fact_theme = display_settings.get("fact_theme", "Medical")
+            fact_theme = display_settings.get("fact_theme", "Random")
             tasks_selected = display_settings.get("daily_widget_content", "facts") == "tasks"
-            fact_html = "" if tasks_selected else daily_widgets.generate_fact_widget(fact_theme, demo["fact_index"] if demo else None)
+            fact_html = "" if tasks_selected else daily_widgets.generate_fact_widget(
+                fact_theme, demo["fact_index"] if demo else None, settings=display_settings
+            )
             compact_html, compact_stats_html = minimal_dashboard.render_minimal_dashboard_sections(
                 gm, lpm, dm, int(display_settings.get("stats_time_range", 7)),
                 fact_theme, fact_html, tasks_selected, bool(display_settings.get("daily_fact_widget_enabled", False)),
@@ -1480,20 +1439,6 @@ def render_all_deck_browser_widgets(deck_browser: DeckBrowser, content: DeckBrow
             and (not display_settings.get("deadline_bar_enabled", True) or dm)
         )
 
-        if display_settings.get("statistics_widget_enabled", True):
-            try:
-                stats_html = statistics_widget.render_statistics_widget_html(
-                    stats_days=int(display_settings.get("stats_time_range", 7)),
-                    chart_days=int(display_settings.get("stats_consistency_days", 30)),
-                    display_data=demo_stats,
-                    visibility={
-                        "consistency": display_settings.get("stats_show_consistency", True),
-                        "efficiency": display_settings.get("stats_show_efficiency", True),
-                        "retention": display_settings.get("stats_show_retention", True),
-                        "new_cards": display_settings.get("stats_show_new_cards", True),
-                    },
-                )
-            except Exception as e: print(f"SynapsePro: stats widget render error: {e}")
         if display_settings.get("gamification_widgets_enabled", True) and gm:
             try: gamification_html = gm.render_widgets_html(display_settings)
             except Exception as e: print(f"SynapsePro: gamification widget render error: {e}")
@@ -1504,17 +1449,46 @@ def render_all_deck_browser_widgets(deck_browser: DeckBrowser, content: DeckBrow
                 plan_data = lpm.get_plan_for_display() if plan_enabled and lpm else []
                 upgraded_plan = lpm.get_upgraded_plan_state() if (plan_enabled and lpm and not demo) else None
                 daily_html = daily_widgets.generate_daily_widgets_html(
-                    plan_data, display_settings.get("fact_theme", "Medical"),
+                    plan_data, display_settings.get("fact_theme", "Random"),
                     show_study_plan=bool(plan_enabled and lpm),
                     show_daily_fact=bool(fact_enabled),
                     widget_content=display_settings.get("daily_widget_content", "facts"),
                     display_fact_index=demo["fact_index"] if demo else None,
                     upgraded_plan_state=upgraded_plan,
+                    settings=display_settings,
                 )
             except Exception as e: print(f"SynapsePro: daily widget render error: {e}")
         if display_settings.get("deadline_bar_enabled", True) and dm:
             try: deadline_html = dm.render_deadline_bar_html()
             except Exception as e: print(f"SynapsePro: deadline bar render error: {e}")
+
+    if (
+        bool(display_settings.get("daily_fact_widget_enabled", False))
+        and display_settings.get("daily_widget_content", "facts") != "tasks"
+        and not demo
+    ):
+        try:
+            from . import ai_mind_studio
+            from .mygo_stage import is_zh_lang
+            zh_mind = is_zh_lang(display_settings)
+            topic_mind = display_settings.get("fact_theme", "Random")
+            ai_mind_studio.cleanup_radar_inbox_if_due(display_settings)
+            def _on_daily_mind(ok: bool, _msg: str) -> None:
+                if (ok or topic_mind == "Watchlist") and getattr(mw, "state", "") == "deckBrowser":
+                    try:
+                        mw.deckBrowser.refresh()
+                    except Exception:
+                        pass
+            if ai_mind_studio.needs_daily_radar_prefetch(display_settings, zh_mind):
+                ai_mind_studio.trigger_radar_daily_prefetch_async(
+                    display_settings, zh=zh_mind, on_done=_on_daily_mind, force=False
+                )
+            if topic_mind != "Watchlist" and ai_mind_studio.needs_daily_ai_card(topic_mind, display_settings, zh_mind):
+                ai_mind_studio.trigger_ai_card_async(
+                    topic_mind, display_settings, zh=zh_mind, on_done=_on_daily_mind, force=False
+                )
+        except Exception as e:
+            print(f"SynapsePro: daily Mind Studio AI check error: {e}")
     
     # Celebration popup (rank-up / level-up / challenge) — deck browser only,
     # so it can never interrupt a review session. Events are consumed from the
@@ -1574,6 +1548,18 @@ def _handle_plan_timer(cmd: str):
         _plan_timer_cancel(_up.unquote(parts[2]))
 
 def webview_did_receive_js_message(handled: bool, message: str, context: object) -> Union[bool, object]:
+    if isinstance(message, str) and message.startswith("bjfocus_dconf:"):
+        try:
+            _handle_focus_ruler_dconf_apply(message[len("bjfocus_dconf:"):], context)
+        except Exception as e:
+            print(f"SynapsePro focus ruler dconf apply error: {e}")
+        return (True, None)
+    if message == "bjfocus:action" and isinstance(context, Reviewer):
+        try:
+            _handle_focus_ruler_action(context)
+        except Exception as e:
+            print(f"SynapsePro focus ruler action error: {e}")
+        return (True, None)
     pdf_link_prefix = "pycmd:synapsepro:pdf:"
     if (
         isinstance(message, str)
@@ -1819,6 +1805,114 @@ def webview_did_receive_js_message(handled: bool, message: str, context: object)
         if mw.state == "deckBrowser":
             mw.deckBrowser.refresh()
         return (True, None)
+    if cmd == "synapsepro:mind_next":
+        try:
+            from . import ai_mind_studio
+            ai_mind_studio.advance_card()
+            if mw.state == "deckBrowser":
+                mw.deckBrowser.refresh()
+        except Exception as e:
+            print(f"SynapsePro: mind_next error: {e}")
+        return (True, None)
+    if cmd == "synapsepro:mind_topic_next":
+        try:
+            from . import ai_mind_studio
+            next_topic = ai_mind_studio.cycle_topic(addon_settings.get("fact_theme", "Random"))
+            addon_settings["fact_theme"] = next_topic
+            save_addon_settings()
+            ai_mind_studio.reset_offset()
+            if mw.state == "deckBrowser":
+                mw.deckBrowser.refresh()
+        except Exception as e:
+            print(f"SynapsePro: mind_topic_next error: {e}")
+        return (True, None)
+    if cmd.startswith("synapsepro:mind_topic:"):
+        try:
+            from . import ai_mind_studio
+            new_topic = ai_mind_studio.normalize_topic(cmd[len("synapsepro:mind_topic:"):])
+            addon_settings["fact_theme"] = new_topic
+            save_addon_settings()
+            ai_mind_studio.reset_offset()
+            if mw.state == "deckBrowser":
+                mw.deckBrowser.refresh()
+        except Exception as e:
+            print(f"SynapsePro: mind_topic error: {e}")
+        return (True, None)
+    if cmd.startswith("synapsepro:mind_open_url:"):
+        try:
+            import urllib.parse as _up
+            from . import on_this_day
+            url_target = _up.unquote(cmd[len("synapsepro:mind_open_url:"):]).strip()
+            if url_target.startswith(("https://", "http://")):
+                on_this_day.open_url(url_target)
+        except Exception as e:
+            print(f"SynapsePro: mind_open_url error: {e}")
+        return (True, None)
+    if cmd == "synapsepro:mind_ai_gen":
+        try:
+            from . import ai_mind_studio
+            from .mygo_stage import is_zh_lang
+            zh_now = is_zh_lang(addon_settings)
+            topic_now = addon_settings.get("fact_theme", "Random")
+            conf = ai_mind_studio.resolve_llm_config(addon_settings)
+            if topic_now == "Watchlist":
+                ready_radar, radar_engine, radar_lbl = ai_mind_studio.resolve_radar_readiness(addon_settings)
+                if not ready_radar:
+                    if radar_engine == "rss_llm":
+                        msg_need = "请先在「设置 → 主页」填写 RSS 链接并开启大模型联动" if zh_now else "Add RSS feeds and enable an LLM in Settings > Dashboard"
+                    elif radar_engine == "grok_x_search":
+                        msg_need = "请先在「设置 → 主页」填写 xAI API 密钥以启用 Grok x_search" if zh_now else "Add your xAI API key in Settings > Dashboard for Grok x_search"
+                    elif radar_engine == "gemini_search":
+                        msg_need = "请先在「设置 → 主页」开启 Gemini 大模型并填入 API Key" if zh_now else "Enable Gemini with an API key in Settings > Dashboard"
+                    else:
+                        msg_need = "请先在「设置 → 主页」开启 Gemini/RSS 或 Grok 雷达数据源" if zh_now else "Configure Gemini, RSS feeds, or Grok x_search in Settings > Dashboard"
+                    tooltip(msg_need)
+                    QTimer.singleShot(0, lambda: show_settings_dialog("dashboard"))
+                    return (True, None)
+                tooltip(
+                    f"正在通过 {radar_lbl} 抓取并筛选关注动态..."
+                    if zh_now
+                    else f"Scanning & filtering Watchlist via {radar_lbl}..."
+                )
+            else:
+                if not conf["is_ready"]:
+                    tooltip(
+                        "请先在「设置 → 主页」开启大模型联动并配置模型"
+                        if zh_now
+                        else "Enable AI integration and configure your model in Settings > Dashboard first"
+                    )
+                    QTimer.singleShot(0, lambda: show_settings_dialog("dashboard"))
+                    return (True, None)
+                tooltip(
+                    f"正在用 {conf['model']} 生成 AI 思维卡片..."
+                    if zh_now
+                    else f"Generating AI Mind Card with {conf['model']}..."
+                )
+            def _on_mind_ai(ok: bool, msg: str) -> None:
+                if ok:
+                    if topic_now == "Watchlist":
+                        tooltip("关注雷达已预存最新精选 ✨" if zh_now else "Thinker Radar inbox updated ✨")
+                    else:
+                        tooltip("AI 思维卡片已生成 ✨" if zh_now else "AI Mind Card ready ✨")
+                    if getattr(mw, "state", "") == "deckBrowser":
+                        try:
+                            mw.deckBrowser.refresh()
+                        except Exception:
+                            pass
+                else:
+                    tooltip(
+                        f"AI 卡片生成失败：{str(msg)[:80]}"
+                        if zh_now
+                        else f"AI Mind Card failed: {str(msg)[:80]}"
+                    )
+            started, reason = ai_mind_studio.trigger_ai_card_async(
+                topic_now, addon_settings, zh=zh_now, on_done=_on_mind_ai, force=True
+            )
+            if not started and reason == "in_flight":
+                tooltip("AI 卡片正在生成中，请稍候…" if zh_now else "AI Mind Card is already generating...")
+        except Exception as e:
+            print(f"SynapsePro: mind_ai_gen error: {e}")
+        return (True, None)
     if cmd == "synapsepro:gamification_viewer":
         toggle_gamification_sidebar()
         return (True, None)
@@ -2015,9 +2109,339 @@ def inject_theme_assets(web_content: WebContent, context: Optional[Any]):
             except Exception as e:
                 print(f"SynapsePro: MyGo Stage injection failed: {e}")
 
+        if isinstance(context, Reviewer) and addon_settings.get("gami_ma_enabled", True) and addon_settings.get("gami_reviewer_hud_enabled", True):
+            try:
+                from . import reviewer_gamification
+                from .theme import palette as _rev_palette
+                _rev_night = bool(mw and hasattr(mw, "pm") and mw.pm.night_mode())
+                _rev_pal = _rev_palette(_rev_night)
+                _rev_acc = _rev_pal.get("blue_accent", _rev_pal.get("blue", "#619971"))
+                _rev_acc_b = _rev_pal.get("blue_bright", "#8FD4A4")
+                _rev_init = reviewer_gamification.get_initial_hud_payload(
+                    mw.col if mw else None, addon_settings, rollover_hour=_rev_rollover_hour()
+                )
+                web_content.head += reviewer_gamification.build_reviewer_hud_head(
+                    _rev_acc, _rev_acc_b, addon_settings
+                )
+                web_content.body += reviewer_gamification.build_reviewer_hud_script(
+                    _rev_init, addon_settings
+                )
+            except Exception as e:
+                print(f"SynapsePro: Reviewer Gamification HUD injection failed: {e}")
+
     except Exception as e: print(f"SynapsePro: CSS injection error: {e}")
 
 _synapse_tools_menu = None
+
+_DEFAULT_FLAG_LABELS = {
+    "1": "红旗",
+    "2": "橙旗",
+    "3": "绿旗",
+    "4": "蓝旗",
+    "5": "粉旗",
+    "6": "青旗",
+    "7": "紫旗",
+}
+
+
+def _get_flag_label_map() -> dict:
+    labels = dict(_DEFAULT_FLAG_LABELS)
+    try:
+        if mw and getattr(mw, "col", None):
+            raw = mw.col.get_config("flagLabels")
+            if isinstance(raw, dict):
+                for k in ("1", "2", "3", "4", "5", "6", "7"):
+                    val = str(raw.get(k, "") or "").strip()
+                    if val:
+                        labels[k] = val
+    except Exception:
+        pass
+    return labels
+
+
+def _parse_auto_tags(raw: str) -> list:
+    if not raw:
+        return []
+    seen = set()
+    out = []
+    for part in re.split(r"[\s,，]+", str(raw).strip()):
+        tag = part.strip()
+        if tag and tag not in seen:
+            seen.add(tag)
+            out.append(tag)
+    return out
+
+
+_DECK_OPTIONS_FOCUS_RULER_JS = r"""
+(() => {
+  if (window.__bjDeckOptBound) return;
+  window.__bjDeckOptBound = true;
+  if (typeof $deckOptions === "undefined") return;
+  const FLAG_ITEMS = Array.isArray(window.__bjFlagItems) ? window.__bjFlagItems : [];
+  const DECK_CTX = (window.__bjDeckCtx && typeof window.__bjDeckCtx === "object") ? window.__bjDeckCtx : {};
+  const escHtml = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const flagOptionsHtml = FLAG_ITEMS.map((it) => (
+    `<option value="flag:${escHtml(it.id)}">Flag · ${escHtml(it.label)}</option>`
+  )).join("");
+  const deckLabel = DECK_CTX.deckName ? `Deck: ${escHtml(DECK_CTX.deckName)}` : "Saved per deck preset";
+  $deckOptions.then((options) => {
+    if (!options || !options.addHtmlAddon || !options.auxData) return;
+    const auxStore = (typeof options.auxData === "function") ? options.auxData() : options.auxData;
+    if (!auxStore || typeof auxStore.subscribe !== "function") return;
+    const html = `
+      <div id="bj-focus-ruler-opts" class="mt-3 pt-2" style="border-top:1px solid var(--border, rgba(128,128,128,0.22));">
+        <div class="d-flex align-items-baseline justify-content-between mb-2">
+          <h3 style="font-size:1.05rem;margin:0;font-weight:600;">Flow Ruler · Focus Pace</h3>
+          <span style="font-size:0.78rem;opacity:0.7;">${deckLabel}</span>
+        </div>
+        <div class="row g-2 align-items-center mb-2">
+          <label class="col-6 col-form-label" for="bjAutoAlert">Gentle alert chime (sec)</label>
+          <div class="col-6">
+            <input id="bjAutoAlert" type="number" min="0" max="3600" step="1" class="form-control form-control-sm" />
+          </div>
+        </div>
+        <div class="row g-2 align-items-center mb-2">
+          <label class="col-6 col-form-label" for="bjAutoAnswer">Auto-reveal answer (sec)</label>
+          <div class="col-6">
+            <input id="bjAutoAnswer" type="number" min="0" max="3600" step="1" class="form-control form-control-sm" />
+          </div>
+        </div>
+        <div class="row g-2 align-items-center mb-2">
+          <label class="col-6 col-form-label" for="bjAutoAgain">Auto action (sec)</label>
+          <div class="col-6">
+            <input id="bjAutoAgain" type="number" min="0" max="3600" step="1" class="form-control form-control-sm" />
+          </div>
+        </div>
+        <div class="row g-2 align-items-center mb-2">
+          <label class="col-6 col-form-label" for="bjAutoAction">Action</label>
+          <div class="col-6">
+            <select id="bjAutoAction" class="form-select form-select-sm">
+              <option value="again">Again</option>
+              <option value="good">Good</option>
+              <option value="bury">Bury</option>
+              ${flagOptionsHtml}
+              <option value="tag">Custom tag…</option>
+            </select>
+          </div>
+        </div>
+        <div class="row g-2 align-items-center mb-2" id="bjAutoTagRow" style="display:none;">
+          <label class="col-6 col-form-label" for="bjAutoTag">Custom tag(s)</label>
+          <div class="col-6">
+            <input id="bjAutoTag" type="text" class="form-control form-control-sm" placeholder="Space-separated, e.g. review split" />
+          </div>
+        </div>
+        <div class="form-check mb-1">
+          <input id="bjAutoSkip" type="checkbox" class="form-check-input" />
+          <label class="form-check-label" for="bjAutoSkip">Trigger on question side (without waiting to flip)</label>
+        </div>
+        <div class="form-check mb-2" id="bjAutoRevealOnActionRow" style="display:none;">
+          <input id="bjAutoRevealOnAction" type="checkbox" class="form-check-input" />
+          <label class="form-check-label" for="bjAutoRevealOnAction">Also reveal answer when auto-flag/tag fires</label>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-2 mb-2">
+          <button type="button" id="bjApplySubdecks" class="btn btn-sm btn-outline-secondary">Save &amp; apply to deck + subdecks</button>
+          <button type="button" id="bjApplyAllPresets" class="btn btn-sm btn-outline-secondary">Apply to all presets</button>
+        </div>
+        <div id="bjDconfStatus" style="font-size:0.78rem;color:#3b7a57;min-height:1.1em;margin-bottom:4px;"></div>
+        <p class="mb-0" style="font-size:0.78rem;opacity:0.72;line-height:1.5;">
+          Set 0 to disable. Requires a card template integrating the Flow Ruler timer hook (<code>window.__bjSetFocusCfg</code>).
+        </p>
+      </div>
+    `;
+    options.addHtmlAddon(html, () => {
+      const bind = () => {
+        const root = document.getElementById("bj-focus-ruler-opts");
+        if (!root || root.dataset.bjBound) return;
+        const alertEl = document.getElementById("bjAutoAlert");
+        const answerEl = document.getElementById("bjAutoAnswer");
+        const againEl = document.getElementById("bjAutoAgain");
+        const actionEl = document.getElementById("bjAutoAction");
+        const tagRowEl = document.getElementById("bjAutoTagRow");
+        const tagEl = document.getElementById("bjAutoTag");
+        const skipEl = document.getElementById("bjAutoSkip");
+        const revealOnActRow = document.getElementById("bjAutoRevealOnActionRow");
+        const revealOnActEl = document.getElementById("bjAutoRevealOnAction");
+        const subBtn = document.getElementById("bjApplySubdecks");
+        const allBtn = document.getElementById("bjApplyAllPresets");
+        const statusEl = document.getElementById("bjDconfStatus");
+        if (!alertEl || !answerEl || !againEl || !actionEl || !tagRowEl || !tagEl || !skipEl) return;
+        root.dataset.bjBound = "1";
+
+        const clampInt = (v) => {
+          const n = Math.floor(Number(v));
+          if (!Number.isFinite(n) || n < 0) return 0;
+          return Math.min(3600, n);
+        };
+        const currentPayload = () => ({
+          autoAlert: clampInt(alertEl.value),
+          autoAnswer: clampInt(answerEl.value),
+          autoAgain: clampInt(againEl.value),
+          autoAction: actionEl.value,
+          autoTag: String(tagEl.value || "").trim(),
+          autoSkip: Boolean(skipEl.checked),
+          autoRevealOnAction: Boolean(revealOnActEl && revealOnActEl.checked),
+          deckId: DECK_CTX.deckId || 0,
+        });
+        const syncTagRow = () => {
+          const act = actionEl.value;
+          tagRowEl.style.display = act === "tag" ? "" : "none";
+          if (revealOnActRow) {
+            revealOnActRow.style.display = (act === "tag" || act.startsWith("flag:")) ? "" : "none";
+          }
+        };
+        const ensureOptionExists = (val) => {
+          if (!val) return "again";
+          const hit = Array.from(actionEl.options).some((o) => o.value === val);
+          return hit ? val : "again";
+        };
+        const syncFromStore = (d) => {
+          const obj = d && typeof d === "object" ? d : {};
+          const setIfChanged = (el, val) => {
+            if (document.activeElement !== el) el.value = String(val);
+          };
+          setIfChanged(alertEl, clampInt(obj.autoAlert));
+          setIfChanged(answerEl, clampInt(obj.autoAnswer));
+          setIfChanged(againEl, clampInt(obj.autoAgain));
+          actionEl.value = ensureOptionExists(String(obj.autoAction || "again").toLowerCase());
+          setIfChanged(tagEl, String(obj.autoTag || ""));
+          skipEl.checked = Boolean(obj.autoSkip);
+          if (revealOnActEl) revealOnActEl.checked = Boolean(obj.autoRevealOnAction);
+          syncTagRow();
+        };
+        const writeBack = () => {
+          syncTagRow();
+          const p = currentPayload();
+          if (typeof auxStore.update === "function") {
+            auxStore.update((d) => ({
+              ...(d && typeof d === "object" ? d : {}),
+              autoAlert: p.autoAlert,
+              autoAnswer: p.autoAnswer,
+              autoAgain: p.autoAgain,
+              autoAction: p.autoAction,
+              autoTag: p.autoTag,
+              autoSkip: p.autoSkip,
+              autoRevealOnAction: p.autoRevealOnAction,
+            }));
+          }
+        };
+        window.__bjDconfDone = (msg) => {
+          if (statusEl) statusEl.textContent = String(msg || "");
+        };
+        const sendScope = (scope) => {
+          try { writeBack(); } catch (_e) {}
+          if (statusEl) statusEl.textContent = "Saving…";
+          if (typeof pycmd === "function") {
+            pycmd("bjfocus_dconf:" + scope + ":" + JSON.stringify(currentPayload()));
+          } else if (statusEl) {
+            statusEl.textContent = "Anki save bridge unavailable";
+          }
+        };
+        if (subBtn) subBtn.addEventListener("click", () => sendScope("subdecks"));
+        if (allBtn) allBtn.addEventListener("click", () => sendScope("all"));
+        auxStore.subscribe(syncFromStore);
+        [alertEl, answerEl, againEl, tagEl].forEach((el) => {
+          el.addEventListener("input", writeBack);
+          el.addEventListener("change", writeBack);
+        });
+        actionEl.addEventListener("change", writeBack);
+        skipEl.addEventListener("change", writeBack);
+        if (revealOnActEl) revealOnActEl.addEventListener("change", writeBack);
+      };
+      setTimeout(bind, 0);
+      setTimeout(bind, 120);
+      return bind;
+    });
+  });
+})();
+"""
+
+
+def _apply_focus_ruler_dconf_scope(col, scope: str, payload: dict) -> list:
+    def _clamp(v) -> int:
+        try:
+            return max(0, min(3600, int(v or 0)))
+        except Exception:
+            return 0
+
+    fields = {
+        "autoAlert": _clamp(payload.get("autoAlert")),
+        "autoAnswer": _clamp(payload.get("autoAnswer")),
+        "autoAgain": _clamp(payload.get("autoAgain")),
+        "autoAction": str(payload.get("autoAction", "again") or "again").lower(),
+        "autoTag": str(payload.get("autoTag", "") or "").strip(),
+        "autoSkip": bool(payload.get("autoSkip", False)),
+        "autoRevealOnAction": bool(payload.get("autoRevealOnAction", False)),
+    }
+    target_ids = set()
+    if scope == "all":
+        for dc in col.decks.all_config():
+            target_ids.add(dc["id"])
+    else:
+        did = int(payload.get("deckId") or 0)
+        root_deck = col.decks.get(did) if did else None
+        if root_deck:
+            root_name = root_deck["name"]
+            for d in col.decks.all_names_and_ids():
+                if d.name == root_name or d.name.startswith(root_name + "::"):
+                    dk = col.decks.get(d.id)
+                    if dk and not dk.get("dyn") and dk.get("conf"):
+                        target_ids.add(dk["conf"])
+            if not root_deck.get("dyn") and root_deck.get("conf"):
+                target_ids.add(root_deck["conf"])
+    names = []
+    for cid in sorted(target_ids):
+        dc = col.decks.get_config(cid)
+        if not isinstance(dc, dict):
+            continue
+        for k, v in fields.items():
+            dc[k] = v
+        col.decks.save(dc)
+        names.append(str(dc.get("name", cid)))
+    return names
+
+
+def _handle_focus_ruler_dconf_apply(rest: str, context) -> None:
+    if not mw or not getattr(mw, "col", None):
+        return
+    scope, _sep, raw_json = rest.partition(":")
+    if scope not in ("subdecks", "all") or not raw_json:
+        return
+    payload = json.loads(raw_json)
+    deck = getattr(context, "_deck", None)
+    if not payload.get("deckId") and isinstance(deck, dict):
+        payload["deckId"] = int(deck.get("id") or 0)
+    names = _apply_focus_ruler_dconf_scope(mw.col, scope, payload)
+    msg = (
+        f"Synced to {len(names)} preset(s): {', '.join(names)}"
+        if names
+        else "No matching deck presets found"
+    )
+    tooltip(f"Flow Ruler: {msg}", period=3500)
+    web = getattr(context, "web", None)
+    if web is not None:
+        web.eval(f"window.__bjDconfDone && window.__bjDconfDone({json.dumps(msg, ensure_ascii=False)});")
+
+
+def _on_deck_options_did_load(deck_options_dialog) -> None:
+    web = getattr(deck_options_dialog, "web", None)
+    if web is None:
+        return
+    try:
+        labels = _get_flag_label_map()
+        items = [{"id": k, "label": labels[k]} for k in ("1", "2", "3", "4", "5", "6", "7")]
+        deck = getattr(deck_options_dialog, "_deck", None)
+        ctx = {
+            "deckId": int(deck.get("id") or 0) if isinstance(deck, dict) else 0,
+            "deckName": str(deck.get("name") or "") if isinstance(deck, dict) else "",
+        }
+        web.eval(
+            f"window.__bjFlagItems = {json.dumps(items, ensure_ascii=False)};\n"
+            f"window.__bjDeckCtx = {json.dumps(ctx, ensure_ascii=False)};\n"
+            f"{_DECK_OPTIONS_FOCUS_RULER_JS}"
+        )
+    except Exception as e:
+        print(f"SynapsePro: deck options focus ruler injection error: {e}")
+
 
 def _add_menus():
     global _synapse_tools_menu
@@ -2035,9 +2459,9 @@ def _add_menus():
     m = mw.form.menuTools.addMenu("Study Atelier")
     _synapse_tools_menu = m
     m.addAction(_("Settings..."), show_settings_dialog)
-    m.addAction(_("Configure Study Plan..."), show_configuration_dialog)
-    m.addSeparator()
-    m.addAction(_("Toggle Gamification Sidebar"), toggle_gamification_sidebar)
+    if addon_settings.get("gamification_sidebar_enabled", True) or addon_settings.get("minimal_dashboard_enabled", False):
+        m.addSeparator()
+        m.addAction(_("Toggle Gamification Sidebar"), toggle_gamification_sidebar)
     from . import developer_console
     if developer_console.enabled:
         m.addSeparator()
@@ -2054,7 +2478,139 @@ def on_gamification_collection_change(changes, _handler=None):
         gamification_sidebar.update_display()
 
 
+def _rev_rollover_hour() -> int:
+    try:
+        if gamification_manager and hasattr(gamification_manager, "_get_rollover_hour"):
+            return int(gamification_manager._get_rollover_hour())
+        if mw and getattr(mw, "col", None):
+            return int(mw.col.conf.get("rollover", 4) or 4)
+    except Exception:
+        pass
+    return 4
+
+
+def _extract_focus_ruler_cfg(card, side: str) -> dict:
+    try:
+        if not mw or not getattr(mw, "col", None) or not card:
+            return {"side": side}
+        did = getattr(card, "odid", 0) or getattr(card, "did", 0)
+        decks = mw.col.decks
+        if hasattr(decks, "config_dict_for_deck_id"):
+            dconf = decks.config_dict_for_deck_id(did)
+        else:
+            dconf = decks.conf_for_did(did)
+        if not isinstance(dconf, dict):
+            return {"side": side}
+        action = str(dconf.get("autoAction", "again") or "again").lower()
+        auto_tag = str(dconf.get("autoTag", "") or "").strip()
+        return {
+            "side": side,
+            "alertSec": max(0, int(dconf.get("autoAlert", 0) or 0)),
+            "revealSec": max(0, int(dconf.get("autoAnswer", 0) or 0)),
+            "autoAgainSec": max(0, int(dconf.get("autoAgain", 0) or 0)),
+            "autoAction": action,
+            "autoTag": auto_tag,
+            "autoSkip": bool(dconf.get("autoSkip", False)),
+            "autoRevealOnAction": bool(dconf.get("autoRevealOnAction", False)),
+        }
+    except Exception:
+        return {"side": side}
+
+
+def _push_focus_ruler_cfg(card, side: str) -> None:
+    reviewer = getattr(mw, "reviewer", None)
+    web = getattr(reviewer, "web", None) if reviewer else None
+    if not web:
+        return
+    payload = json.dumps(_extract_focus_ruler_cfg(card, side))
+    web.eval(
+        f"window.__bjPendingFocusCfg = {payload};"
+        f"if (window.__bjSetFocusCfg) window.__bjSetFocusCfg({payload});"
+    )
+
+
+def _handle_focus_ruler_action(reviewer) -> None:
+    card = getattr(reviewer, "card", None)
+    if not card or not mw or not getattr(mw, "col", None):
+        return
+    cfg = _extract_focus_ruler_cfg(card, "back")
+    action = str(cfg.get("autoAction", "again") or "again").lower()
+    if action == "again":
+        if reviewer.state == "question":
+            reviewer._showAnswer()
+        reviewer._answerCard(1)
+    elif action == "good":
+        if reviewer.state == "question":
+            reviewer._showAnswer()
+        reviewer._answerCard(reviewer._defaultEase())
+    elif action == "bury":
+        reviewer.onBuryCard()
+    elif action.startswith("flag:"):
+        try:
+            flag_num = int(action.split(":", 1)[1].strip())
+        except ValueError:
+            return
+        if not (1 <= flag_num <= 7):
+            return
+        if card.user_flag() != flag_num:
+            mw.col.set_user_flag_for_cards(flag_num, [card.id])
+            card.load()
+            if hasattr(reviewer, "_update_flag_icon"):
+                reviewer._update_flag_icon()
+        lbl = _get_flag_label_map().get(str(flag_num), f"Flag {flag_num}")
+        tooltip(f"Flow Ruler: Flagged as {lbl}", period=2200)
+    elif action == "tag":
+        tags = _parse_auto_tags(cfg.get("autoTag", ""))
+        if not tags:
+            return
+        note = card.note()
+        added = []
+        for t in tags:
+            if not note.has_tag(t):
+                note.add_tag(t)
+                added.append(t)
+        if added:
+            mw.col.update_note(note)
+            tooltip(f"Flow Ruler: Added tag(s) {' '.join(added)}", period=2200)
+
+
+def _on_focus_dialog_open(*_args, **_kwargs) -> None:
+    reviewer = getattr(mw, "reviewer", None)
+    web = getattr(reviewer, "web", None) if reviewer else None
+    if web and getattr(mw, "state", "") in ("review", "resetRequired"):
+        web.eval("if (window.__bjPauseTimer) window.__bjPauseTimer('dialog');")
+
+
+def _on_reviewer_show_question(card):
+    try:
+        from . import reviewer_gamification
+        reviewer_gamification.on_show_question(getattr(mw, "reviewer", None), card, addon_settings)
+    except Exception as e:
+        print(f"SynapsePro: reviewer show question HUD error: {e}")
+    try:
+        _push_focus_ruler_cfg(card, "front")
+    except Exception as e:
+        print(f"SynapsePro: focus ruler question push error: {e}")
+
+
+def _on_reviewer_show_answer(card):
+    try:
+        _push_focus_ruler_cfg(card, "back")
+    except Exception as e:
+        print(f"SynapsePro: focus ruler answer push error: {e}")
+
+
 def _on_mygo_reviewer_answer(reviewer, card, ease):
+    rev_event = {}
+    try:
+        from . import reviewer_gamification
+        rev_event = reviewer_gamification.on_answer_card(
+            reviewer, card, ease, addon_settings, rollover_hour=_rev_rollover_hour()
+        )
+    except Exception as e:
+        print(f"SynapsePro: reviewer gamification answer error: {e}")
+    if rev_event.get("suppress_celebration"):
+        return
     try:
         from . import mygo_fireworks
         mygo_fireworks.on_answer_card(reviewer, card, ease, addon_settings)
@@ -2066,6 +2622,14 @@ def _on_mygo_reviewer_answer(reviewer, card, ease):
 if modules_loaded and mw and gui_hooks:
     if hasattr(gui_hooks, "operation_did_execute"):
         gui_hooks.operation_did_execute.append(on_gamification_collection_change)
+    if hasattr(gui_hooks, "reviewer_did_show_question"):
+        gui_hooks.reviewer_did_show_question.append(_on_reviewer_show_question)
+    if hasattr(gui_hooks, "reviewer_did_show_answer"):
+        gui_hooks.reviewer_did_show_answer.append(_on_reviewer_show_answer)
+    if hasattr(gui_hooks, "dialog_manager_did_open_dialog"):
+        gui_hooks.dialog_manager_did_open_dialog.append(_on_focus_dialog_open)
+    if hasattr(gui_hooks, "deck_options_did_load"):
+        gui_hooks.deck_options_did_load.append(_on_deck_options_did_load)
     if hasattr(gui_hooks, "reviewer_did_answer_card"):
         gui_hooks.reviewer_did_answer_card.append(_on_mygo_reviewer_answer)
     gui_hooks.profile_did_open.append(on_profile_open)

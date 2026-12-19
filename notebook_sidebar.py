@@ -1368,11 +1368,18 @@ def export_data():
         mw, save_title, "notebook_export.json", save_filter
     )
     if path:
+        tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:
-            with open(path, "w", encoding="utf-8") as f:
+            with open(tmp, "w", encoding="utf-8") as f:
                 f.write(data)
+            os.replace(tmp, path)
             tooltip(_("Notebook exported successfully!"))
         except Exception as e:
+            try:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+            except OSError:
+                pass
             showInfo(_("Export failed: {}").format(e))
 
 

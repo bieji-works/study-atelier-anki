@@ -610,6 +610,162 @@ html, body {
   padding: 2px 4px;
   text-decoration: underline;
 }
+.memo-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.memo-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid var(--accent-bd);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 660;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.memo-link-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.otd-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-bd);
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  vertical-align: baseline;
+  line-height: 1.55;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.otd-ext-link:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.memo-ref-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  cursor: default;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.memo-ref-trigger:hover,
+.memo-ref-trigger.is-active {
+  border-color: var(--accent-bd);
+  background: var(--accent-bg);
+}
+.memo-ref-badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 680;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.memo-ref-preview {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.memo-ref-link-hint {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+.otd-ref-popover {
+  position: fixed;
+  z-index: 9999;
+  left: 12px;
+  right: 12px;
+  padding: 13px 15px 12px;
+  border-radius: 15px;
+  background: rgba(255, 253, 248, 0.98);
+  border: 1px solid var(--accent-bd);
+  box-shadow: 0 18px 44px rgba(24, 28, 22, 0.18), 0 4px 12px rgba(24, 28, 22, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+body.dark .otd-ref-popover {
+  background: rgba(30, 32, 39, 0.98);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.otd-ref-popover.is-open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.otd-ref-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 9px;
+  border-bottom: 1px solid var(--card-border);
+}
+.otd-ref-pop-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 720;
+  color: var(--accent);
+}
+.otd-ref-pop-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.otd-ref-pop-body {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  font-size: 13.5px;
+  line-height: 1.74;
+  letter-spacing: 0.012em;
+  border-left: 2px solid var(--accent-bd);
+  padding-left: 12px;
+  max-height: min(62vh, 460px);
+  overflow-y: auto;
+}
+.otd-ref-pop-body::-webkit-scrollbar { width: 5px; }
+.otd-ref-pop-body::-webkit-scrollbar-thumb {
+  background: rgba(140, 134, 120, 0.30);
+  border-radius: 999px;
+}
 </style>
 </head>
 <body>
@@ -661,11 +817,22 @@ html, body {
 
   <div class="scroll-body" id="otd-body"></div>
 </div>
+<div id="otd-ref-popover" class="otd-ref-popover" role="dialog" aria-hidden="true"></div>
 
 <script>
 (function() {
   var state = { payload: null, selectedYear: null, zh: true, dark: false, docked: true, tokenBoxOpen: false };
   var DIARY_TAG_RE = /(?:^|\s)#(?:diary|日记|日志|journal|daily)(?:\/[^\s#]+)?(?=\s|$|[，。,.!?！？])/i;
+  var TRUNC_MARKER_RE = /\.\.\.\[\s*此处省略\s*\d+\s*字\s*\]\.\.\./g;
+  var QA_START_RE = /^(?:问|Q)\s*[:：]/i;
+  var ANS_START_RE = /^(?:答|A)\s*[:：]/i;
+  var HL_START_RE = /^(?:划线|高亮|摘录|金句)\s*[:：]/i;
+  var REF_START_RE = /^(?:Reference|Ref|引用|原文|来源|出处|陈述笔记|问答笔记|书摘|扩展|延伸|背景|附注|幕[一二三四五六七八九十\d]+|Source|Quote|Excerpt)\s*[:：]/i;
+  var LINK_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  var refStore = [];
+  var refShowTimer = null;
+  var refHideTimer = null;
+  var activeRefTrigger = null;
 
   function emit(cmd) {
     try {
@@ -696,11 +863,88 @@ html, body {
     window.__otdStTimer = setTimeout(function() { el.hidden = true; }, 4500);
   }
 
+  function cleanUrlTail(rawUrl) {
+    var u = String(rawUrl || '').trim();
+    var suffix = '';
+    var trailMatch = u.match(/[.,;!?。，；！？）】》」"']+$/);
+    if (trailMatch) {
+      suffix = trailMatch[0];
+      u = u.slice(0, u.length - suffix.length);
+    }
+    while (u.endsWith(')')) {
+      var opens = (u.match(/\(/g) || []).length;
+      var closes = (u.match(/\)/g) || []).length;
+      if (closes > opens) {
+        u = u.slice(0, -1);
+        suffix = ')' + suffix;
+      } else {
+        break;
+      }
+    }
+    return { url: u, suffix: suffix };
+  }
+
+  function compactHost(url) {
+    try {
+      var host = new URL(url).hostname || '';
+      return host.replace(/^www\./i, '') || url;
+    } catch (e) {
+      return url.replace(/^https?:\/\/(?:www\.)?/i, '').split(/[/?#]/)[0] || url;
+    }
+  }
+
+  function extractUrls(text) {
+    var src = String(text || '');
+    var found = [];
+    var seen = {};
+    function pushUrl(raw) {
+      var c = cleanUrlTail(raw).url;
+      if (c && /^https?:\/\//i.test(c) && !seen[c]) {
+        seen[c] = true;
+        found.push(c);
+      }
+    }
+    src.replace(/\[[^\]]+\]\((https?:\/\/[^\s)]+)\)/gi, function(_, u) {
+      pushUrl(u);
+      return '';
+    });
+    src.replace(/(https?:\/\/[^\s<>"']+)/gi, function(u) {
+      pushUrl(u);
+      return '';
+    });
+    return found;
+  }
+
+  function makeExtLinkHtml(url, label) {
+    var showLbl = label && label !== url ? label : compactHost(url);
+    return '<a href="#" class="otd-ext-link" data-ext-url="' + esc(url) + '" title="' + esc(url) + '">' +
+      LINK_SVG + '<span>' + esc(showLbl) + ' ↗</span></a>';
+  }
+
   function formatInline(raw) {
-    var s = esc(raw);
+    var src = String(raw == null ? '' : raw);
+    var tokens = [];
+    function putToken(html) {
+      var id = tokens.length;
+      tokens.push(html);
+      return '\uE000L' + id + '\uE001';
+    }
+    src = src.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi, function(_, lbl, u) {
+      var cleaned = cleanUrlTail(u);
+      return putToken(makeExtLinkHtml(cleaned.url, lbl));
+    });
+    src = src.replace(/(https?:\/\/[^\s<>"'\uE000\uE001]+)/gi, function(u) {
+      var cleaned = cleanUrlTail(u);
+      return putToken(makeExtLinkHtml(cleaned.url, '')) + cleaned.suffix;
+    });
+
+    var s = esc(src);
     s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
     s = s.replace(/#([A-Za-z0-9_\u4e00-\u9fff\/\-]+)/g, '<span class="memo-tag">#$1</span>');
+    s = s.replace(/\uE000L(\d+)\uE001/g, function(_, idxStr) {
+      return tokens[Number(idxStr)] || '';
+    });
     return s;
   }
 
@@ -743,13 +987,144 @@ html, body {
     return out.join('');
   }
 
-  function buildMemoCardHtml(item, zh) {
-    var html = renderMarkdown(item.content || '');
+  function splitMemoContent(content, isFolded, zh) {
+    var clean = String(content || '').replace(/\u200b/g, '').replace(TRUNC_MARKER_RE, '').trim();
+    if (!isFolded || !clean) {
+      return { lead: clean, ref: '', kicker: '' };
+    }
+    var lines = clean.split(/\r?\n/).map(function(l) { return l.trimEnd(); }).filter(function(l) { return !!l.trim(); });
+    if (lines.length < 2) {
+      return { lead: clean, ref: '', kicker: '' };
+    }
+
+    // 1. Explicit Reference / 引用 / 陈述笔记 / 问答笔记 / 幕* boundary after line 0
+    for (var i = 1; i < lines.length; i++) {
+      var tr = lines[i].trim();
+      var rm = tr.match(REF_START_RE);
+      if (rm) {
+        var prefix = rm[0].replace(/[:：\s]+$/, '');
+        var kicker = zh ? '引用原文' : 'Reference';
+        if (/^(?:陈述笔记|问答笔记)$/i.test(prefix)) {
+          kicker = zh ? '关联笔记' : 'Related Notes';
+        } else if (/^(?:扩展|延伸|背景|附注)$/i.test(prefix)) {
+          kicker = zh ? '延伸参考' : 'Extended Note';
+        }
+        return {
+          lead: lines.slice(0, i).join('\n\n'),
+          ref: lines.slice(i).join('\n\n'),
+          kicker: kicker
+        };
+      }
+    }
+
+    // 2. Highlight lead (划线: / 摘录: / 高亮:) followed by long context (>= 50 chars)
+    var firstTrim = lines[0].trim();
+    if (HL_START_RE.test(firstTrim)) {
+      var tailTxt = lines.slice(1).join('\n\n');
+      if (tailTxt.length >= 50) {
+        return {
+          lead: lines[0],
+          ref: tailTxt,
+          kicker: zh ? '引用原文' : 'Source Context'
+        };
+      }
+    }
+
+    // 3. Q&A lead (问: ... 答: ...) followed by non-Q&A tail (>= 60 chars)
+    if (QA_START_RE.test(firstTrim)) {
+      var sawAns = false;
+      var splitAt = -1;
+      for (var j = 1; j < lines.length; j++) {
+        var t = lines[j].trim();
+        if (ANS_START_RE.test(t)) {
+          sawAns = true;
+          continue;
+        }
+        if (sawAns && !QA_START_RE.test(t) && !ANS_START_RE.test(t)) {
+          splitAt = j;
+          break;
+        }
+      }
+      if (splitAt > 0) {
+        var qaTail = lines.slice(splitAt).join('\n\n');
+        if (qaTail.length >= 60) {
+          return {
+            lead: lines.slice(0, splitAt).join('\n\n'),
+            ref: qaTail,
+            kicker: zh ? '扩展引用' : 'Reference'
+          };
+        }
+      }
+    }
+
+    // 4. Very long unlabelled folded memo (> 650 chars): keep compact opener + full popover
+    if (clean.length > 650 && lines.length >= 2) {
+      var leadLines = [lines[0]];
+      var acc = lines[0].length;
+      for (var k = 1; k < lines.length - 1 && acc < 240; k++) {
+        leadLines.push(lines[k]);
+        acc += lines[k].length;
+      }
+      return {
+        lead: leadLines.join('\n\n'),
+        ref: clean,
+        kicker: zh ? '完整全文' : 'Full Note'
+      };
+    }
+
+    return { lead: clean, ref: '', kicker: '' };
+  }
+
+  function refPreviewText(refText) {
+    var txt = String(refText || '')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi, '$1')
+      .replace(/https?:\/\/\S+/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    txt = txt.replace(REF_START_RE, '').replace(/^>+\s*/, '').trim();
+    return txt || String(refText || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function buildMemoCardHtml(item, zh, isFolded) {
+    var content = String(item.content || '').replace(/\u200b/g, '').replace(TRUNC_MARKER_RE, '').trim();
+    var allUrls = extractUrls(content);
+    var split = splitMemoContent(content, !!isFolded, zh);
+    var bodyHtml = renderMarkdown(split.lead);
+
     var tBadge = item.time ? ('<span class="memo-time">' + esc(item.time) + '</span>') : '<span></span>';
+    var linkBtn = '';
+    if (allUrls.length > 0) {
+      var tipUrl = allUrls[0];
+      var extraCnt = allUrls.length > 1 ? (' +' + (allUrls.length - 1)) : '';
+      linkBtn = '<button type="button" class="memo-link-btn" data-ext-url="' + esc(tipUrl) + '" title="' + esc((zh ? '直达链接: ' : 'Open link: ') + tipUrl) + '">' +
+        LINK_SVG + (extraCnt ? ('<span>' + extraCnt + '</span>') : '') + '</button>';
+    }
     var uBtn = item.url
       ? ('<button type="button" class="link-btn" style="font-size:10.5px;" onclick="otdWin.openMemoUrl(\'' + esc(encodeURIComponent(item.url)) + '\')">' + (zh ? '原卡片 ↗' : 'Open Card ↗') + '</button>')
       : '';
-    return '<div class="memo-card"><div class="memo-head">' + tBadge + uBtn + '</div><div class="md-body">' + html + '</div></div>';
+    var headActions = (linkBtn || uBtn) ? ('<div class="memo-head-actions">' + linkBtn + uBtn + '</div>') : '';
+
+    var refHtml = '';
+    if (split.ref) {
+      var refUrls = extractUrls(split.ref);
+      var idx = refStore.length;
+      refStore.push({
+        kicker: split.kicker || (zh ? '引用原文' : 'Reference'),
+        time: item.time || '',
+        url: item.url || '',
+        urls: refUrls,
+        fullContent: split.ref
+      });
+      var teaser = refPreviewText(split.ref);
+      refHtml =
+        '<div class="memo-ref-trigger" data-ref-idx="' + idx + '">' +
+          '<span class="memo-ref-badge">❝ ' + esc(split.kicker) + '</span>' +
+          '<span class="memo-ref-preview">' + esc(teaser) + '</span>' +
+          (refUrls.length ? ('<span class="memo-ref-link-hint" title="' + esc(refUrls[0]) + '">' + LINK_SVG + '</span>') : '') +
+        '</div>';
+    }
+
+    return '<div class="memo-card"><div class="memo-head">' + tBadge + headActions + '</div><div class="md-body">' + bodyHtml + '</div>' + refHtml + '</div>';
   }
 
   function renderFlomo(raw, memos) {
@@ -790,7 +1165,7 @@ html, body {
 
     var parts = [];
     if (diaryMemos.length > 0) {
-      parts.push(diaryMemos.map(function(m) { return buildMemoCardHtml(m, zh); }).join(''));
+      parts.push(diaryMemos.map(function(m) { return buildMemoCardHtml(m, zh, false); }).join(''));
     } else if (otherMemos.length > 0) {
       parts.push(
         '<div class="empty-hint-sm">' +
@@ -810,7 +1185,7 @@ html, body {
             '<span class="memo-fold-chevron">▸</span>' +
           '</summary>' +
           '<div class="memo-fold-list">' +
-            otherMemos.map(function(m) { return buildMemoCardHtml(m, zh); }).join('') +
+            otherMemos.map(function(m) { return buildMemoCardHtml(m, zh, true); }).join('') +
           '</div>' +
         '</details>'
       );
@@ -959,9 +1334,111 @@ html, body {
     '</div>';
   }
 
+  function hideRefPopover() {
+    if (refShowTimer) { clearTimeout(refShowTimer); refShowTimer = null; }
+    if (refHideTimer) { clearTimeout(refHideTimer); refHideTimer = null; }
+    if (activeRefTrigger) {
+      activeRefTrigger.classList.remove('is-active');
+      activeRefTrigger = null;
+    }
+    var pop = document.getElementById('otd-ref-popover');
+    if (pop) {
+      pop.classList.remove('is-open');
+      pop.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function scheduleRefHide() {
+    if (refShowTimer) { clearTimeout(refShowTimer); refShowTimer = null; }
+    if (refHideTimer) clearTimeout(refHideTimer);
+    refHideTimer = setTimeout(hideRefPopover, 220);
+  }
+
+  function positionRefPopover(triggerEl) {
+    var pop = document.getElementById('otd-ref-popover');
+    if (!pop || !triggerEl) return;
+    var rect = triggerEl.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var popH = pop.offsetHeight || 220;
+    var spaceBelow = vh - rect.bottom - 12;
+    var spaceAbove = rect.top - 12;
+    var top;
+    if (spaceBelow >= popH || spaceBelow >= spaceAbove) {
+      top = Math.min(rect.bottom + 8, vh - popH - 10);
+    } else {
+      top = Math.max(10, rect.top - popH - 8);
+    }
+    top = Math.max(10, Math.min(top, vh - popH - 10));
+    pop.style.top = Math.round(top) + 'px';
+  }
+
+  function showRefPopover(triggerEl, refIdx) {
+    var item = refStore[Number(refIdx)];
+    var pop = document.getElementById('otd-ref-popover');
+    if (!item || !pop) return;
+    if (activeRefTrigger && activeRefTrigger !== triggerEl) {
+      activeRefTrigger.classList.remove('is-active');
+    }
+    activeRefTrigger = triggerEl;
+    if (activeRefTrigger) activeRefTrigger.classList.add('is-active');
+
+    var zh = !!state.zh;
+    var linkBtns = (item.urls || []).slice(0, 2).map(function(u) {
+      return '<button type="button" class="memo-link-btn" data-ext-url="' + esc(u) + '" title="' + esc(u) + '">' +
+        LINK_SVG + '<span>' + esc(compactHost(u)) + ' ↗</span></button>';
+    }).join('');
+    var origBtn = item.url
+      ? ('<button type="button" class="link-btn" style="font-size:10.5px;" onclick="otdWin.openMemoUrl(\'' + esc(encodeURIComponent(item.url)) + '\')">' + (zh ? '原卡片 ↗' : 'Open Card ↗') + '</button>')
+      : '';
+    var tStamp = item.time ? ('<span class="memo-time">' + esc(item.time) + '</span>') : '';
+
+    pop.innerHTML =
+      '<div class="otd-ref-pop-head">' +
+        '<div class="otd-ref-pop-title"><span>❝ ' + esc(item.kicker) + '</span>' + tStamp + '</div>' +
+        '<div class="otd-ref-pop-actions">' + linkBtns + origBtn + '</div>' +
+      '</div>' +
+      '<div class="otd-ref-pop-body md-body">' + renderMarkdown(item.fullContent) + '</div>';
+
+    pop.setAttribute('aria-hidden', 'false');
+    positionRefPopover(triggerEl);
+    pop.classList.add('is-open');
+    positionRefPopover(triggerEl);
+  }
+
+  function scheduleRefShow(triggerEl, refIdx) {
+    if (refHideTimer) { clearTimeout(refHideTimer); refHideTimer = null; }
+    if (refShowTimer) clearTimeout(refShowTimer);
+    refShowTimer = setTimeout(function() { showRefPopover(triggerEl, refIdx); }, 90);
+  }
+
+  function bindRefTriggers() {
+    var bodyEl = document.getElementById('otd-body');
+    if (!bodyEl) return;
+    var triggers = bodyEl.querySelectorAll('.memo-ref-trigger[data-ref-idx]');
+    for (var i = 0; i < triggers.length; i++) {
+      (function(el) {
+        var idx = el.getAttribute('data-ref-idx');
+        el.addEventListener('mouseenter', function() { scheduleRefShow(el, idx); });
+        el.addEventListener('mouseleave', scheduleRefHide);
+        el.addEventListener('click', function(ev) {
+          if (ev.target && ev.target.closest && ev.target.closest('[data-ext-url]')) return;
+          ev.stopPropagation();
+          var pop = document.getElementById('otd-ref-popover');
+          if (pop && pop.classList.contains('is-open') && activeRefTrigger === el) {
+            hideRefPopover();
+          } else {
+            showRefPopover(el, idx);
+          }
+        });
+      })(triggers[i]);
+    }
+  }
+
   function renderAll() {
     var P = state.payload;
     if (!P) return;
+    hideRefPopover();
+    refStore = [];
     var zh = !!state.zh;
     var isFlomo = P.note_source === 'flomo';
     document.body.className = state.dark ? 'dark' : '';
@@ -1050,6 +1527,7 @@ html, body {
     html.push(renderAnkiCard(item));
     html.push(renderNotesCard(item));
     bodyEl.innerHTML = html.join('');
+    bindRefTriggers();
   }
 
   window.__otdRender = function(payload, selectedYear, zh, dark, docked) {
@@ -1197,8 +1675,52 @@ html, body {
     }
   };
 
+  (function setupPopEvents() {
+    var pop = document.getElementById('otd-ref-popover');
+    if (pop) {
+      pop.addEventListener('mouseenter', function() {
+        if (refHideTimer) { clearTimeout(refHideTimer); refHideTimer = null; }
+      });
+      pop.addEventListener('mouseleave', scheduleRefHide);
+    }
+    document.addEventListener('click', function(e) {
+      var linkTarget = e.target && e.target.closest ? e.target.closest('[data-ext-url]') : null;
+      if (linkTarget) {
+        var url = linkTarget.getAttribute('data-ext-url');
+        if (url) {
+          e.preventDefault();
+          e.stopPropagation();
+          otdWin.openUrl(url);
+        }
+        return;
+      }
+      if (pop && pop.classList.contains('is-open')) {
+        if (pop.contains(e.target) || (activeRefTrigger && activeRefTrigger.contains(e.target))) return;
+        hideRefPopover();
+      }
+    });
+    window.addEventListener('resize', function() {
+      if (pop && pop.classList.contains('is-open') && activeRefTrigger) {
+        positionRefPopover(activeRefTrigger);
+      }
+    });
+    var scroller = document.getElementById('otd-body');
+    if (scroller) {
+      scroller.addEventListener('scroll', function() {
+        if (pop && pop.classList.contains('is-open')) hideRefPopover();
+      });
+    }
+  })();
+
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') emit('close');
+    if (e.key === 'Escape') {
+      var pop = document.getElementById('otd-ref-popover');
+      if (pop && pop.classList.contains('is-open')) {
+        hideRefPopover();
+      } else {
+        emit('close');
+      }
+    }
   });
 
   emit('ready');

@@ -1,68 +1,21 @@
-# Synapse privacy and data behavior
+# Study Atelier Privacy & Data Behavior
 
-This document describes Synapse 1.6.0. Synapse is a local Anki Desktop
-add-on with several optional online tools.
+Study Atelier is a local-first Anki Desktop add-on by **bieji-works** with optional user-initiated cloud integrations.
 
-## Automatic behavior
+## Local-First Storage
 
-- After the user accepts the onboarding privacy notice, Synapse sends the
-  selected language, user category, discovery source, color theme, add-on
-  version, and Anki version once to the developer's Supabase database. It does
-  not include card content, learning statistics, names, email addresses,
-  credentials, or device identifiers.
-- Opening Synapse Settings contacts `www.synapse-pro.de` to load the
-  remotely managed news banner and its optional banner configuration. A
-  bundled image is used when the service is unavailable.
-- The notebook's PDF.js runtime is bundled and is never downloaded or executed
-  from a CDN.
+- All settings, study plans, habits, On This Day caches, browser shortcuts/cookies, mind maps, roadmaps, notebooks, and imported music files are stored locally under your active Anki profile directory (`SynapsePro_Data/`).
+- Optional credentials (Flomo MCP token or OpenAI-compatible API key) are stored separately in local files inside `SynapsePro_Data/` with restricted (`0600`) permissions on POSIX systems and are never synced in `addon_settings.json`.
+- Gamification progress, deadlines, music state, and non-secret preferences live in Anki collection config or local profile data.
+- Study Atelier includes no onboarding telemetry and never contacts external analytics servers.
 
-## Optional online features
+## Optional Online Features (User-Initiated Only)
 
-- **AI Assistant:** sends the prompt and conversation needed for the request to
-  the provider selected by the user. If card context is enabled, visible card
-  text is included. Providers have their own privacy policies. Ollama and
-  llama.cpp can be used locally.
-- **Website sidebar:** loads websites selected by the user. “Search in Sidebar”
-  sends the selected search phrase to Google after the user chooses the action.
-- **SoundCloud:** loads SoundCloud's player, media, cookies, and artwork when
-  SoundCloud mode is used.
-- **External links:** support, community, API-key, and download links open only
-  after a user action.
+- **On This Day · Flomo MCP:** connects directly to `https://flomoapp.com/mcp` only when you configure a personal Flomo MCP token.
+- **On This Day · AI Digest (Optional):** sends your compact On This Day summary prompt to your configured OpenAI-compatible endpoint only when explicitly enabled.
+- **Website Sidebar & Focus Music:** loads websites or SoundCloud streams chosen by you. No browsing data is proxied or collected by the add-on author.
+- **Live Audio Bass Monitor (macOS):** analyzes system output loudness locally in-memory to animate visuals; zero audio is recorded or transmitted.
 
-## Local and synced storage
+## Support & Issues
 
-- General settings, study plans, browser history/custom shortcuts, browser
-  cookies, AI keys, notebook data, mind maps, and imported music files are
-  profile-local under the Anki profile directory.
-- AI keys are stored in `SynapsePro_Data/ai_secrets.json` with user-only file
-  permissions where the operating system supports them.
-- Gamification, deadlines, music preferences, and non-secret AI preferences use
-  Anki collection configuration and may be included in Anki sync and backups.
-- A migration removes API keys and website history from the older
-  collection-synced locations when the corresponding feature is first opened.
-
-Uninstalling or updating an add-on may replace its installation directory.
-Synapse therefore keeps user data in the profile directory rather than the
-add-on directory. Removing Synapse does not automatically delete that data.
-
-## Sensitive content
-
-Do not paste secrets into AI prompts or website search. Card context is off
-until explicitly enabled. API-provider requests are made directly from the
-desktop client; Synapse does not proxy them through a MobesaMedia server.
-
-Privacy questions can be sent to <help.synapse.pro@gmail.com>.
-
-## Optional local diagnostics
-
-The developer console can record an explicitly started diagnostic session in
-`SynapsePro_Data/diagnostics` within the active Anki profile. It records basic
-runtime versions, timestamps, numeric performance measurements and fixed browser
-event names/status codes. It does not record URLs, page content, search phrases,
-card content, credentials or process command lines. No diagnostic data is
-uploaded automatically. Users can explicitly export a ZIP for support.
-
-Up to five recordings are retained, each with approximately 6 MiB of event logs
-plus a small summary. Recording stops after eight hours at most and does not
-restart automatically. Interrupted recordings remain available on the next
-launch. See [diagnostic behavior and limitations](docs/DIAGNOSTICS.md).
+Questions, feedback, or bug reports can be submitted at <https://github.com/bieji-works/study-atelier-anki/issues>.

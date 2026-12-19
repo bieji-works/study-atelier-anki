@@ -13,6 +13,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import threading
 import time
 import traceback
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -371,11 +372,18 @@ def save_config() -> None:
     path = _config_path()
     if not path:
         return
+    tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as fh:
+        with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(cfg, fh, ensure_ascii=False, indent=2)
+        os.replace(tmp, path)
     except Exception as exc:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
         print(f"SynapsePro: could not save enhanced_deck_tree.json: {exc}")
 
 

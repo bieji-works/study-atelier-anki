@@ -4135,16 +4135,16 @@
     "hi": "Synapse के बारे में सामान्य जानकारी।",
     "pl": "Ogólne informacje o Synapse."
   },
-  "Designed and created by MobesaMedia from Germany.": {
-    "de": "Gestaltet und entwickelt von MobesaMedia aus Deutschland.",
-    "es": "Diseñado y creado por MobesaMedia, de Alemania.",
-    "ko": "독일의 MobesaMedia가 디자인하고 제작했습니다.",
-    "pt": "Projetado e criado por MobesaMedia, da Alemanha.",
-    "fr": "Conçu et créé par MobesaMedia, en Allemagne.",
-    "vi": "Được thiết kế và phát triển bởi MobesaMedia từ Đức.",
-    "zh": "由来自德国的 MobesaMedia 设计和开发。",
-    "hi": "जर्मनी के MobesaMedia द्वारा डिज़ाइन और निर्मित।",
-    "pl": "Projekt i wykonanie: MobesaMedia z Niemiec."
+  "Crafted by bieji-works for Study Atelier.": {
+    "de": "Crafted by bieji-works for Study Atelier.",
+    "es": "Crafted by bieji-works for Study Atelier.",
+    "ko": "Crafted by bieji-works for Study Atelier.",
+    "pt": "Crafted by bieji-works for Study Atelier.",
+    "fr": "Crafted by bieji-works for Study Atelier.",
+    "vi": "Được thiết kế và phát triển bởi bieji-works từ Đức.",
+    "zh": "由来自德国的 bieji-works 设计和开发。",
+    "hi": "जर्मनी के bieji-works द्वारा डिज़ाइन और निर्मित।",
+    "pl": "Projekt i wykonanie: bieji-works z Niemiec."
   },
   "Supporters": {
     "de": "Unterstützer",
@@ -4336,8 +4336,8 @@
   "\n        <body style='font-family: sans-serif; padding: 20px; color: #333; background-color: #f9f9f9;'>\n            <h2 style='color: #d32f2f;'>Invalid URL</h2>\n            <p>The URL you tried to open seems to be invalid or is not a standard web URL (http/https).</p>\n            <p>Attempted URL: <code>{url_str}</code></p>\n        </body>": {
     "pl": "<body style='font-family: sans-serif; padding: 20px; color: #333; background-color: #f9f9f9;'><h2 style='color: #d32f2f;'>Nieprawidłowy adres URL</h2><p>Podany adres jest nieprawidłowy lub nie jest adresem internetowym (http/https).</p><p>Podany adres: <code>{url_str}</code></p></body>"
   },
-  "\n<h2>Troubleshooting & Manual Removal</h2>\n<p>If you are unable to activate the addon or close Anki, you can manually remove Synapse to regain access.</p>\n\n<b>Follow these steps:</b>\n<ol>\n    <li>Close this window and click the \"Quit Anki\" button in the activation dialog. If that fails, force-quit Anki (e.g., via Activity Monitor on Mac or Task Manager on Windows).</li>\n    <li>Open Anki while holding down the <b>Shift key</b>. This will temporarily disable all addons.</li>\n    <li>Go to <b>Tools > Add-ons</b> from the Anki menu.</li>\n    <li>Select \"Synapse\" from the list.</li>\n    <li>Click the \"Delete\" button on the right side.</li>\n    <li>Restart Anki normally.</li>\n</ol>\n\n<p>If you believe your key is valid but not working, or for any other issues, please contact us:</p>\n<p><a href='mailto:help.synapse.pro@gmail.com'>help.synapse.pro@gmail.com</a></p>\n": {
-    "pl": "<h2>Rozwiązywanie problemów i ręczne usuwanie</h2><p>Jeśli nie możesz aktywować dodatku lub zamknąć Anki, usuń Synapse ręcznie, aby odzyskać dostęp.</p><b>Wykonaj te kroki:</b><ol><li>Zamknij to okno i kliknij „Zamknij Anki” w oknie aktywacji. Jeśli to nie działa, wymuś zamknięcie Anki (np. w Monitorze aktywności na Macu lub Menedżerze zadań w Windows).</li><li>Uruchom Anki, przytrzymując <b>Shift</b>. To tymczasowo wyłączy dodatki.</li><li>W menu Anki wybierz <b>Narzędzia > Dodatki</b>.</li><li>Wybierz „Synapse” z listy.</li><li>Kliknij „Usuń” po prawej.</li><li>Uruchom Anki ponownie w zwykły sposób.</li></ol><p>Jeśli klucz jest ważny, ale nie działa, lub masz inne problemy, napisz do nas:</p><p><a href='mailto:help.synapse.pro@gmail.com'>help.synapse.pro@gmail.com</a></p>"
+  "\n<h2>Troubleshooting & Manual Removal</h2>\n<p>If you are unable to activate the addon or close Anki, you can manually remove Synapse to regain access.</p>\n\n<b>Follow these steps:</b>\n<ol>\n    <li>Close this window and click the \"Quit Anki\" button in the activation dialog. If that fails, force-quit Anki (e.g., via Activity Monitor on Mac or Task Manager on Windows).</li>\n    <li>Open Anki while holding down the <b>Shift key</b>. This will temporarily disable all addons.</li>\n    <li>Go to <b>Tools > Add-ons</b> from the Anki menu.</li>\n    <li>Select \"Synapse\" from the list.</li>\n    <li>Click the \"Delete\" button on the right side.</li>\n    <li>Restart Anki normally.</li>\n</ol>\n\n<p>If you believe your key is valid but not working, or for any other issues, please contact us:</p>\n<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>\n": {
+    "pl": "<h2>Rozwiązywanie problemów i ręczne usuwanie</h2><p>Jeśli nie możesz aktywować dodatku lub zamknąć Anki, usuń Synapse ręcznie, aby odzyskać dostęp.</p><b>Wykonaj te kroki:</b><ol><li>Zamknij to okno i kliknij „Zamknij Anki” w oknie aktywacji. Jeśli to nie działa, wymuś zamknięcie Anki (np. w Monitorze aktywności na Macu lub Menedżerze zadań w Windows).</li><li>Uruchom Anki, przytrzymując <b>Shift</b>. To tymczasowo wyłączy dodatki.</li><li>W menu Anki wybierz <b>Narzędzia > Dodatki</b>.</li><li>Wybierz „Synapse” z listy.</li><li>Kliknij „Usuń” po prawej.</li><li>Uruchom Anki ponownie w zwykły sposób.</li></ol><p>Jeśli klucz jest ważny, ale nie działa, lub masz inne problemy, napisz do nas:</p><p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>"
   },
   "\nNext: Long Break!": {
     "pl": "\nDalej: długa przerwa!"
@@ -5130,8 +5130,8 @@
   "Consistency period": {
     "pl": "Okres regularności"
   },
-  "Contact help.synapse.pro@gmail.com if you have issues with your license key.": {
-    "pl": "W razie problemów z kluczem licencji napisz na help.synapse.pro@gmail.com."
+  "Contact github.com/bieji-works/study-atelier-anki/issues if you have issues with your license key.": {
+    "pl": "W razie problemów z kluczem licencji napisz na github.com/bieji-works/study-atelier-anki/issues."
   },
   "Content to include": {
     "pl": "Treść do uwzględnienia"
@@ -5832,8 +5832,8 @@
   "German": {
     "pl": "Niemiecki"
   },
-  "Get Key at synapse-pro.de": {
-    "pl": "Uzyskaj klucz na synapse-pro.de"
+  "Get Key at github.com/bieji-works/study-atelier-anki": {
+    "pl": "Uzyskaj klucz na github.com/bieji-works/study-atelier-anki"
   },
   "Get a {provider} API Key": {
     "pl": "Uzyskaj klucz API {provider}"
@@ -6043,8 +6043,8 @@
   "Join": {
     "pl": "Dołącz"
   },
-  "Join the community on r/SynapseProAnki.": {
-    "pl": "Dołącz do społeczności r/SynapseProAnki."
+  "Join the community on bieji-works/study-atelier-anki.": {
+    "pl": "Dołącz do społeczności bieji-works/study-atelier-anki."
   },
   "July 2026": {
     "pl": "Lipiec 2026"
@@ -7732,8 +7732,8 @@
   "This linked PDF is not available on this device. Open the PDF library to relink it.": {
     "pl": "Powiązany PDF jest niedostępny na tym urządzeniu. Otwórz bibliotekę PDF, aby połączyć go ponownie."
   },
-  "This may include unusual colours, layout problems or other visual glitches. If you experience these issues, please try temporarily disabling this add-on. If you need help or notice conflicts with other add-ons, contact me at help.synapse.pro@gmail.com.": {
-    "pl": "Mogą wystąpić nietypowe kolory, problemy z układem lub inne błędy wizualne. Spróbuj tymczasowo wyłączyć ten dodatek. Jeśli potrzebujesz pomocy lub zauważysz konflikty, napisz na help.synapse.pro@gmail.com."
+  "This may include unusual colours, layout problems or other visual glitches. If you experience these issues, please try temporarily disabling this add-on. If you need help or notice conflicts with other add-ons, contact me at github.com/bieji-works/study-atelier-anki/issues.": {
+    "pl": "Mogą wystąpić nietypowe kolory, problemy z układem lub inne błędy wizualne. Spróbuj tymczasowo wyłączyć ten dodatek. Jeśli potrzebujesz pomocy lub zauważysz konflikty, napisz na github.com/bieji-works/study-atelier-anki/issues."
   },
   "This mind map was corrupted and has been removed. A backup was kept in storage.": {
     "pl": "Ta mapa była uszkodzona i została usunięta. Zachowano kopię zapasową w pamięci."
@@ -8086,8 +8086,8 @@
   "Your daily study plan.": {
     "pl": "Twój dzienny plan nauki."
   },
-  "Your data is safe. Please screenshot the details and send them to help.synapse.pro@gmail.com.": {
-    "pl": "Dane są bezpieczne. Zrób zrzut szczegółów i wyślij na help.synapse.pro@gmail.com."
+  "Your data is safe. Please screenshot the details and send them to github.com/bieji-works/study-atelier-anki/issues.": {
+    "pl": "Dane są bezpieczne. Zrób zrzut szczegółów i wyślij na github.com/bieji-works/study-atelier-anki/issues."
   },
   "Your gut contains its own complex 'brain,' the enteric nervous system. This extensive network boasts over 100 million neurons, managing digestion largely independently.": {
     "pl": "Jelita mają własny złożony „mózg” — jelitowy układ nerwowy. Ponad 100 milionów neuronów zarządza trawieniem w dużej mierze samodzielnie."

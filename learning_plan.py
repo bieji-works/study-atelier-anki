@@ -4,6 +4,7 @@ import time
 import json
 import traceback
 import os
+import threading
 import uuid
 from typing import Any, Dict, List, Optional, Tuple, TypedDict, Literal
 from datetime import date, datetime, timedelta
@@ -366,11 +367,18 @@ class LearningPlanManager:
         path = self._focus_json_path()
         if not path:
             return
+        tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "w", encoding="utf-8") as fh:
+            with open(tmp, "w", encoding="utf-8") as fh:
                 json.dump(data, fh, ensure_ascii=False, indent=2)
+            os.replace(tmp, path)
         except Exception as exc:
+            try:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+            except OSError:
+                pass
             print(f"{ADDON_NAME_LP}: failed saving daily_focus.json: {exc}")
 
     @staticmethod

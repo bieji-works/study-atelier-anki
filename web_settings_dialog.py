@@ -56,6 +56,12 @@ except Exception:
         return text
 
 try:
+    from .mygo_stage import is_zh_lang
+except Exception:
+    def is_zh_lang(_settings=None):  # type: ignore
+        return False
+
+try:
     from aqt import mw
 except Exception:
     mw = None  # type: ignore
@@ -129,13 +135,15 @@ _TOGGLE_KEYS = [
     "minimal_dashboard_enabled", "dashboard_wide_deck_list",
     "gamification_widgets_enabled", "study_plan_widget_enabled",
     "daily_fact_widget_enabled", "deadline_bar_enabled",
-    "statistics_widget_enabled", "deck_overview_enabled", "mindmap_enabled",
+    "deck_overview_enabled", "mindmap_enabled",
     "gamification_sidebar_enabled", "music_player_enabled", "pomodoro_enabled",
     "website_viewer_enabled", "notebook_enabled",
     "mygo_stage_enabled", "mygo_fog_enabled", "mygo_sparks_enabled",
     "mygo_smoke_enabled", "mygo_glass_enabled", "mygo_bass_enabled",
     "mygo_fireworks_enabled", "mygo_fireworks_text_enabled", "enhanced_deck_tree_enabled",
-    "review_power_tools_enabled", "otd_ai_enabled",
+    "review_power_tools_enabled", "otd_ai_enabled", "mind_personal_context_enabled",
+    "mind_radar_auto_prefetch", "mind_x_bookmarks_enabled",
+    "gami_ma_enabled", "gami_reviewer_hud_enabled", "gami_quality_multiplier_enabled", "gami_anti_gaming_enabled",
 ]
 
 
@@ -290,11 +298,82 @@ if _QT_AVAILABLE:
                 elif action == "openAudioPerm":
                     from . import mygo_audio_bass
                     mygo_audio_bass.open_permission_settings()
+                elif action == "configureStudyPlan":
+                    QTimer.singleShot(0, self._open_study_plan)
+                elif action == "xLogin":
+                    QTimer.singleShot(0, self._open_x_login)
+                elif action == "xLogout":
+                    self._logout_x()
                 elif action == "openUrl":
                     if payload:
                         QDesktopServices.openUrl(QUrl(payload))
             except Exception as e:
                 print(f"WebSettings: error handling '{action}': {e}")
+
+        def _open_study_plan(self):
+            try:
+                from . import show_configuration_dialog
+                show_configuration_dialog()
+            except Exception as e:
+                print(f"WebSettings: open study plan error: {e}")
+
+        def _push_x_auth_status(self):
+            try:
+                from . import radar_sources
+                st = radar_sources.get_x_auth_status()
+            except Exception:
+                st = {"connected": False, "screen_name": "", "circuit_open": False, "circuit_remaining_secs": 0, "circuit_reason": ""}
+            try:
+                self._page.runJavaScript(
+                    "window.updateXAuthStatus && updateXAuthStatus(%s);" % json.dumps(st)
+                )
+            except Exception as e:
+                print(f"WebSettings: push X status failed: {e}")
+
+        def _open_x_login(self):
+            if getattr(self, "_x_login_opening", False):
+                return
+            self._x_login_opening = True
+            zh = is_zh_lang(self.current_config)
+            try:
+                from . import radar_sources
+                res = radar_sources.open_x_login_dialog(
+                    parent=self,
+                    zh=zh,
+                    on_done=lambda _ok, _st: self._push_x_auth_status(),
+                )
+                if res is None:
+                    try:
+                        from aqt.utils import showWarning
+                        showWarning(
+                            "无法打开内置 X 登录窗口（当前环境缺少 QtWebEngine 组件）。"
+                            if zh
+                            else "Unable to open the built-in X login browser (QtWebEngine unavailable).",
+                            parent=self,
+                        )
+                    except Exception:
+                        pass
+            except Exception as e:
+                print(f"WebSettings: X login failed: {e}")
+                try:
+                    from aqt.utils import showWarning
+                    showWarning(
+                        f"打开内置 X 登录窗口失败：{e}" if zh else f"Could not open X login window: {e}",
+                        parent=self,
+                    )
+                except Exception:
+                    pass
+            finally:
+                self._x_login_opening = False
+                self._push_x_auth_status()
+
+        def _logout_x(self):
+            try:
+                from . import radar_sources
+                radar_sources.clear_x_auth()
+            except Exception as e:
+                print(f"WebSettings: X logout failed: {e}")
+            self._push_x_auth_status()
 
         def _open_developer_console(self):
             try:
@@ -614,19 +693,30 @@ if _QT_AVAILABLE:
                 from . import on_this_day as _otd
                 detected_obs = _otd.detect_obsidian_diary_dir()
                 ai_has_key = _otd.get_ai_secret_status()
+                xai_has_key = _otd.get_xai_secret_status()
             except Exception:
                 detected_obs = ""
                 ai_has_key = False
+                xai_has_key = False
             try:
                 from . import flomo_mcp as _flomo_mcp
                 flomo_has_token = _flomo_mcp.has_flomo_token()
             except Exception:
                 flomo_has_token = False
+            try:
+                from . import ai_mind_studio
+                ai_provider = ai_mind_studio.infer_provider_id(cfg)
+                llm_providers = ai_mind_studio.get_provider_presets_for_ui(is_zh_lang(cfg))
+                mind_topic = ai_mind_studio.normalize_topic(cfg.get("fact_theme", "Random"))
+            except Exception:
+                ai_provider = cfg.get("otd_ai_provider", "openai") or "openai"
+                llm_providers = []
+                mind_topic = cfg.get("fact_theme", "Random") or "Random"
             active = cfg.get("active_color_theme", "ocean")
             accent, accent_press = self._accent_for(active)
             conf = {
                 "language": cfg.get("language", "auto"),
-                "fact_theme": cfg.get("fact_theme", "Medical"),
+                "fact_theme": mind_topic,
                 "daily_widget_content": cfg.get("daily_widget_content", "facts"),
                 "stats_time_range": int(cfg.get("stats_time_range", 7) or 7),
                 "sidebar_visibility_mode": cfg.get("sidebar_visibility_mode", "always_show"),
@@ -675,11 +765,33 @@ if _QT_AVAILABLE:
                 ),
                 "otd_obsidian_dir": cfg.get("otd_obsidian_dir", ""),
                 "otd_extra_notes_dir": cfg.get("otd_extra_notes_dir", ""),
+                "otd_ai_provider": ai_provider,
                 "otd_ai_api_url": cfg.get("otd_ai_api_url", "https://api.openai.com/v1/chat/completions"),
-                "otd_ai_model": cfg.get("otd_ai_model", "gpt-4o-mini"),
+                "otd_ai_model": cfg.get("otd_ai_model", "gpt-6-luna"),
                 "otd_detected_obsidian_dir": detected_obs,
                 "otd_ai_has_key": ai_has_key,
                 "otd_flomo_mcp_has_token": flomo_has_token,
+                "mind_radar_mode": cfg.get("mind_radar_mode", "auto") or "auto",
+                "mind_watch_handles": cfg.get("mind_watch_handles", "@karpathy, @paulg, @naval, @sama"),
+                "mind_watch_rss": cfg.get("mind_watch_rss", ""),
+                "mind_rsshub_base_url": cfg.get("mind_rsshub_base_url", ""),
+                "mind_x_auth": (
+                    __import__(f"{__package__}.radar_sources", fromlist=["get_x_auth_status"]).get_x_auth_status()
+                    if __package__
+                    else {"connected": False, "screen_name": "", "circuit_open": False}
+                ),
+                "mind_radar_days": int(cfg.get("mind_radar_days", 7) or 7),
+                "mind_radar_cleanup_days": int(cfg.get("mind_radar_cleanup_days", 7) or 7),
+                "mind_grok_model": cfg.get("mind_grok_model", "grok-4.3") or "grok-4.3",
+                "mind_grok_has_key": xai_has_key,
+                "gami_daily_xp_goal": int(cfg.get("gami_daily_xp_goal", 30) or 30),
+                "gami_weekly_days_goal": int(cfg.get("gami_weekly_days_goal", 6) or 6),
+                "gami_min_think_ms": int(cfg.get("gami_min_think_ms", 1200) or 1200),
+                "gami_streak_min_reviews": (
+                    int((getattr(mw, "gamification_manager", None).data.get("streak_rules") or {}).get("reviews") or cfg.get("gami_streak_min_reviews", 1))
+                    if mw and getattr(mw, "gamification_manager", None)
+                    else int(cfg.get("gami_streak_min_reviews", 1) or 1)
+                ),
             }
             for key, fallback in _COUNTER_COLOR_DEFAULTS.items():
                 conf[key] = _safe_counter_color(cfg.get(key), fallback)
@@ -712,6 +824,10 @@ if _QT_AVAILABLE:
                     "macOS Audio Capture Permission": "macOS 音频捕获权限",
                     "If the bass visualizer stays idle while music plays, grant Screen & System Audio Recording access.": "若播放音乐时低音律动无反应，请点击右侧打开系统音频录制权限设置。",
                     "Open Audio Settings": "打开权限设置",
+                    "Quick Actions": "快捷操作",
+                    "Study Plan": "学习计划",
+                    "Configure your study plan goals, deadlines and AI schedule.": "配置学习计划目标、截止日期与 AI 排期。",
+                    "Configure Study Plan...": "配置学习计划...",
                     "Reviewer Fireworks & Praise": "复习烟花与暖心鼓励",
                     "Celebratory Fireworks": "开启复习烟花与声音反馈",
                     "Launch fireworks and warm encouragement banners when answering cards.": "在复习卡片作答时燃放轻盈烟花，并搭配渐隐鼓励或语音反馈。",
@@ -733,6 +849,20 @@ if _QT_AVAILABLE:
                     "Volume of synthesized firework and chime audio.": "调节烟花与提示音的合成音量。",
                     "Soft luminous bloom along progress and XP gauges.": "在经验条与进度条边缘呈现柔和的流光拖尾。",
                     "Atmospheric workspace & lifelong study environment.": "沉浸式学习工坊与终身学习专注空间。",
+                    "Interface language. “Auto” follows your Anki language.": "界面语言；选择「自动」将跟随 Anki 系统语言。",
+                    "Shadow intensity for widgets and the deck list. Set to 0 to turn off.": "主页组件与牌组列表的阴影强度；设为 0 可关闭阴影。",
+                    "Enable Custom Background": "启用自定义背景图",
+                    "Show one optimized image across the dashboard and toolbars.": "在主页与工具栏统一显示一张优化后的背景图片。",
+                    "Applied once and cached for smooth performance.": "仅处理一次并本地缓存，保证流畅性能。",
+                    "Dark Overlay": "暗色遮罩",
+                    "Darkens the image to improve readability.": "压暗背景图片以提升前景文字清晰度。",
+                    "Image Position": "图片对齐位置",
+                    "Choose which part of the image stays visible when it is cropped.": "裁切适配窗口时优先保留图片的哪个区域。",
+                    "Bottom": "底部",
+                    "Studied Text": "今日已学文字配色",
+                    "Choose a light or dark colour for the studied-today summary.": "为「今日已学」汇总文案选择浅色或深色字体。",
+                    "Enable Custom Counter Colors": "启用自定义计数配色",
+                    "Customize the New, Learn and Due numbers in the main Deck Browser.": "自定义主页牌组列表中的「新卡 / 学习中 / 待复习」数字颜色。",
                     "Enhanced Deck Columns": "增强牌组列",
                     "Show New (+Unseen), Learning, Due, Suspended, Mature/Young, and Preset columns on the main deck list. Click any column header to customize.": "在主界面牌组列表显示新卡(+未看)、学习中、到期、已暂停、熟卡/巩固与预设组等扩展列，点击列标题即可隐藏或增删列。",
                     "Review Power Tools": "复习效率套件（可点标签 · 标色 · 打标 · 原地编辑）",
@@ -740,7 +870,8 @@ if _QT_AVAILABLE:
                     "On This Day (Time Capsule)": "那年今日 · 跨软件时光胶囊",
                     "Scholar Ribbon Right Slot": "顶部右侧栏位模式",
                     "Show On This Day diary & Anki history, or switch back to Daily Challenge.": "默认展示「那年今日」（融合 Anki 往年战绩与日记），也可随时切回「每日目标」。",
-                    "On This Day (Anki × Diary × ChatGPT)": "那年今日（Anki × 日记 × ChatGPT）",
+                    "On This Day (Anki × Diary × ChatGPT)": "那年今日（Anki × 日记 × AI）",
+                    "On This Day (Anki × Diary × AI)": "那年今日（Anki × 日记 × AI）",
                     "Daily Challenge": "每日目标（Daily Challenge）",
                     "Diary & Notes Source": "日记与笔记来源（自动过滤账单）",
                     "Choose whether the right-edge On This Day window displays Obsidian diaries or Flomo notes alongside Anki stats. They will not appear together.": "选择右侧窗口展示 Obsidian 日记或 Flomo 笔记（两者互斥不混排，均自动过滤账单并与 Anki 战绩分离）。",
@@ -753,14 +884,109 @@ if _QT_AVAILABLE:
                     "Leave blank to use auto-detected folder. Reads YYYY-MM-DD.md & appends today's log.": "留空则自动识别本机 Obsidian 日记目录；支持读取往年今日与追加今日战绩。",
                     "Extra Notes / Flomo Folder": "附加笔记 / Flomo 导出目录（通常留空）",
                     "Usually leave blank — Flomo entries already migrated into Obsidian are auto-detected. Only needed for standalone Flomo HTML exports or extra journal folders.": "通常留空即可：若 Obsidian 日记里已迁入 Flomo 记录会自动读取；仅在有额外的独立 Flomo 导出包或其它日记目录时填写。",
-                    "ChatGPT API Auto-Digest (Optional)": "启用 ChatGPT API 自动提炼摘要（可选）",
-                    "Synthesize a 1-sentence cross-year reflection on your dashboard ribbon. Stored securely in profile data.": "自动对比多年同日记录并提炼一句话展示在首页；API 密钥仅保存在本地个人配置目录中。",
+                    "AI Model Integration (On This Day & Mind Studio)": "大模型联动（那年今日摘要 · 思维工坊）",
+                    "Connect any mainstream LLM API or local Ollama to synthesize On This Day reflections and generate AI-era Mind Cards. API keys stay locally in profile data.": "接入主流大模型 API 或本地 Ollama，为「那年今日」提炼洞察并生成 AI 时代思维卡片；密钥仅保存在本机私密配置目录。",
+                    "AI Provider": "大模型平台",
+                    "Choose a preset to auto-fill Endpoint & Model, or select Custom.": "选择预设自动填充接口与默认模型；也可选自定义 OpenAI 兼容接口。",
                     "API Endpoint URL": "API 接口地址",
-                    "OpenAI-compatible /v1/chat/completions URL.": "兼容 OpenAI Chat Completions 格式的接口地址。",
+                    "Endpoint URL for chat completions (Anthropic /v1/messages or OpenAI-compatible).": "支持 Anthropic 原生 /v1/messages 与各类 OpenAI 兼容 /chat/completions 接口。",
                     "Model": "模型名称",
+                    "Pick a preset suggestion or type any model ID supported by your provider.": "可直接选用建议模型或手动输入该平台支持的任意模型 ID。",
                     "API Key": "API 密钥",
+                    "Optional for local Ollama; stored locally with 0600 permissions.": "本地 Ollama 无需密钥；云端 API 密钥将以 0600 权限仅保存在本地。",
+                    "No API key required for local Ollama": "本地 Ollama 无需填写 API Key",
                     "Clear Key": "清除密钥",
                     "Auto-detected": "已自动识别",
+                    "Mind Studio or Tasks Widget": "思维工坊或任务小组件",
+                    "Show AI-era Mind Studio cards or open tasks on your Anki home screen.": "在 Anki 首页展示 AI 时代思维工坊卡片或今日待办任务。",
+                    "Show Mind Studio cards (quotes, fallacies, critical thinking) or open tasks.": "选择展示思维工坊卡片（名言、逻辑谬误、批判性思维等）或待办清单。",
+                    "AI-Era Mind Cards": "AI 时代思维卡片",
+                    "Mind Studio Topic": "思维训练主题",
+                    "Focus area for daily curated & AI-generated thinking cards on your home screen.": "选择首页思维工坊卡片的知识训练维度（支持大模型动态出题或离线精选）。",
+                    "Age of AI": "别急着AI",
+                    "AI-Era Mix (All Topics)": "别急着AI",
+                    "Thinker Radar (X / RSS)": "关注雷达 · X / RSS 精选",
+                    "Timeless Quotes": "名人名句 · 思想之锚",
+                    "Logical Fallacies": "逻辑谬误 · 辨谬训练",
+                    "Critical Thinking Drills": "批判性思维 · 追问练习",
+                    "Mental Models & First Principles": "思维模型 · 第一性原理",
+                    "AI-Age Agency & Inquiry": "AI 时代主动性与驾驭力",
+                    "Cognitive Biases & Decisions": "认知偏差与决策校准",
+                    "Personalize with Notes & Diary": "联动个人日记、笔记与牌组主题",
+                    "Tailor AI Mind Cards & Thinker Radar using recent Flomo diaries & memos (auto-synced via MCP), Obsidian diaries, habits, and active Anki decks (bills filtered out).": "优先结合你近期 14 天的 Flomo 日记与闪念（MCP 自动同步并过滤账单）、Obsidian 日记、日常聚焦和正在学习的 Anki 牌组，使每张卡片贴合你当下的真问题。",
+                    "Thinker Radar Source": "关注雷达数据引擎（X / RSS）",
+                    "Free Gemini Search or RSS+LLM by default; optional Grok x_search window below.": "默认优先用免费方案（RSS+大模型 或 Gemini 联网搜索），也可下方开启 xAI Grok 原生 x_search。",
+                    "Auto (RSS + Gemini Web Search)": "自动（Gemini 联网 + RSS 轮换互补）",
+                    "Auto (X Direct / Smart RSS / Gemini)": "自动（X 直连 / 智能 RSS / Gemini 轮换）",
+                    "Built-in X Login + Active LLM Filter (Exact Links)": "内置 X 登录直抓 + 当前大模型筛选（精准直链）",
+                    "Smart RSS / Bluesky / RSSHub + Active LLM Filter": "智能 RSS / Bluesky / RSSHub + 当前大模型筛选",
+                    "Gemini Web Search (Free Grounding)": "Gemini 联网搜索（免抓取费 · 用 Gemini Key）",
+                    "RSS Feeds + Active LLM Filter": "RSS 订阅 + 当前大模型筛选（免抓取费）",
+                    "xAI Grok Native x_search": "xAI Grok 原生 x_search（实时直抓 X 推文）",
+                    "Built-in X Account (Direct Fetch)": "内置 X 账号登录（直抓原帖与书签）",
+                    "Sign in via built-in browser once to fetch followed X handles & bookmarks with exact links (0600 local storage, rate-limit protected).": "点击「登录 X」在内置浏览器完成一次登录，自动保存本地凭证（0600 权限，带限流熔断保护），即可直抓关注博主与书签精准单帖。",
+                    "Sign in to X": "登录 X",
+                    "Re-sign in to X": "重新登录 X",
+                    "Sign Out": "退出登录",
+                    "X Not Signed In": "未登录 X",
+                    "X Connected": "已连接 X",
+                    "X Cooldown": "X 冷却中",
+                    "Include My X Bookmarks": "同时精选我的 X 书签（Bookmarks）",
+                    "Automatically pull your recent X bookmarks alongside followed accounts so saved posts become cards too.": "开启后，关注雷达会连同你最近收藏的 X 书签一起筛选提炼成思维卡片。",
+                    "Followed X Handles / People": "关注名单（X 账号 / 人物）",
+                    "Comma-separated @handles or names (e.g. @karpathy, @paulg, @naval).": "用逗号分隔 @X账号 或人物名（如 @karpathy, @paulg, @naval, @sama）。",
+                    "Smart Sources / RSS / Bluesky (1 per line)": "智能开放信源 / RSS / Bluesky（每行一条）",
+                    "Paste blog/Substack homepages (auto-discovers RSS), Bluesky (bsky:@handle), V2EX/HN/GitHub URLs, or rsshub:/route.": "直接粘贴博客/Substack 主页（自动嗅探 RSS）、Bluesky（bsky:@账号）、V2EX/HN/GitHub 地址或 rsshub:/路径，零抓取费。",
+                    "RSSHub Instance URL (Optional)": "RSSHub 实例地址（可选 · 支持 rsshub:/ 简写）",
+                    "Leave blank to use https://rsshub.app, or point to your own instance (e.g. http://127.0.0.1:1200).": "留空默认使用 https://rsshub.app；也可填写自建或镜像地址（如 http://127.0.0.1:1200），供 rsshub:/ 简写使用。",
+                    "RSS Feed URLs (Optional, 1 per line)": "RSS 订阅地址（可选 · 每行一条）",
+                    "Blogs, Substack, or RSSHub X feeds. Zero fetch fee and works with any LLM.": "填写博客、Substack 或 RSSHub X 镜像订阅地址，零抓取费用且兼容任意大模型。",
+                    "Lookback Window": "动态回溯时间范围",
+                    "Last 3 Days": "最近 3 天",
+                    "Last 7 Days": "最近 7 天",
+                    "Last 14 Days": "最近 14 天",
+                    "Last 30 Days": "最近 30 天",
+                    "Auto-Prefetch Radar on Startup": "每天启动 Anki 自动预存关注雷达",
+                    "Automatically fetch 2-3 high-signal Radar cards into local cache on daily Anki launch so clicking Thinker Radar opens instantly.": "每天首次打开 Anki 时后台自动抓取 2～3 条高信号卡片预存到本地，切到关注雷达和点击换一条时秒开不等待。",
+                    "Clean Seen Radar Cards": "已看雷达卡片定期清理周期",
+                    "Periodically remove already-shown cards; unseen cards stay forever until you view them.": "到周期后自动清理已显示/看过的卡片；未显示过的卡片会一直保留，直到你刷到为止。",
+                    "Every 7 Days (Weekly)": "每 7 天清理一次（每周）",
+                    "Every 14 Days (Biweekly)": "每 14 天清理一次（半个月）",
+                    "Every 30 Days (Monthly)": "每 30 天清理一次（每月）",
+                    "xAI Grok Model (for x_search)": "xAI Grok 模型（专用于 x_search）",
+                    "xAI API Key (for x_search)": "xAI API 密钥（专用于 x_search）",
+                    "Dedicated key for Grok x_search (0600 local storage); falls back to main key if xAI is active.": "仅保存在本机 0600 私密文件；若上方主模型已选 xAI 可留空。",
+                    "Focus XP Mode": "专注 XP 模式（1 XP ≈ 1 专注分钟）",
+                    "Calibrated so 1 XP ≈ 1 focused minute instead of raw card counts. Shows today's & weekly effort while keeping mastery progress separate.": "用「1 XP ≈ 1 分钟有效思考」替代纯刷题量；在顶部展示今日与本周专注进度，并与长期掌握进度解耦。",
+                    "Reviewer Focus HUD & Anti-Gaming Feedback": "复习界面专注激励条与防刷联动",
+                    "Shows a slim top Focus XP bar during reviews, tracks active recall readiness, and suppresses fireworks/praise on rapid-tap farming.": "复习时在顶部显示轻量专注 XP 进度与主动回忆就绪提示；检测到秒按刷分时自动拦截烟花与表扬，防止取巧。",
+                    "Daily Focus XP Goal": "每日专注目标（XP / 分钟）",
+                    "15 XP (Light · 15 min)": "15 XP（轻量 · 15 分钟）",
+                    "20 XP (Steady · 20 min)": "20 XP（日常 · 20 分钟）",
+                    "30 XP (Standard · 30 min)": "30 XP（标准推荐 · 30 分钟）",
+                    "45 XP (Deep · 45 min)": "45 XP（深度 · 45 分钟）",
+                    "60 XP (Intensive · 60 min)": "60 XP（强化 · 60 分钟）",
+                    "90 XP (Sprint · 90 min)": "90 XP（冲刺 · 90 分钟）",
+                    "Weekly Commitment (Weekly XP Quota)": "每周专注天数（自动换算周 XP 配额）",
+                    "5 Days / Week": "每周 5 天",
+                    "6 Days / Week (Recommended)": "每周 6 天（推荐）",
+                    "7 Days / Week": "每周 7 天（每天）",
+                    "Quality-Tiered XP Multiplier (Carrot & Stick)": "质量分级奖惩倍率（高质加分 · 敷衍折减）",
+                    "Rewards >=92% pass rate with 1.2x XP bonus; scales down low-accuracy sessions (down to 0.25x) so speed never overrides quality.": "通过率 ≥92% 触发 1.2 倍额外 XP 奖励，质量偏弱时逐级折减（最低 0.25 倍），兼顾学习量与准确度。",
+                    "Anti-Gaming Guard (Block Rapid-Tap Farming)": "防钻空子质检（拦截秒按刷分与挂机）",
+                    "Excludes rushed answers faster than the think threshold from XP and deducts -1 XP per 3 rushed clicks beyond a 5-click daily grace.": "低于思考阈值的秒按作答不计入有效 XP，并设单卡 45 秒挂机封顶；每日超过 5 次宽限后每 3 次倒扣 1 XP。",
+                    "Minimum Think Threshold per Card": "单卡最低思考阈值",
+                    "800 ms (0.8s · Fast Recall)": "800 ms（0.8 秒 · 快速反应）",
+                    "1200 ms (1.2s · Recommended)": "1200 ms（1.2 秒 · 推荐默认）",
+                    "1500 ms (1.5s · Strict)": "1500 ms（1.5 秒 · 严格防秒按）",
+                    "2000 ms (2.0s · Deep Thinking)": "2000 ms（2.0 秒 · 深度思考）",
+                    "Daily Streak Threshold": "连续学习天数（连胜）每日达标门槛",
+                    "Minimum valid reviews per day required to keep your study streak alive.": "每天至少完成多少张有效复习才算延续「连续学习天数」。",
+                    "1 Review / Day (Lenient)": "每天至少 1 张（宽松保连胜）",
+                    "5 Reviews / Day": "每天至少 5 张",
+                    "10 Reviews / Day (Recommended)": "每天至少 10 张（推荐）",
+                    "20 Reviews / Day": "每天至少 20 张",
+                    "30 Reviews / Day (Strict)": "每天至少 30 张（严格习惯）",
                 })
             return {
                 "deckOverview": deck_payload(cfg, _),
@@ -775,6 +1001,7 @@ if _QT_AVAILABLE:
                 "isDark": self._is_night(),
                 "isMac": sys.platform == "darwin",
                 "translations": trans,
+                "llmProviders": llm_providers,
                 "accent": accent,
                 "accentPress": accent_press,
                 "logos": self._logos(),

@@ -76,17 +76,17 @@ UI_HTML_FILENAME = "music_player.html"
 SC_HTML_FILENAME = "soundcloud_player.html"
 
 # --- SoundCloud streaming config ---------------------------------------------
-DEFAULT_SC_URL = "https://soundcloud.com/synapse-pro/sets/focus"
+DEFAULT_SC_URL = "https://soundcloud.com/lofi_girl"
 SC_STATIONS = [
     ("Lo-Fi Focus", DEFAULT_SC_URL),
-    ("Meditation",  "https://soundcloud.com/synapse-pro/sets/delta"),
-    ("Brainwaves", "https://soundcloud.com/synapse-pro/sets/brainwaves"),
+    ("Chillhop Study", "https://soundcloud.com/chillhopdotcom/sets/lofihiphop"),
+    ("Jazzy Lo-Fi", "https://soundcloud.com/chill-playlister/sets/chillhop-radio-jazzy-lofi-hip"),
 ]
 SC_STATION_URLS = frozenset(url for _label, url in SC_STATIONS)
 LEGACY_SC_URLS = {
-    "https://soundcloud.com/chillhopdotcom/sets/lofihiphop",
-    "https://soundcloud.com/lofi_girl",
-    "https://soundcloud.com/chill-playlister/sets/chillhop-radio-jazzy-lofi-hip",
+    "https://soundcloud.com/synapse-pro/sets/focus",
+    "https://soundcloud.com/synapse-pro/sets/delta",
+    "https://soundcloud.com/synapse-pro/sets/brainwaves",
 }
 CK_SC_URL = "synapse_music_sc_url"
 CK_SC_CUSTOM_URLS = "synapse_music_sc_custom_urls"
@@ -198,8 +198,9 @@ def _load_sc_url() -> str:
                 # Migrate the former built-in examples only once. If the new
                 # custom list exists, the user may have deliberately saved one
                 # of those URLs and it must remain selectable.
-                custom_value = mw.col.get_config(CK_SC_CUSTOM_URLS, default=None)
-                if normalized in LEGACY_SC_URLS and custom_value is None:
+                if normalized and normalized.startswith("https://soundcloud.com/synapse-pro/"):
+                    return DEFAULT_SC_URL
+                if normalized in LEGACY_SC_URLS:
                     return DEFAULT_SC_URL
                 if normalized:
                     return normalized

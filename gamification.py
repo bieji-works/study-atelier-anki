@@ -445,13 +445,20 @@ class GamificationManager:
                 raise ValueError("Invalid study XP ledger")
             now_ms = int(time.time() * 1000)
             session_ms = int(session_start_ms) if session_start_ms is not None else now_ms + 1
+            try:
+                from . import addon_settings as _pkg_settings
+                from . import math_academy_xp as _ma_xp
+                _ma_cfg = _ma_xp.normalize_ma_config(_pkg_settings)
+            except Exception:
+                _ma_cfg = {"anti_gaming_enabled": True, "min_think_ms": 1200}
+            min_think_q = int(_ma_cfg.get("min_think_ms", 1200)) if _ma_cfg.get("anti_gaming_enabled", True) else 0
             row = mw.col.db.first(
                 "SELECT COALESCE(SUM(t), 0), "
                 "COALESCE(SUM(CASE WHEN id >= ? THEN t ELSE 0 END), 0) "
                 "FROM (SELECT id, CASE WHEN time > 45000 THEN 45000 "
-                "WHEN time < 0 THEN 0 ELSE time END AS t FROM revlog "
+                "WHEN time < ? THEN 0 ELSE time END AS t FROM revlog "
                 "WHERE ease > 0 AND id >= ? AND id <= ?)",
-                session_ms, start_ms, now_ms)
+                session_ms, min_think_q, start_ms, now_ms)
             total_ms, session_time_ms = row
             earned = int(total_ms) * XP_PER_MINUTE_STUDIED // 60000
             gain = max(0, earned - paid)
@@ -719,6 +726,11 @@ class GamificationManager:
         self._streak_cache = None
         self._challenge_progress_cache = None
         self._badge_history.invalidate(full=full)
+        try:
+            from . import math_academy_xp as _ma_xp
+            _ma_xp.invalidate_ma_cache()
+        except Exception:
+            pass
 
     def get_achievements(self):
         """Use existing profile persistence and award each tier only once."""
@@ -992,7 +1004,7 @@ class GamificationManager:
 
         zh = get_effective_language() == "zh"
         rank_inline = rank.replace("<br/>", "" if zh else " ").replace("<br>", "" if zh else " ").strip()
-        label_streak = "连续坚持" if zh else _("Streak")
+        label_streak = "连续学习" if zh else "STREAK"
         label_days = "天" if zh else _("Days")
         label_daily_goal = "每日目标" if zh else _("Daily Challenge")
         label_max_reached_tpl = _("Max Level Reached ({} XP Total)")
@@ -1045,15 +1057,23 @@ class GamificationManager:
             }}
             .sp-rib-streak {{
                 flex: 0 0 auto;
-                min-width: 88px;
+                min-width: 104px;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
-                padding: 0 16px;
+                padding: 0 18px;
                 border-left: 1px solid var(--ribbon-sep);
                 border-right: 1px solid var(--ribbon-sep);
                 text-align: center;
+            }}
+            .sp-rib-streak .sp-rib-kicker {{
+                font-size: 10.5px;
+                font-weight: 580;
+                letter-spacing: 0.14em;
+                padding-left: 0.14em;
+                opacity: 0.82;
+                margin-bottom: 3px;
             }}
             .sp-rib-goal {{
                 flex: 1.58 1 0;
@@ -1096,16 +1116,22 @@ class GamificationManager:
             .sp-rib-streak p {{
                 margin: 0 !important;
                 font-size: 21px !important;
-                font-weight: 750 !important;
+                font-weight: 660 !important;
                 line-height: 1.15 !important;
+                letter-spacing: -0.01em;
+                display: inline-flex;
+                align-items: baseline;
+                justify-content: center;
+                gap: 3px;
+                white-space: nowrap;
                 font-variant-numeric: tabular-nums;
                 color: var(--primary-blue);
             }}
             .sp-rib-streak p .sp-rib-unit {{
                 font-size: 12px;
-                font-weight: 600;
-                opacity: 0.78;
-                margin-left: 2px;
+                font-weight: 560;
+                opacity: 0.76;
+                margin-left: 0;
             }}
             .sp-rib-goal-top {{
                 display: flex;
@@ -1164,31 +1190,68 @@ class GamificationManager:
             xp_caption = f"距 Lv.{lvl + 1} · {rem_xp_disp} XP" if zh else f"{rem_xp_disp} XP to Lv.{lvl + 1}"
             prog_bar_title = f"{xp_current_str} / {needed_str} XP"
 
+        rank_title_text = rank_inline
+        rank_badge_html = ""
+        bar_pct_val = prog
+        rank_tooltip_text = rank_inline
+        ma_popover_tpl = ""
+        ma_popover_assets = ""
+        if (settings or {}).get("gami_ma_enabled", True):
+            try:
+                from . import math_academy_xp as _ma_xp
+                ma_sum = _ma_xp.compute_dashboard_xp_summary(
+                    mw.col if mw else None, settings or {}, rollover_hour=self._get_rollover_hour()
+                )
+                ma_pres = _ma_xp.format_ribbon_xp_presentation(
+                    ma_sum, zh, rank_inline, lvl, xp_current, needed
+                )
+                rank_title_text = ma_pres["title"]
+                rank_badge_html = ma_pres["badge_html"]
+                xp_caption = ma_pres["xp_caption"]
+                bar_pct_val = ma_pres["progress_pct"]
+                prog_bar_title = ma_pres["bar_title"]
+                rank_tooltip_text = ma_pres["tooltip"]
+                ma_popover_body = ma_pres.get("popover_body_html", "")
+                ma_popover_assets = ma_pres.get("popover_assets_html", "")
+                if ma_popover_body:
+                    ma_popover_tpl = f'<template class="sp-ma-pop-tpl">{ma_popover_body}</template>'
+            except Exception as _ma_exc:
+                print(f"SynapsePro: Math Academy XP presentation fallback: {_ma_exc}")
+
+        prog_bar_title_attr = "" if ma_popover_tpl else f' title="{escape(str(prog_bar_title), quote=True)}"'
         prog_bar = (
             f'<div class="progress-bar-outer" style="width:100%; height:6px; background-color: var(--progress-bg); '
-            f'border-radius:6px; overflow:visible; margin-top:7px;" title="{prog_bar_title}">'
-            f'<div class="progress-bar-inner" style="height:100%; width:{prog}%; background-color: var(--primary-blue); '
+            f'border-radius:6px; overflow:visible; margin-top:7px;"{prog_bar_title_attr}>'
+            f'<div class="progress-bar-inner" style="height:100%; width:{bar_pct_val}%; background-color: var(--primary-blue); '
             f'border-radius:6px; transition:width 0.3s ease-out;"></div></div>'
         )
 
-        rank_tooltip = escape(rank_inline, quote=True)
+        if ma_popover_tpl:
+            rank_attrs = ' id="sp-ma-rank-trigger" style="cursor:default;"'
+        else:
+            rank_attrs = f' title="{escape(str(rank_tooltip_text), quote=True)}"'
         rank_sec = (
-            f'<div class="sp-rib-rank" title="{rank_tooltip}">'
+            f'<div class="sp-rib-rank"{rank_attrs}>'
             f'{lvl_icon}'
             f'<div style="flex:1 1 auto; min-width:0;">'
             f'<div class="sp-rib-rank-top">'
-            f'<span class="sp-rib-rank-name">{escape(rank_inline)}</span>'
+            f'<span class="sp-rib-rank-name">{escape(rank_title_text)}{rank_badge_html}</span>'
             f'<span class="sp-rib-xp-cap">{escape(xp_caption)}</span>'
             f'</div>'
             f'{prog_bar}'
             f'</div>'
+            f'{ma_popover_tpl}'
             f'</div>'
         )
 
+        if zh:
+            streak_value_html = f'<span class="sp-rib-unit">第</span>{streak}<span class="sp-rib-unit">{label_days}</span>'
+        else:
+            streak_value_html = f'<span class="sp-rib-unit">Day</span>{streak}'
         streak_sec = (
             f'<div class="sp-rib-streak streak-widget">'
             f'<span class="sp-rib-kicker">{label_streak}</span>'
-            f'<p>{streak}<span class="sp-rib-unit">{label_days}</span></p>'
+            f'<p>{streak_value_html}</p>'
             f'</div>'
         )
 
@@ -1246,15 +1309,33 @@ class GamificationManager:
                     otd_payload["side_window_open"] = bool(_otd_win.is_side_window_open())
                 except Exception:
                     otd_payload["side_window_open"] = False
-                if otd_payload.get("ai_configured") and otd_payload.get("ai_needs_fetch"):
-                    def _on_ai_ready(ok: bool, _msg: str) -> None:
-                        if ok and mw and getattr(mw, "state", "") == "deckBrowser":
+                if otd_payload.get("flomo_mcp_needs_sync"):
+                    from . import flomo_mcp
+                    _flomo_cfg = dict(settings or {})
+                    _flomo_streak = streak
+                    _flomo_zh = zh
+                    def _on_flomo_ready(ok: bool, _msg: str) -> None:
+                        if not ok:
+                            return
+                        try:
+                            from . import on_this_day_window as _otd_w
+                            _otd_w.refresh_side_window_if_open(
+                                mw, _flomo_cfg, streak=_flomo_streak, zh=_flomo_zh
+                            )
+                        except Exception:
+                            pass
+                        if mw and getattr(mw, "state", "") == "deckBrowser":
                             try:
                                 mw.deckBrowser.refresh()
                             except Exception:
                                 pass
-                    on_this_day.trigger_ai_digest_async(
-                        mw.col if mw else None, settings or {}, streak=streak, on_done=_on_ai_ready
+                    flomo_mcp.sync_on_this_day_async(
+                        list(otd_payload.get("flomo_sync_years") or []),
+                        str(otd_payload.get("mmdd") or ""),
+                        str(otd_payload.get("date") or ""),
+                        bill_filter_fn=on_this_day.is_bill_memo_text,
+                        on_done=_on_flomo_ready,
+                        invalidate_cb=on_this_day.invalidate_cache,
                     )
             except Exception as exc:
                 print(f"SynapsePro: On This Day payload error: {exc}")
@@ -1275,7 +1356,7 @@ class GamificationManager:
                 f'</div>'
                 f'</div>'
             )
-            return css + otd_css + html_out + otd_script_html
+            return css + otd_css + html_out + otd_script_html + ma_popover_assets
         else:
             goal_sec = (
                 f'<div class="sp-rib-goal">'
@@ -1299,7 +1380,7 @@ class GamificationManager:
             f'<div class="gamewidget sp-scholar-ribbon">{rank_sec}{streak_sec}{goal_sec}</div>'
             f'</div>'
         )
-        return css + otd_css + html_out + otd_tail_html
+        return css + otd_css + html_out + otd_tail_html + ma_popover_assets
 
 
 _OTD_PLAIN_CSS = """
@@ -1637,6 +1718,55 @@ html.night-mode #sp-otd-popover.sp-otd-popover {
   color: var(--primary-blue, #4d8a60);
   background: rgba(97, 153, 113, 0.12);
 }
+.sp-otd-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid rgba(97, 153, 113, 0.28);
+  background: rgba(97, 153, 113, 0.10);
+  color: var(--primary-blue, #4d8a60);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 620;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.sp-otd-link-btn:hover {
+  border-color: var(--primary-blue, #4d8a60);
+  background: var(--primary-blue, #4d8a60);
+  color: #ffffff;
+}
+.sp-otd-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--primary-blue, #4d8a60);
+  background: rgba(97, 153, 113, 0.11);
+  border: 1px solid rgba(97, 153, 113, 0.28);
+  border-radius: 999px;
+  padding: 0 7px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.5;
+  vertical-align: baseline;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+.sp-otd-inline-link:hover {
+  background: var(--primary-blue, #4d8a60);
+  border-color: var(--primary-blue, #4d8a60);
+  color: #ffffff;
+}
 </style>
 """
 
@@ -1658,6 +1788,85 @@ _OTD_SCRIPT_TPL = """
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  var LINK_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
+  function cleanUrlTail(rawUrl) {
+    var u = String(rawUrl || '').trim();
+    var suffix = '';
+    var trailMatch = u.match(/[.,;!?。，；！？）】》」"']+$/);
+    if (trailMatch) {
+      suffix = trailMatch[0];
+      u = u.slice(0, u.length - suffix.length);
+    }
+    while (u.endsWith(')')) {
+      var opens = (u.match(/\(/g) || []).length;
+      var closes = (u.match(/\)/g) || []).length;
+      if (closes > opens) {
+        u = u.slice(0, -1);
+        suffix = ')' + suffix;
+      } else {
+        break;
+      }
+    }
+    return { url: u, suffix: suffix };
+  }
+
+  function compactHost(url) {
+    try {
+      var host = new URL(url).hostname || '';
+      return host.replace(/^www\./i, '') || url;
+    } catch (e) {
+      return url.replace(/^https?:\/\/(?:www\.)?/i, '').split(/[/?#]/)[0] || url;
+    }
+  }
+
+  function extractUrls(text) {
+    var src = String(text || '');
+    var found = [];
+    var seen = {};
+    function pushUrl(raw) {
+      var c = cleanUrlTail(raw).url;
+      if (c && /^https?:\/\//i.test(c) && !seen[c]) {
+        seen[c] = true;
+        found.push(c);
+      }
+    }
+    src.replace(/\[[^\]]+\]\((https?:\/\/[^\s)]+)\)/gi, function(_, u) {
+      pushUrl(u);
+      return '';
+    });
+    src.replace(/(https?:\/\/[^\s<>"']+)/gi, function(u) {
+      pushUrl(u);
+      return '';
+    });
+    return found;
+  }
+
+  function formatPopBodyHtml(text) {
+    var src = String(text == null ? '' : text);
+    var tokens = [];
+    function putToken(url, label) {
+      var id = tokens.length;
+      var showLbl = label && label !== url ? label : compactHost(url);
+      tokens.push(
+        '<a href="#" class="sp-otd-inline-link" data-ext-url="' + esc(url) + '" title="' + esc(url) + '">' +
+        LINK_SVG + '<span>' + esc(showLbl) + ' ↗</span></a>'
+      );
+      return '\uE000L' + id + '\uE001';
+    }
+    src = src.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi, function(_, lbl, u) {
+      return putToken(cleanUrlTail(u).url, lbl);
+    });
+    src = src.replace(/(https?:\/\/[^\s<>"'\uE000\uE001]+)/gi, function(u) {
+      var cleaned = cleanUrlTail(u);
+      return putToken(cleaned.url, '') + cleaned.suffix;
+    });
+    var escaped = esc(src);
+    return escaped.replace(/\uE000L(\d+)\uE001/g, function(_, idxStr) {
+      return tokens[Number(idxStr)] || '';
+    });
   }
 
   function fmtMin(v) {
@@ -1759,20 +1968,6 @@ _OTD_SCRIPT_TPL = """
         isSpecial: true
       };
     }
-    if (DATA.ai_digest && (DATA.ai_digest.summary || DATA.ai_digest.headline)) {
-      var h = String(DATA.ai_digest.headline || DATA.ai_digest.summary || '');
-      var full = String(DATA.ai_digest.summary || h);
-      return {
-        year: item ? item.year : null,
-        shortText: h,
-        fullText: full,
-        stamp: ZH ? '✦ AI 总结' : '✦ AI Digest',
-        tag: '',
-        source: 'AI',
-        url: '',
-        isSpecial: true
-      };
-    }
     var pool = getPoolForYear(item, true);
     if (pool.length) {
       var pick = pool[Math.floor(Math.random() * pool.length)];
@@ -1808,6 +2003,17 @@ _OTD_SCRIPT_TPL = """
       if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
     });
     popEl.addEventListener('mouseleave', scheduleHide);
+    popEl.addEventListener('click', function(ev) {
+      var linkEl = ev.target && ev.target.closest ? ev.target.closest('[data-ext-url]') : null;
+      if (linkEl) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var url = linkEl.getAttribute('data-ext-url');
+        if (url && window.pycmd) {
+          window.pycmd('pycmd:on_this_day:open_url:' + encodeURIComponent(url));
+        }
+      }
+    });
     var shufBtn = document.getElementById('sp-otd-pop-shuffle');
     if (shufBtn) shufBtn.onclick = function(ev) { window.__spOtd && window.__spOtd.shuffleNote(ev); };
     var origBtn = document.getElementById('sp-otd-pop-origin');
@@ -1847,7 +2053,7 @@ _OTD_SCRIPT_TPL = """
         tagEl.style.display = 'none';
       }
     }
-    if (bEl) bEl.textContent = activeNote.fullText;
+    if (bEl) bEl.innerHTML = formatPopBodyHtml(activeNote.fullText);
     if (shBtn) shBtn.textContent = ZH ? '↻ 换一条' : '↻ Shuffle';
     if (orgBtn) {
       if (activeNote.url) {
@@ -1935,6 +2141,7 @@ _OTD_SCRIPT_TPL = """
     var qEl = document.getElementById('sp-otd-quote-text');
     var metaEl = document.getElementById('sp-otd-quote-meta');
     var tagEl = document.getElementById('sp-otd-quote-tag');
+    var linkEl = document.getElementById('sp-otd-link-btn');
     var shufEl = document.getElementById('sp-otd-shuffle-btn');
     if (!qEl) return;
 
@@ -1965,6 +2172,18 @@ _OTD_SCRIPT_TPL = """
       } else {
         tagEl.textContent = '';
         tagEl.style.display = 'none';
+      }
+    }
+    if (linkEl) {
+      var noteUrls = hasNote ? extractUrls(activeNote.fullText || activeNote.shortText || '') : [];
+      if (noteUrls.length > 0) {
+        linkEl.setAttribute('data-ext-url', noteUrls[0]);
+        linkEl.title = (ZH ? '直达链接: ' : 'Open link: ') + noteUrls[0];
+        linkEl.style.display = 'inline-flex';
+      } else {
+        linkEl.removeAttribute('data-ext-url');
+        linkEl.title = '';
+        linkEl.style.display = 'none';
       }
     }
     if (shufEl) {
@@ -2040,6 +2259,16 @@ _OTD_SCRIPT_TPL = """
       var item = (DATA.years || [])[idx] || null;
       var yr = item ? String(item.year) : '';
       if (window.pycmd) window.pycmd('pycmd:on_this_day:open_window:' + yr);
+    },
+    openNoteLink: function(ev) {
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+      var noteUrls = activeNote ? extractUrls(activeNote.fullText || activeNote.shortText || '') : [];
+      if (noteUrls.length > 0 && window.pycmd) {
+        window.pycmd('pycmd:on_this_day:open_url:' + encodeURIComponent(noteUrls[0]));
+      }
     },
     cycleYear: function(ev) {
       if (ev) ev.stopPropagation();
@@ -2158,7 +2387,6 @@ def _format_otd_stat_html_and_tip(active: Optional[Dict[str, Any]], zh: bool) ->
 
 def _build_otd_journal_band(otd: Dict[str, Any], active: Optional[Dict[str, Any]], zh: bool) -> str:
     pin = otd.get("pin")
-    ai_digest = otd.get("ai_digest")
     snippets = (active.get("personal_snippets") or []) if active else []
     tier1 = [s for s in snippets if int(s.get("tier", 2) or 2) == 1]
     pool = tier1 or snippets
@@ -2171,10 +2399,6 @@ def _build_otd_journal_band(otd: Dict[str, Any], active: Optional[Dict[str, Any]
         quote_txt = str(pin["text"])
         full_txt = quote_txt
         meta_txt = "✦ 置顶感悟" if zh else "✦ Pinned"
-    elif ai_digest and (ai_digest.get("summary") or ai_digest.get("headline")):
-        quote_txt = str(ai_digest.get("headline") or ai_digest.get("summary") or "")
-        full_txt = str(ai_digest.get("summary") or quote_txt)
-        meta_txt = "✦ AI 总结" if zh else "✦ AI Digest"
     elif first_sn:
         quote_txt = str(first_sn.get("text") or first_sn.get("full") or "")
         full_txt = str(first_sn.get("full") or quote_txt)
@@ -2195,6 +2419,12 @@ def _build_otd_journal_band(otd: Dict[str, Any], active: Optional[Dict[str, Any]
     tag_style = "" if tag_txt else "display:none;"
     shuffle_txt = "↻ 换一条" if zh else "↻ Shuffle"
     shuffle_tip = "随机换一条那年今日笔记" if zh else "Show another On This Day note"
+    chain_svg = (
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>'
+        '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+    )
 
     return (
         f'<div id="sp-otd-journal-band" class="sp-otd-journal-band" '
@@ -2211,6 +2441,8 @@ def _build_otd_journal_band(otd: Dict[str, Any], active: Optional[Dict[str, Any]
         f'<span id="sp-otd-quote-tag" class="sp-otd-tag-pill" style="{tag_style}">{escape(tag_txt)}</span>'
         f'</div>'
         f'<div class="sp-otd-quote-actions">'
+        f'<button type="button" id="sp-otd-link-btn" class="sp-otd-link-btn" style="display:none;" '
+        f'onclick="window.__spOtd && window.__spOtd.openNoteLink(event)">{chain_svg}</button>'
         f'<button type="button" id="sp-otd-shuffle-btn" class="sp-otd-shuffle-btn" title="{escape(shuffle_tip, quote=True)}" '
         f'onclick="window.__spOtd && window.__spOtd.shuffleNote(event)">{shuffle_txt}</button>'
         f'</div>'

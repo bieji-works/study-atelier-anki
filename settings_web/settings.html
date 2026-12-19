@@ -311,6 +311,10 @@
   .empty p{margin:6px 0 0;font-size:13px;max-width:38ch;line-height:1.5;}
   .supp-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
   .supp-chip{background:var(--field-bg);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:500;}
+  .llm-chip-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;justify-content:flex-end;}
+  .llm-chip{appearance:none;border:1px solid var(--group-border);background:var(--field-bg);color:var(--muted);border-radius:999px;padding:2px 9px;font:inherit;font-size:11px;line-height:1.5;cursor:pointer;transition:border-color .15s,color .15s,background .15s;}
+  .llm-chip:hover{background:var(--chip-hover);color:var(--text);border-color:var(--accent);}
+  .llm-chip.active{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:600;}
   /* Deliberately understated: the list will grow with many supporters. */
   .supporter-card{padding:13px 16px;}
   .supporter-card + .supporter-card{border-top:1px solid var(--hairline);}
@@ -422,6 +426,13 @@
               <div class="rc"><select class="field" id="sidebar_visibility">
                 <option value="always_show">Always Show</option><option value="hide_review">Hide while Reviewing</option>
               </select></div>
+            </div>
+          </div>
+          <div class="group-label">Quick Actions</div>
+          <div class="group">
+            <div class="row">
+              <div class="rl"><div class="rt">Study Plan</div><div class="rd">Configure your study plan goals, deadlines and AI schedule.</div></div>
+              <div class="rc"><button type="button" class="btn btn-grey" onclick="bridge('configureStudyPlan')">Configure Study Plan...</button></div>
             </div>
           </div>
         </section>
@@ -618,7 +629,7 @@
             <div class="row">
               <div class="rl"><div class="rt">Scholar Ribbon Right Slot</div><div class="rd">Show On This Day diary &amp; Anki history, or switch back to Daily Challenge.</div></div>
               <div class="rc"><select class="field" id="ribbon_right_mode">
-                <option value="on_this_day">On This Day (Anki × Diary × ChatGPT)</option>
+                <option value="on_this_day">On This Day (Anki × Diary × AI)</option>
                 <option value="daily_challenge">Daily Challenge</option>
               </select></div>
             </div>
@@ -645,20 +656,28 @@
               <div class="rc" style="flex:1;max-width:300px;"><input type="text" class="field" id="otd_extra_notes_dir" style="width:100%;" placeholder="~/Documents/Flomo"></div>
             </div>
             <div class="row">
-              <div class="rl"><div class="rt">ChatGPT API Auto-Digest (Optional)</div><div class="rd">Synthesize a 1-sentence cross-year reflection on your dashboard ribbon. Stored securely in profile data.</div></div>
+              <div class="rl"><div class="rt">AI Model Integration (On This Day &amp; Mind Studio)</div><div class="rd">Connect any mainstream LLM API or local Ollama to synthesize On This Day reflections and generate AI-era Mind Cards. API keys stay locally in profile data.</div></div>
               <div class="rc"><label class="switch"><input type="checkbox" data-key="otd_ai_enabled"><span class="slider"></span></label></div>
             </div>
             <div id="otdAiPanel" hidden>
               <div class="row">
-                <div class="rl"><div class="rt">API Endpoint URL</div><div class="rd">OpenAI-compatible /v1/chat/completions URL.</div></div>
+                <div class="rl"><div class="rt">AI Provider</div><div class="rd">Choose a preset to auto-fill Endpoint &amp; Model, or select Custom.</div></div>
+                <div class="rc" style="flex:1;max-width:300px;"><select class="field" id="otd_ai_provider"></select></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">API Endpoint URL</div><div class="rd">Endpoint URL for chat completions (Anthropic /v1/messages or OpenAI-compatible).</div></div>
                 <div class="rc" style="flex:1;max-width:300px;"><input type="text" class="field" id="otd_ai_api_url" style="width:100%;" placeholder="https://api.openai.com/v1/chat/completions"></div>
               </div>
               <div class="row">
-                <div class="rl"><div class="rt">Model</div></div>
-                <div class="rc" style="flex:1;max-width:220px;"><input type="text" class="field" id="otd_ai_model" style="width:100%;" placeholder="gpt-4o-mini"></div>
+                <div class="rl"><div class="rt">Model</div><div class="rd">Pick a preset suggestion or type any model ID supported by your provider.</div></div>
+                <div class="rc" style="flex:1;max-width:300px;">
+                  <input type="text" class="field" id="otd_ai_model" list="otd_ai_model_list" style="width:100%;" placeholder="gpt-6-luna">
+                  <datalist id="otd_ai_model_list"></datalist>
+                  <div id="otdModelChips" class="llm-chip-row"></div>
+                </div>
               </div>
               <div class="row">
-                <div class="rl"><div class="rt">API Key</div></div>
+                <div class="rl"><div class="rt">API Key</div><div class="rd">Optional for local Ollama; stored locally with 0600 permissions.</div></div>
                 <div class="rc" style="display:flex;gap:6px;align-items:center;flex:1;max-width:300px;">
                   <input type="password" class="field" id="otd_ai_api_key" style="flex:1;min-width:0;" placeholder="sk-...">
                   <button type="button" class="btn btn-grey" id="otdClearKeyBtn" onclick="clearOtdApiKey()">Clear Key</button>
@@ -667,29 +686,175 @@
             </div>
           </div>
 
-          <div class="group-label">Facts or Tasks Widget</div>
+          <div class="group-label">Mind Studio or Tasks Widget</div>
           <div class="group" id="contentWidgetGroup">
             <div class="row">
-              <div class="rl"><div class="rt">Facts or Tasks Widget</div><div class="rd">Show the selected content on your Anki home screen.</div></div>
+              <div class="rl"><div class="rt">Mind Studio or Tasks Widget</div><div class="rd">Show AI-era Mind Studio cards or open tasks on your Anki home screen.</div></div>
               <div class="rc"><label class="switch"><input type="checkbox" data-key="daily_fact_widget_enabled"><span class="slider"></span></label></div>
             </div>
             <div class="row" id="widget-content-row">
-              <div class="rl"><div class="rt">Widget Content</div><div class="rd">Show facts or open tasks on the home screen. Click the task widget to open your list.</div></div>
+              <div class="rl"><div class="rt">Widget Content</div><div class="rd">Show Mind Studio cards (quotes, fallacies, critical thinking) or open tasks.</div></div>
               <div class="rc"><select class="field" id="daily_widget_content">
-                <option value="facts">Facts</option><option value="tasks">Tasks</option>
+                <option value="facts">AI-Era Mind Cards</option><option value="tasks">Tasks</option>
               </select></div>
             </div>
             <div class="row" id="fact-topic-row">
-              <div class="rl"><div class="rt">Daily Fact Topic</div><div class="rd">Subject the daily fact on the home screen is drawn from.</div></div>
+              <div class="rl"><div class="rt">Mind Studio Topic</div><div class="rd">Focus area for daily curated &amp; AI-generated thinking cards on your home screen.</div></div>
               <div class="rc"><select class="field" id="fact_theme">
-                <option value="Medical">Medical</option><option value="Law">Law</option><option value="General">General</option><option value="Countries">Countries</option><option value="Random">Random</option>
+                <option value="Random">Age of AI</option>
+                <option value="Watchlist">Thinker Radar (X / RSS)</option>
+                <option value="Quotes">Timeless Quotes</option>
+                <option value="Fallacies">Logical Fallacies</option>
+                <option value="CriticalThinking">Critical Thinking Drills</option>
+                <option value="MentalModels">Mental Models &amp; First Principles</option>
+                <option value="AIAgency">AI-Age Agency &amp; Inquiry</option>
+                <option value="CognitiveBiases">Cognitive Biases &amp; Decisions</option>
               </select></div>
+            </div>
+            <div id="mindAdvancedRows">
+              <div class="row">
+                <div class="rl"><div class="rt">Personalize with Notes &amp; Diary</div><div class="rd">Tailor AI Mind Cards &amp; Thinker Radar using recent Flomo diaries &amp; memos (auto-synced via MCP), Obsidian diaries, habits, and active Anki decks (bills filtered out).</div></div>
+                <div class="rc"><label class="switch"><input type="checkbox" data-key="mind_personal_context_enabled"><span class="slider"></span></label></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Thinker Radar Source</div><div class="rd">Free Gemini Search or RSS+LLM by default; optional Grok x_search window below.</div></div>
+                <div class="rc" style="flex:1;max-width:300px;"><select class="field" id="mind_radar_mode">
+                  <option value="auto">Auto (X Direct / Smart RSS / Gemini)</option>
+                  <option value="x_direct">Built-in X Login + Active LLM Filter (Exact Links)</option>
+                  <option value="rss_llm">Smart RSS / Bluesky / RSSHub + Active LLM Filter</option>
+                  <option value="gemini_search">Gemini Web Search (Free Grounding)</option>
+                  <option value="grok_x_search">xAI Grok Native x_search</option>
+                </select></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Built-in X Account (Direct Fetch)</div><div class="rd">Sign in via built-in browser once to fetch followed X handles &amp; bookmarks with exact links (0600 local storage, rate-limit protected).</div></div>
+                <div class="rc" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+                  <span id="mindXStatusBadge" style="font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid rgba(140,134,120,0.28);color:#6f6d65;">X Not Signed In</span>
+                  <button type="button" class="btn btn-primary" id="mindXLoginBtn" onclick="bridge('xLogin')">Sign in to X</button>
+                  <button type="button" class="btn btn-grey" id="mindXLogoutBtn" onclick="bridge('xLogout')" hidden>Sign Out</button>
+                </div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Include My X Bookmarks</div><div class="rd">Automatically pull your recent X bookmarks alongside followed accounts so saved posts become cards too.</div></div>
+                <div class="rc"><label class="switch"><input type="checkbox" data-key="mind_x_bookmarks_enabled"><span class="slider"></span></label></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Followed X Handles / People</div><div class="rd">Comma-separated @handles or names (e.g. @karpathy, @paulg, @naval).</div></div>
+                <div class="rc" style="flex:1;max-width:300px;"><input type="text" class="field" id="mind_watch_handles" style="width:100%;" placeholder="@karpathy, @paulg, @naval, @sama"></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Smart Sources / RSS / Bluesky (1 per line)</div><div class="rd">Paste blog/Substack homepages (auto-discovers RSS), Bluesky (bsky:@handle), V2EX/HN/GitHub URLs, or rsshub:/route.</div></div>
+                <div class="rc" style="flex:1;max-width:300px;"><textarea class="field" id="mind_watch_rss" rows="2" style="width:100%;resize:vertical;min-height:46px;" placeholder="https://example.substack.com&#10;bsky:@emollick.bsky.social&#10;rsshub:/twitter/user/karpathy"></textarea></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">RSSHub Instance URL (Optional)</div><div class="rd">Leave blank to use https://rsshub.app, or point to your own instance (e.g. http://127.0.0.1:1200).</div></div>
+                <div class="rc" style="flex:1;max-width:300px;"><input type="text" class="field" id="mind_rsshub_base_url" style="width:100%;" placeholder="https://rsshub.app"></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Lookback Window</div></div>
+                <div class="rc"><select class="field" id="mind_radar_days">
+                  <option value="3">Last 3 Days</option>
+                  <option value="7">Last 7 Days</option>
+                  <option value="14">Last 14 Days</option>
+                  <option value="30">Last 30 Days</option>
+                </select></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Auto-Prefetch Radar on Startup</div><div class="rd">Automatically fetch 2-3 high-signal Radar cards into local cache on daily Anki launch so clicking Thinker Radar opens instantly.</div></div>
+                <div class="rc"><label class="switch"><input type="checkbox" data-key="mind_radar_auto_prefetch"><span class="slider"></span></label></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Clean Seen Radar Cards</div><div class="rd">Periodically remove already-shown cards; unseen cards stay forever until you view them.</div></div>
+                <div class="rc"><select class="field" id="mind_radar_cleanup_days">
+                  <option value="7">Every 7 Days (Weekly)</option>
+                  <option value="14">Every 14 Days (Biweekly)</option>
+                  <option value="30">Every 30 Days (Monthly)</option>
+                </select></div>
+              </div>
+              <div id="mindGrokPanel" hidden>
+                <div class="row">
+                  <div class="rl"><div class="rt">xAI Grok Model (for x_search)</div></div>
+                  <div class="rc" style="flex:1;max-width:300px;">
+                    <input type="text" class="field" id="mind_grok_model" style="width:100%;" placeholder="grok-4.3">
+                    <div id="mindGrokChips" class="llm-chip-row">
+                      <button type="button" class="llm-chip" data-model="grok-4.3">grok-4.3</button>
+                      <button type="button" class="llm-chip" data-model="grok-4.7">grok-4.7</button>
+                      <button type="button" class="llm-chip" data-model="grok-4.20-0309-non-reasoning">grok-4.20</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="rl"><div class="rt">xAI API Key (for x_search)</div><div class="rd">Dedicated key for Grok x_search (0600 local storage); falls back to main key if xAI is active.</div></div>
+                  <div class="rc" style="display:flex;gap:6px;align-items:center;flex:1;max-width:300px;">
+                    <input type="password" class="field" id="mind_grok_api_key" style="flex:1;min-width:0;" placeholder="xai-...">
+                    <button type="button" class="btn btn-grey" onclick="clearMindGrokKey()">Clear Key</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
           <p class="rd" id="daily-widget-restart-note" style="font-size:11px;line-height:1.5;margin:8px 4px 20px">If the change does not appear, restart Anki.</p>
 
           <div class="group-label" id="gamificationSettingsLabel">Gamification</div>
+          <div class="group" id="gamiMathAcademyGroup">
+            <div class="row">
+              <div class="rl"><div class="rt">Focus XP Mode</div><div class="rd">Calibrated so 1 XP ≈ 1 focused minute instead of raw card counts. Shows today's &amp; weekly effort while keeping mastery progress separate.</div></div>
+              <div class="rc"><label class="switch"><input type="checkbox" data-key="gami_ma_enabled"><span class="slider"></span></label></div>
+            </div>
+            <div id="gamiMaRows">
+              <div class="row">
+                <div class="rl"><div class="rt">Reviewer Focus HUD &amp; Anti-Gaming Feedback</div><div class="rd">Shows a slim top Focus XP bar during reviews, tracks active recall readiness, and suppresses fireworks/praise on rapid-tap farming.</div></div>
+                <div class="rc"><label class="switch"><input type="checkbox" data-key="gami_reviewer_hud_enabled"><span class="slider"></span></label></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Daily Focus XP Goal</div></div>
+                <div class="rc"><select class="field" id="gami_daily_xp_goal">
+                  <option value="15">15 XP (Light · 15 min)</option>
+                  <option value="20">20 XP (Steady · 20 min)</option>
+                  <option value="30">30 XP (Standard · 30 min)</option>
+                  <option value="45">45 XP (Deep · 45 min)</option>
+                  <option value="60">60 XP (Intensive · 60 min)</option>
+                  <option value="90">90 XP (Sprint · 90 min)</option>
+                </select></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Weekly Commitment (Weekly XP Quota)</div></div>
+                <div class="rc"><select class="field" id="gami_weekly_days_goal">
+                  <option value="5">5 Days / Week</option>
+                  <option value="6">6 Days / Week (Recommended)</option>
+                  <option value="7">7 Days / Week</option>
+                </select></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Quality-Tiered XP Multiplier (Carrot &amp; Stick)</div><div class="rd">Rewards &gt;=92% pass rate with 1.2x XP bonus; scales down low-accuracy sessions (down to 0.25x) so speed never overrides quality.</div></div>
+                <div class="rc"><label class="switch"><input type="checkbox" data-key="gami_quality_multiplier_enabled"><span class="slider"></span></label></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Anti-Gaming Guard (Block Rapid-Tap Farming)</div><div class="rd">Excludes rushed answers faster than the think threshold from XP and deducts -1 XP per 3 rushed clicks beyond a 5-click daily grace.</div></div>
+                <div class="rc"><label class="switch"><input type="checkbox" data-key="gami_anti_gaming_enabled"><span class="slider"></span></label></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Minimum Think Threshold per Card</div></div>
+                <div class="rc"><select class="field" id="gami_min_think_ms">
+                  <option value="800">800 ms (0.8s · Fast Recall)</option>
+                  <option value="1200">1200 ms (1.2s · Recommended)</option>
+                  <option value="1500">1500 ms (1.5s · Strict)</option>
+                  <option value="2000">2000 ms (2.0s · Deep Thinking)</option>
+                </select></div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="rl"><div class="rt">Daily Streak Threshold</div><div class="rd">Minimum valid reviews per day required to keep your study streak alive.</div></div>
+              <div class="rc"><select class="field" id="gami_streak_min_reviews">
+                <option value="1">1 Review / Day (Lenient)</option>
+                <option value="5">5 Reviews / Day</option>
+                <option value="10">10 Reviews / Day (Recommended)</option>
+                <option value="20">20 Reviews / Day</option>
+                <option value="30">30 Reviews / Day (Strict)</option>
+              </select></div>
+            </div>
+          </div>
           <div class="group" id="celebrationGroup"></div>
         </section>
 
@@ -716,6 +881,7 @@
           <div class="group about-card">
             <div class="about-copy">
               <p class="about-version" id="aboutVersion">Version</p>
+              <p style="font-size:12px;color:var(--muted);margin:4px 0 0;">Crafted by bieji-works · github.com/bieji-works/study-atelier-anki</p>
               <p id="developerStatus" role="status" hidden style="font-size:12px;color:var(--muted)"></p>
               <button type="button" id="developerOpen" hidden>Open developer console</button>
             </div>
@@ -732,7 +898,7 @@
 
   <dialog id="reviewBackgroundDialog" aria-labelledby="reviewBackgroundTitle" aria-describedby="reviewBackgroundBody">
     <h2 id="reviewBackgroundTitle">A background for studying</h2>
-    <p id="reviewBackgroundBody">Some card templates use their own colours, images or panels. These may cover the background or change how it looks. This can be due to the card design, rather than a Synapse error.</p>
+    <p id="reviewBackgroundBody">Some card templates use their own colours, images or panels. These may cover the background or change how it looks. This can be due to the card design, rather than a Study Atelier error.</p>
     <p>Start with a subtle background. If a card becomes harder to read, lower the intensity or turn this option off. Your cards are not modified.</p>
     <div class="glass-warning-actions"><button type="button" class="btn btn-grey" onclick="document.getElementById('reviewBackgroundDialog').close()">Cancel</button><button type="button" class="btn btn-primary" onclick="confirmReviewBackground()">Enable</button></div>
   </dialog>
@@ -767,7 +933,6 @@
     ['gamification_widgets_enabled','Gamification Widgets','Your level, XP and daily streak.'],
     ['study_plan_widget_enabled','Study Plan Widget','Your daily study plan.'],
     ['deadline_bar_enabled','Deadline Bar','A countdown bar towards your exam or deadline.'],
-    ['statistics_widget_enabled','Advanced Statistics','An extra panel with detailed review statistics.'],
   ];
   var MINIMAL_DASH = [
     ['minimal_dashboard_enabled','Minimalist Dashboard','Shows level, streak, challenge, study plan, deadline and key statistics in one compact panel.'],
@@ -1043,10 +1208,20 @@
       const configuredGlassStrength=Number(cfg.dashboard_glass_strength ?? 6);
       document.getElementById('dashboard_glass_strength').value=Number.isFinite(configuredGlassStrength)?Math.max(2,Math.min(16,configuredGlassStrength)):6;
       syncGlassControls();
+      var otdProviderSel = document.getElementById('otd_ai_provider');
+      var llmPresets = Array.isArray(data.llmProviders) ? data.llmProviders : [];
+      var llmById = {};
+      llmPresets.forEach(function(p){ if(p && p.id) llmById[p.id] = p; });
+      if(otdProviderSel && llmPresets.length){
+        otdProviderSel.innerHTML = llmPresets.map(function(p){
+          return '<option value="'+esc(p.id)+'">'+esc(p.label || p.id)+'</option>';
+        }).join('');
+      }
       // selects
       enhanceSelects();
       setSelect('language', cfg.language || 'auto');
-      setSelect('fact_theme', cfg.fact_theme || 'Medical');
+      var validTopics = {'Random':1,'Watchlist':1,'Quotes':1,'Fallacies':1,'CriticalThinking':1,'MentalModels':1,'AIAgency':1,'CognitiveBiases':1};
+      setSelect('fact_theme', validTopics[cfg.fact_theme] ? cfg.fact_theme : 'Random');
       setSelect('daily_widget_content', cfg.daily_widget_content === 'tasks' ? 'tasks' : 'facts');
       setSelect('ribbon_right_mode', cfg.ribbon_right_mode === 'daily_challenge' ? 'daily_challenge' : 'on_this_day');
       setSelect('otd_note_source', cfg.otd_note_source === 'flomo' ? 'flomo' : 'obsidian');
@@ -1058,16 +1233,71 @@
       var otdExtraInput = document.getElementById('otd_extra_notes_dir');
       if(otdExtraInput) otdExtraInput.value = cfg.otd_extra_notes_dir || '';
       var otdUrlInput = document.getElementById('otd_ai_api_url');
-      if(otdUrlInput) otdUrlInput.value = cfg.otd_ai_api_url || 'https://api.openai.com/v1/chat/completions';
       var otdModelInput = document.getElementById('otd_ai_model');
-      if(otdModelInput) otdModelInput.value = cfg.otd_ai_model || 'gpt-4o-mini';
+      var otdModelList = document.getElementById('otd_ai_model_list');
+      var otdModelChips = document.getElementById('otdModelChips');
       var otdKeyInput = document.getElementById('otd_ai_api_key');
+      function updateModelChipHighlight(){
+        if(!otdModelChips || !otdModelInput) return;
+        var cur = (otdModelInput.value || '').trim().toLowerCase();
+        otdModelChips.querySelectorAll('.llm-chip').forEach(function(btn){
+          btn.classList.toggle('active', (btn.dataset.model || '').toLowerCase() === cur);
+        });
+      }
+      function syncProviderUi(pid, overwriteFields){
+        var preset = llmById[pid];
+        var models = (preset && Array.isArray(preset.models)) ? preset.models : [];
+        if(otdModelList){
+          otdModelList.innerHTML = models.map(function(m){ return '<option value="'+esc(m)+'"></option>'; }).join('');
+        }
+        if(preset){
+          if(otdUrlInput){
+            otdUrlInput.placeholder = preset.url || 'https://api.openai.com/v1/chat/completions';
+            if(overwriteFields && preset.id !== 'custom' && preset.url) otdUrlInput.value = preset.url;
+          }
+          if(otdModelInput){
+            otdModelInput.placeholder = preset.default_model || 'gpt-6-luna';
+            if(overwriteFields && preset.default_model) otdModelInput.value = preset.default_model;
+          }
+          if(otdKeyInput){
+            if(preset.requires_key === false) otdKeyInput.placeholder = tr('No API key required for local Ollama');
+            else otdKeyInput.placeholder = cfg.otd_ai_has_key ? '•••••••• (Saved)' : (preset.id === 'anthropic' ? 'sk-ant-...' : 'sk-...');
+          }
+        }
+        if(otdModelChips){
+          otdModelChips.innerHTML = '';
+          models.forEach(function(m){
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'llm-chip';
+            chip.dataset.model = m;
+            chip.textContent = m;
+            chip.onclick = function(){
+              if(otdModelInput) otdModelInput.value = m;
+              updateModelChipHighlight();
+            };
+            otdModelChips.appendChild(chip);
+          });
+          otdModelChips.hidden = models.length === 0;
+          updateModelChipHighlight();
+        }
+      }
+      var initPid = (otdProviderSel && llmById[cfg.otd_ai_provider]) ? cfg.otd_ai_provider : ((llmPresets[0] && llmPresets[0].id) || 'openai');
+      if(otdProviderSel){
+        setSelect('otd_ai_provider', initPid);
+        otdProviderSel.onchange = function(){ syncProviderUi(otdProviderSel.value, true); };
+      }
+      if(otdUrlInput) otdUrlInput.value = cfg.otd_ai_api_url || (llmById[initPid] ? llmById[initPid].url : 'https://api.openai.com/v1/chat/completions');
+      if(otdModelInput){
+        otdModelInput.value = cfg.otd_ai_model || (llmById[initPid] ? llmById[initPid].default_model : 'gpt-6-luna');
+        otdModelInput.oninput = updateModelChipHighlight;
+      }
       if(otdKeyInput){
         otdKeyInput.value = '';
         otdKeyInput.dataset.cleared = '';
-        otdKeyInput.placeholder = cfg.otd_ai_has_key ? '•••••••• (Saved)' : 'sk-...';
         otdKeyInput.oninput = function(){ otdKeyInput.dataset.cleared = ''; };
       }
+      syncProviderUi(initPid, false);
       var otdFlomoTok = document.getElementById('otd_flomo_mcp_token');
       if(otdFlomoTok){
         otdFlomoTok.value = '';
@@ -1075,12 +1305,96 @@
         otdFlomoTok.placeholder = cfg.otd_flomo_mcp_has_token ? '•••••••• (Saved)' : 'flomo_...';
         otdFlomoTok.oninput = function(){ otdFlomoTok.dataset.cleared = ''; };
       }
+      // Hydrate all static HTML checkbox[data-key] toggles from saved config
+      document.querySelectorAll('input[type=checkbox][data-key]').forEach(function(cb){
+        var k = cb.dataset.key;
+        if(k && Object.prototype.hasOwnProperty.call(cfg, k)){
+          cb.checked = !!cfg[k];
+        }
+      });
       const contentSelect=document.getElementById('daily_widget_content');
       const contentEnabled=document.querySelector('input[data-key="daily_fact_widget_enabled"]');
       contentEnabled.checked=cfg.daily_fact_widget_enabled!==false;
-      const updateTopic=()=>{document.getElementById('widget-content-row').style.display=contentEnabled.checked?'':'none';document.getElementById('fact-topic-row').style.display=contentEnabled.checked&&contentSelect.value!=='tasks'?'':'none';};
+      const updateTopic=()=>{
+        var showMind = contentEnabled.checked && contentSelect.value!=='tasks';
+        document.getElementById('widget-content-row').style.display=contentEnabled.checked?'':'none';
+        document.getElementById('fact-topic-row').style.display=showMind?'':'none';
+        var advEl=document.getElementById('mindAdvancedRows');
+        if(advEl) advEl.style.display=showMind?'':'none';
+      };
       contentEnabled.onchange=updateTopic;
       contentSelect.onchange=updateTopic;updateTopic();
+
+      setSelect('mind_radar_mode', cfg.mind_radar_mode || 'auto');
+      setSelect('mind_radar_days', String(cfg.mind_radar_days != null ? cfg.mind_radar_days : 7));
+      setSelect('mind_radar_cleanup_days', String(cfg.mind_radar_cleanup_days != null ? cfg.mind_radar_cleanup_days : 7));
+      var watchHandlesEl = document.getElementById('mind_watch_handles');
+      if(watchHandlesEl) watchHandlesEl.value = cfg.mind_watch_handles != null ? cfg.mind_watch_handles : '@karpathy, @paulg, @naval, @sama';
+      var watchRssEl = document.getElementById('mind_watch_rss');
+      if(watchRssEl) watchRssEl.value = cfg.mind_watch_rss || '';
+      var rsshubEl = document.getElementById('mind_rsshub_base_url');
+      if(rsshubEl) rsshubEl.value = cfg.mind_rsshub_base_url || '';
+      window.updateXAuthStatus = function(st){
+        st = st || {};
+        var badge = document.getElementById('mindXStatusBadge');
+        var loginBtn = document.getElementById('mindXLoginBtn');
+        var logoutBtn = document.getElementById('mindXLogoutBtn');
+        var connected = !!st.connected;
+        var open = !!st.circuit_open;
+        if(badge){
+          if(!connected){
+            badge.textContent = tr('X Not Signed In');
+            badge.style.color = '#6f6d65';
+            badge.style.borderColor = 'rgba(140,134,120,0.28)';
+            badge.style.background = 'transparent';
+          } else if(open){
+            var mins = Math.max(1, Math.ceil((Number(st.circuit_remaining_secs)||0)/60));
+            badge.textContent = tr('X Cooldown') + ' (' + mins + 'm)';
+            badge.style.color = '#c76a14';
+            badge.style.borderColor = 'rgba(217,130,43,0.45)';
+            badge.style.background = 'rgba(217,130,43,0.08)';
+          } else {
+            badge.textContent = st.screen_name ? (tr('X Connected') + ' · @' + st.screen_name) : tr('X Connected');
+            badge.style.color = '#3b7a52';
+            badge.style.borderColor = 'rgba(76,134,93,0.45)';
+            badge.style.background = 'rgba(76,134,93,0.10)';
+          }
+        }
+        if(loginBtn) loginBtn.textContent = connected ? tr('Re-sign in to X') : tr('Sign in to X');
+        if(logoutBtn){
+          logoutBtn.hidden = !connected;
+          logoutBtn.textContent = tr('Sign Out');
+        }
+      };
+      window.updateXAuthStatus(cfg.mind_x_auth || {});
+      var grokModelEl = document.getElementById('mind_grok_model');
+      if(grokModelEl) grokModelEl.value = cfg.mind_grok_model || 'grok-4.3';
+      var grokChipsEl = document.getElementById('mindGrokChips');
+      function syncGrokChipHighlight(){
+        if(!grokChipsEl || !grokModelEl) return;
+        var cur = (grokModelEl.value || '').trim().toLowerCase();
+        grokChipsEl.querySelectorAll('.llm-chip').forEach(function(btn){
+          btn.classList.toggle('active', (btn.dataset.model || '').toLowerCase() === cur);
+        });
+      }
+      if(grokChipsEl && grokModelEl){
+        grokChipsEl.querySelectorAll('.llm-chip').forEach(function(btn){
+          btn.onclick = function(){ grokModelEl.value = btn.dataset.model || 'grok-4.3'; syncGrokChipHighlight(); };
+        });
+        grokModelEl.oninput = syncGrokChipHighlight;
+        syncGrokChipHighlight();
+      }
+      var grokKeyEl = document.getElementById('mind_grok_api_key');
+      if(grokKeyEl){
+        grokKeyEl.value = '';
+        grokKeyEl.dataset.cleared = '';
+        grokKeyEl.placeholder = cfg.mind_grok_has_key ? '•••••••• (Saved)' : 'xai-...';
+        grokKeyEl.oninput = function(){ grokKeyEl.dataset.cleared = ''; };
+      }
+      var radarModeSel = document.getElementById('mind_radar_mode');
+      var mindGrokPanel = document.getElementById('mindGrokPanel');
+      function syncMindGrokPanel(){ if(mindGrokPanel && radarModeSel) mindGrokPanel.hidden = radarModeSel.value !== 'grok_x_search'; }
+      if(radarModeSel){ radarModeSel.addEventListener('change', syncMindGrokPanel); syncMindGrokPanel(); }
       setSelect('stats_time_range', cfg.stats_time_range != null ? cfg.stats_time_range : 7);
       setSelect('sidebar_visibility', cfg.sidebar_visibility_mode || 'always_show');
       var configuredBackground=cfg.active_theme||'medical_theme.css';
@@ -1153,6 +1467,14 @@
       var minimalToggle = document.querySelector('input[data-key="minimal_dashboard_enabled"]');
       if(minimalToggle) minimalToggle.addEventListener('change', syncMinimalDashboardControls);
       syncMinimalDashboardControls();
+      var gamiMaToggle = document.querySelector('input[data-key="gami_ma_enabled"]');
+      var gamiMaRows = document.getElementById('gamiMaRows');
+      function syncGamiMaRows(){ if(gamiMaRows && gamiMaToggle) gamiMaRows.hidden = !gamiMaToggle.checked; }
+      if(gamiMaToggle){ gamiMaToggle.addEventListener('change', syncGamiMaRows); syncGamiMaRows(); }
+      setSelect('gami_daily_xp_goal', String(cfg.gami_daily_xp_goal != null ? cfg.gami_daily_xp_goal : 30));
+      setSelect('gami_weekly_days_goal', String(cfg.gami_weekly_days_goal != null ? cfg.gami_weekly_days_goal : 6));
+      setSelect('gami_min_think_ms', String(cfg.gami_min_think_ms != null ? cfg.gami_min_think_ms : 1200));
+      setSelect('gami_streak_min_reviews', String(cfg.gami_streak_min_reviews != null ? cfg.gami_streak_min_reviews : 1));
       var otdAiToggle = document.querySelector('input[data-key="otd_ai_enabled"]');
       var otdAiPanel = document.getElementById('otdAiPanel');
       function syncOtdAiPanel(){ if(otdAiPanel && otdAiToggle) otdAiPanel.hidden = !otdAiToggle.checked; }
@@ -1234,8 +1556,20 @@
       otd_note_source: val('otd_note_source') || 'obsidian',
       otd_obsidian_dir: val('otd_obsidian_dir').trim(),
       otd_extra_notes_dir: val('otd_extra_notes_dir').trim(),
+      otd_ai_provider: val('otd_ai_provider') || 'openai',
       otd_ai_api_url: val('otd_ai_api_url').trim() || 'https://api.openai.com/v1/chat/completions',
-      otd_ai_model: val('otd_ai_model').trim() || 'gpt-4o-mini',
+      otd_ai_model: val('otd_ai_model').trim() || 'gpt-6-luna',
+      mind_radar_mode: val('mind_radar_mode') || 'auto',
+      mind_watch_handles: val('mind_watch_handles').trim(),
+      mind_watch_rss: val('mind_watch_rss').trim(),
+      mind_rsshub_base_url: val('mind_rsshub_base_url').trim(),
+      mind_radar_days: Number(val('mind_radar_days')) || 7,
+      mind_radar_cleanup_days: Number(val('mind_radar_cleanup_days')) || 7,
+      mind_grok_model: val('mind_grok_model').trim() || 'grok-4.3',
+      gami_daily_xp_goal: Number(val('gami_daily_xp_goal')) || 30,
+      gami_weekly_days_goal: Number(val('gami_weekly_days_goal')) || 6,
+      gami_min_think_ms: Number(val('gami_min_think_ms')) || 1200,
+      gami_streak_min_reviews: Number(val('gami_streak_min_reviews')) || 1,
       stats_time_range: Number(val('stats_time_range')) || 7,
       sidebar_visibility_mode: val('sidebar_visibility'),
       active_theme: val('background_style'),
@@ -1269,6 +1603,11 @@
       if(otdKeyEl.dataset.cleared === '1') out.otd_ai_api_key = '__CLEAR__';
       else if(otdKeyEl.value && otdKeyEl.value.trim()) out.otd_ai_api_key = otdKeyEl.value.trim();
     }
+    var mindGrokKeyEl = document.getElementById('mind_grok_api_key');
+    if(mindGrokKeyEl){
+      if(mindGrokKeyEl.dataset.cleared === '1') out.mind_grok_api_key = '__CLEAR__';
+      else if(mindGrokKeyEl.value && mindGrokKeyEl.value.trim()) out.mind_grok_api_key = mindGrokKeyEl.value.trim();
+    }
     var otdFlomoEl = document.getElementById('otd_flomo_mcp_token');
     if(otdFlomoEl){
       if(otdFlomoEl.dataset.cleared === '1') out.otd_flomo_mcp_token = '__CLEAR__';
@@ -1283,6 +1622,13 @@
     el.value = '';
     el.dataset.cleared = '1';
     el.placeholder = 'sk-...';
+  }
+  function clearMindGrokKey(){
+    var el = document.getElementById('mind_grok_api_key');
+    if(!el) return;
+    el.value = '';
+    el.dataset.cleared = '1';
+    el.placeholder = 'xai-...';
   }
   function clearOtdFlomoToken(){
     var el = document.getElementById('otd_flomo_mcp_token');

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
-  SynapsePro – SoundCloud player host
-  ===================================
+  Study Atelier – SoundCloud player host
+  =======================================
   Embeds SoundCloud's OFFICIAL Widget (HTML5 iframe) and drives it through the
   official, supported Widget API (https://w.soundcloud.com/player/api.js).
 
@@ -35,7 +35,7 @@
   <iframe id="scplayer"
           allow="autoplay; encrypted-media"
           scrolling="no"
-          src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fsynapse-pro%2Fsets%2Ffocus&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true">
+          src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Flofi_girl&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=true">
   </iframe>
   <div id="fallback">Could not load the SoundCloud player.<br/>Check your internet connection.</div>
 
@@ -315,7 +315,7 @@
                     var b = ensureBanner();
                     if (!b) return;
                     b.querySelector('.sp-eb-msg').textContent = (context ? context + ': ' : '') + msg
-                        + ' — ' + sctr('Your data is safe. Please screenshot the details and send them to help.synapse.pro@gmail.com.');
+                        + ' — ' + sctr('Your data is safe. Please screenshot the details and send them to github.com/bieji-works/study-atelier-anki/issues.');
                     b.querySelector('.sp-eb-pre').textContent = stack;
                     b.style.display = 'block';
                 };
