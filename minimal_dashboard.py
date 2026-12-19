@@ -599,12 +599,12 @@ def render_minimal_dashboard_sections(
         <div class="sp-min-fact-button" role="button" tabindex="0" data-sp-min-fact-trigger aria-expanded="false"
              onclick="window.synapseToggleDailyFact(this)"
              onkeydown="if(event.key==='Enter'||event.key===' '){{event.preventDefault();this.click();}}">
-          {_esc(_('Daily Fact'))}
+          {_esc(_('Mind Studio'))}
         </div>
     '''
     if not content_widget_enabled:
         daily_widget_html = ""
-    fact_content = ("" if tasks_selected else daily_fact_html) or f'<div style="padding:28px;color:var(--sp-min-muted);text-align:center">{_esc(_("No daily facts available."))}</div>'
+    fact_content = ("" if tasks_selected else daily_fact_html) or f'<div style="padding:28px;color:var(--sp-min-muted);text-align:center">{_esc(_("No mind cards available."))}</div>'
     gamification_click = "window.synapseDashboardCommand('pycmd:synapsepro:gamification_viewer','gamification')"
     level_size_class = _number_size_class(level)
     streak_size_class = _number_size_class(streak)
@@ -706,7 +706,7 @@ def render_minimal_dashboard_sections(
     </section>
     <div id="sp-min-fact-overlay" class="sp-min-fact-overlay" aria-hidden="true"
          onclick="if(event.target===this)window.synapseCloseDailyFact()">
-      <div class="sp-min-fact-dialog" role="dialog" aria-modal="true" aria-label="{_esc(_('Daily Fact'))}">
+      <div class="sp-min-fact-dialog" role="dialog" aria-modal="true" aria-label="{_esc(_('Mind Studio'))}">
         <div id="sp-min-fact-close" class="sp-min-fact-close" role="button" tabindex="0" aria-label="{_esc(_('Close'))}"
              onclick="window.synapseCloseDailyFact()"
              onkeydown="if(event.key==='Enter'||event.key===' '){{event.preventDefault();this.click();}}">×</div>

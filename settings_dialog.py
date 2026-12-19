@@ -298,7 +298,7 @@ class SettingsDialog(QDialog):
 
         self._add_section_header(
             layout, _("General"),
-            _("Language, daily facts, the statistics range and when the sidebar is shown."),
+            _("Language, statistics range, sidebar visibility and quick actions."),
         )
 
         grid = QGridLayout()
@@ -363,8 +363,8 @@ class SettingsDialog(QDialog):
         idx = self.fact_theme_combo.findData(self.current_config.get("fact_theme", "Medical"))
         if idx != -1:
             self.fact_theme_combo.setCurrentIndex(idx)
-        _row(_("Daily Fact Topic"),
-             _("Subject the daily fact on the home screen is drawn from."),
+        _row(_("Mind Studio Topic"),
+             _("Focus area for daily curated & AI-generated thinking cards on your home screen."),
              self.fact_theme_combo)
 
         # --- Statistics time range ------------------------------------
@@ -600,35 +600,19 @@ class SettingsDialog(QDialog):
             _("Widgets shown on the Anki home screen (the deck list)."),
         )
 
-        self.add_checkbox(
-            "minimal_dashboard_enabled", _("Minimalist Dashboard"), layout,
-            _("Shows level, streak, challenge, study plan, deadline and key statistics in one compact panel."),
-        )
-        layout.addSpacing(8)
-
         features = [
             ("dashboard_wide_deck_list", _("Wide Deck List"), _("Match the deck list width to the widgets. Turn off for a compact deck list.")),
             ("gamification_widgets_enabled", _("Gamification Widgets"),
              _("Your level, XP and daily streak.")),
             ("study_plan_widget_enabled", _("Study Plan Widget"),
              _("Your daily study plan.")),
-            ("daily_fact_widget_enabled", _("Daily Fact Widget"),
-             _("A new fact on your Anki home screen each day.")),
+            ("daily_fact_widget_enabled", _("Mind Studio or Tasks Widget"),
+             _("Show AI-era Mind Studio cards or open tasks on your Anki home screen.")),
             ("deadline_bar_enabled", _("Deadline Bar"),
              _("A countdown bar towards your exam or deadline.")),
         ]
         for key, text, desc in features:
             self.add_checkbox(key, text, layout, desc)
-
-        minimal_cb = self.checkboxes["minimal_dashboard_enabled"]
-        widget_keys = [key for key, _text, _desc in features]
-
-        def sync_minimal_widgets(enabled):
-            for key in widget_keys:
-                self.checkboxes[key].setEnabled(not bool(enabled))
-
-        minimal_cb.toggled.connect(sync_minimal_widgets)
-        sync_minimal_widgets(minimal_cb.isChecked())
 
         layout.addSpacing(22)
         self._add_section_header(layout, _("Gamification"), "")

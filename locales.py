@@ -453,7 +453,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "pt": "Tópico do fato diário:",
         "fr": "Thème du fait du jour :",
         "vi": "Chủ đề sự kiện hàng ngày:",
-        "zh": "每日知识主题：",
+        "zh": "思维工坊主题：",
         "hi": "दैनिक तथ्य विषय:",
     },
     "Medical": {
@@ -1007,7 +1007,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "pt": "Nenhum fato diário disponível.",
         "fr": "Aucun fait du jour disponible.",
         "vi": "Không có sự kiện nào hôm nay.",
-        "zh": "没有每日知识可用。",
+        "zh": "暂无思维卡片可用。",
         "hi": "कोई दैनिक तथ्य उपलब्ध नहीं।",
     },
     "Fact text missing.": {
@@ -1027,7 +1027,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "pt": "Erro ao carregar o fato do dia.",
         "fr": "Erreur lors du chargement du fait du jour.",
         "vi": "Lỗi khi tải sự kiện hàng ngày.",
-        "zh": "加载每日知识时出错。",
+        "zh": "加载思维卡片时出错。",
         "hi": "दैनिक तथ्य लोड करने में त्रुटि।",
     },
     "Fact Image": {
@@ -1424,7 +1424,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
     },
     "Daily Fact": {
         "de": "Täglicher Fakt", "es": "Dato diario", "ko": "오늘의 상식", "pt": "Fato diário",
-        "fr": "Fait du jour", "vi": "Sự thật hằng ngày", "zh": "每日知识", "hi": "दैनिक तथ्य",
+        "fr": "Fait du jour", "vi": "Sự thật hằng ngày", "zh": "思维卡片", "hi": "दैनिक तथ्य",
     },
     "{} Day Streak": {
         "de": "{} Tag Streak",
@@ -7733,7 +7733,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
     },
     "Daily Fact Topic": {
         "de": "Thema des täglichen Fakts", "es": "Tema del dato diario", "ko": "오늘의 상식 주제", "pt": "Tema do fato diário",
-        "fr": "Thème du fait du jour", "vi": "Chủ đề sự thật hằng ngày", "zh": "每日知识主题", "hi": "दैनिक तथ्य विषय",
+        "fr": "Thème du fait du jour", "vi": "Chủ đề sự thật hằng ngày", "zh": "思维工坊主题", "hi": "दैनिक तथ्य विषय",
     },
     "Daily Widgets": {
         "de": "Tägliche Widgets", "es": "Widgets diarios", "ko": "데일리 위젯", "pt": "Widgets diários",
@@ -7755,7 +7755,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "de": "Widget für den täglichen Fakt", "es": "Widget del dato diario",
         "ko": "오늘의 상식 위젯", "pt": "Widget do fato diário",
         "fr": "Widget du fait du jour", "vi": "Widget sự thật hằng ngày",
-        "zh": "每日知识小部件", "hi": "दैनिक तथ्य विजेट",
+        "zh": "思维工坊小部件", "hi": "दैनिक तथ्य विजेट",
     },
     "A new fact on your Anki home screen each day.": {
         "de": "Jeden Tag ein neuer Fakt auf deiner Anki-Startseite.",
@@ -7786,8 +7786,29 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "pt": "Idioma, fatos diários, o período das estatísticas e quando a barra lateral é exibida.",
         "fr": "Langue, faits quotidiens, période des statistiques et affichage de la barre latérale.",
         "vi": "Ngôn ngữ, sự thật hằng ngày, khoảng thống kê và khi nào hiển thị thanh bên.",
-        "zh": "语言、每日知识、统计范围以及何时显示侧边栏。",
+        "zh": "语言、统计范围、侧边栏显示与快捷操作。",
         "hi": "भाषा, दैनिक तथ्य, आंकड़ों की सीमा और साइडबार कब दिखे।",
+    },
+    "Language, statistics range, sidebar visibility and quick actions.": {
+        "zh": "语言、统计范围、侧边栏显示与快捷操作。",
+    },
+    "Mind Studio": {
+        "zh": "思维工坊",
+    },
+    "No mind cards available.": {
+        "zh": "暂无思维卡片可用。",
+    },
+    "Mind Studio Topic": {
+        "zh": "思维训练主题",
+    },
+    "Focus area for daily curated & AI-generated thinking cards on your home screen.": {
+        "zh": "选择首页思维工坊卡片的知识训练维度（支持大模型动态出题或离线精选）。",
+    },
+    "Mind Studio or Tasks Widget": {
+        "zh": "思维工坊或任务小部件",
+    },
+    "Show AI-era Mind Studio cards or open tasks on your Anki home screen.": {
+        "zh": "在 Anki 首页展示 AI 时代思维工坊卡片或今日待办任务。",
     },
     "Interface language. \"Auto\" follows your Anki language.": {
         "de": "Sprache der Oberfläche. \"Auto\" folgt deiner Anki-Sprache.",
@@ -7806,7 +7827,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "pt": "Assunto de onde vem o fato diário da tela inicial.",
         "fr": "Sujet dont provient le fait du jour de l'écran d'accueil.",
         "vi": "Chủ đề mà sự thật hằng ngày trên màn hình chính được lấy từ đó.",
-        "zh": "主屏幕每日知识的来源主题。",
+        "zh": "主屏幕思维卡片的训练主题。",
         "hi": "जिस विषय से होम स्क्रीन का दैनिक तथ्य लिया जाता है।",
     },
     "Period covered by the statistics widget.": {
@@ -7905,7 +7926,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "de": "Dein Lernplan und der tägliche Fakt.", "es": "Tu plan de estudio y el dato diario.",
         "ko": "학습 계획과 오늘의 상식.", "pt": "Seu plano de estudos e o fato diário.",
         "fr": "Votre plan d'étude et le fait du jour.", "vi": "Kế hoạch học và sự thật hằng ngày.",
-        "zh": "您的学习计划和每日知识。", "hi": "आपकी अध्ययन योजना और दैनिक तथ्य।",
+        "zh": "您的学习计划与思维卡片。", "hi": "आपकी अध्ययन योजना और दैनिक तथ्य।",
     },
     "A countdown bar towards your exam or deadline.": {
         "de": "Ein Countdown-Balken bis zu deiner Prüfung oder Deadline.", "es": "Una barra de cuenta regresiva hacia tu examen o fecha límite.",

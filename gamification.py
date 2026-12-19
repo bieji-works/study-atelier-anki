@@ -1161,6 +1161,15 @@ class GamificationManager:
                 overflow: hidden;
                 text-overflow: ellipsis;
             }}
+            .sp-scholar-ribbon--two .sp-rib-rank {{
+                flex: 1 1 auto;
+                padding-right: 22px;
+            }}
+            .sp-scholar-ribbon--two .sp-rib-streak {{
+                min-width: 120px;
+                padding-right: 4px;
+                border-right: none;
+            }}
             @container synapse-gamification (max-width: 640px) {{
                 .sp-scholar-ribbon {{ flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }}
                 .sp-rib-rank {{ padding-right: 0; }}
@@ -1294,10 +1303,11 @@ class GamificationManager:
             f'</div></div>'
         )
 
+        otd_enabled = bool((settings or {}).get("otd_enabled", True))
         ribbon_mode = str((settings or {}).get("ribbon_right_mode", "on_this_day") or "on_this_day")
         otd_css = ""
         otd_tail_html = ""
-        if ribbon_mode == "on_this_day":
+        if otd_enabled and ribbon_mode == "on_this_day":
             otd_payload = {}
             try:
                 from . import on_this_day
@@ -1358,18 +1368,23 @@ class GamificationManager:
             )
             return css + otd_css + html_out + otd_script_html + ma_popover_assets
         else:
-            goal_sec = (
-                f'<div class="sp-rib-goal">'
-                f'<div style="flex:1 1 auto; min-width:0;">'
-                f'<div class="sp-rib-goal-top">'
-                f'<span class="sp-rib-kicker" style="margin-bottom:0;">{label_daily_goal}</span>'
-                f'<span class="sp-rib-goal-pill">{chall_cur}/{chall_target}</span>'
-                f'</div>'
-                f'<p class="sp-rib-goal-txt" title="{challenge_text}">{challenge_text}</p>'
-                f'</div>'
-                f'{chall_indicator}'
-                f'</div>'
-            )
+            ribbon_extra_cls = ""
+            if not otd_enabled and ribbon_mode == "on_this_day":
+                goal_sec = ""
+                ribbon_extra_cls = " sp-scholar-ribbon--two"
+            else:
+                goal_sec = (
+                    f'<div class="sp-rib-goal">'
+                    f'<div style="flex:1 1 auto; min-width:0;">'
+                    f'<div class="sp-rib-goal-top">'
+                    f'<span class="sp-rib-kicker" style="margin-bottom:0;">{label_daily_goal}</span>'
+                    f'<span class="sp-rib-goal-pill">{chall_cur}/{chall_target}</span>'
+                    f'</div>'
+                    f'<p class="sp-rib-goal-txt" title="{challenge_text}">{challenge_text}</p>'
+                    f'</div>'
+                    f'{chall_indicator}'
+                    f'</div>'
+                )
 
         gamification_container_style = (
             f"width:100%; max-width: {WIDGET_CONTAINER_MAX_WIDTH}; "
@@ -1377,7 +1392,7 @@ class GamificationManager:
         )
         html_out = (
             f'<div id="gamification-widgets-container" style="{gamification_container_style}">'
-            f'<div class="gamewidget sp-scholar-ribbon">{rank_sec}{streak_sec}{goal_sec}</div>'
+            f'<div class="gamewidget sp-scholar-ribbon{ribbon_extra_cls}">{rank_sec}{streak_sec}{goal_sec}</div>'
             f'</div>'
         )
         return css + otd_css + html_out + otd_tail_html + ma_popover_assets

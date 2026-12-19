@@ -132,7 +132,7 @@ _TOGGLE_KEYS = [
     "workspace_mindmap_tab", "workspace_roadmap_tab",
     "gamification_popups_enabled", "gamification_popup_rank",
     "gamification_popup_level", "gamification_popup_challenge",
-    "minimal_dashboard_enabled", "dashboard_wide_deck_list",
+    "dashboard_wide_deck_list",
     "gamification_widgets_enabled", "study_plan_widget_enabled",
     "daily_fact_widget_enabled", "deadline_bar_enabled",
     "deck_overview_enabled", "mindmap_enabled",
@@ -141,7 +141,7 @@ _TOGGLE_KEYS = [
     "mygo_stage_enabled", "mygo_fog_enabled", "mygo_sparks_enabled",
     "mygo_smoke_enabled", "mygo_glass_enabled", "mygo_bass_enabled",
     "mygo_fireworks_enabled", "mygo_fireworks_text_enabled", "enhanced_deck_tree_enabled",
-    "review_power_tools_enabled", "otd_ai_enabled", "mind_personal_context_enabled",
+    "review_power_tools_enabled", "otd_enabled", "otd_ai_enabled", "mind_personal_context_enabled",
     "mind_radar_auto_prefetch", "mind_x_bookmarks_enabled",
     "gami_ma_enabled", "gami_reviewer_hud_enabled", "gami_quality_multiplier_enabled", "gami_anti_gaming_enabled",
 ]
@@ -443,6 +443,7 @@ if _QT_AVAILABLE:
             except Exception as e:
                 print(f"WebSettings: bad save payload: {e}")
                 self._result = {}
+            self._result["minimal_dashboard_enabled"] = False
             try:
                 from . import custom_background
                 if self._background_action == "replace":
@@ -831,7 +832,7 @@ if _QT_AVAILABLE:
             for key, fallback in _COUNTER_COLOR_DEFAULTS.items():
                 conf[key] = _safe_counter_color(cfg.get(key), fallback)
             for k in _TOGGLE_KEYS:
-                default = k not in ("minimal_dashboard_enabled", "gamification_popup_level", "otd_ai_enabled")
+                default = k not in ("gamification_popup_level", "otd_ai_enabled")
                 conf[k] = bool(cfg.get(k, default))
             trans = dict(_web_translations("settings"))
             if is_zh_lang(cfg):
@@ -906,6 +907,9 @@ if _QT_AVAILABLE:
                     "Review Power Tools": "复习效率套件（可点标签 · 标色 · 打标 · 原地编辑）",
                     "Integrated Clickable Tags, Quick Colour Changing, Quick Tagging (q/w/Shift), and right-click Edit Field During Review.": "集成可点击标签、编辑器快捷键改色（Alt+...）、复习快捷打标（q/w/Shift+...）与右键原地改字段。",
                     "On This Day (Time Capsule)": "那年今日 · 跨软件时光胶囊",
+                    "Enable On This Day (Time Capsule)": "显示「那年今日 · 跨软件时光胶囊」",
+                    "Show or hide the On This Day review history & diary band on the Anki home screen.": "在 Anki 首页开启或完全隐藏「那年今日」往年战绩与日记回顾区块。",
+                    "Language, statistics range, sidebar visibility and quick actions.": "语言、统计范围、侧边栏显示与快捷操作。",
                     "Scholar Ribbon Right Slot": "顶部右侧栏位模式",
                     "Show On This Day diary & Anki history, or switch back to Daily Challenge.": "默认展示「那年今日」（融合 Anki 往年战绩与日记），也可随时切回「每日目标」。",
                     "On This Day (Anki × Diary × ChatGPT)": "那年今日（Anki × 日记 × AI）",

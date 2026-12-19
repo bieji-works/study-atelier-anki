@@ -189,6 +189,7 @@ def get_default_settings() -> Dict[str, Any]:
         "review_power_tools_enabled": True,
         "pomodoro_endel_sync": True,
         "layout_v2_migrated": True,
+        "otd_enabled": True,
         "ribbon_right_mode": "on_this_day",
         "otd_note_source": "obsidian",
         "otd_obsidian_dir": "",
@@ -275,6 +276,9 @@ def load_addon_settings():
         addon_settings["dashboard_wide_deck_list"] = True
         addon_settings["pomodoro_endel_sync"] = True
         addon_settings["layout_v2_migrated"] = True
+        save_addon_settings()
+    if addon_settings.get("minimal_dashboard_enabled", False):
+        addon_settings["minimal_dashboard_enabled"] = False
         save_addon_settings()
 
 def save_addon_settings():
@@ -1404,7 +1408,7 @@ def render_all_deck_browser_widgets(deck_browser: DeckBrowser, content: DeckBrow
                                 fact_theme=demo["fact_theme"])
         demo_stats = dashboard_demo.statistics(demo, int(display_settings.get("stats_time_range", 7)),
                                                int(display_settings.get("stats_consistency_days", 30)))
-    minimal_enabled = bool(display_settings.get("minimal_dashboard_enabled", False))
+    minimal_enabled = False
     if (not minimal_enabled
             and not display_settings.get("gamification_widgets_enabled", True)
             and not display_settings.get("study_plan_widget_enabled", True)
@@ -2459,9 +2463,6 @@ def _add_menus():
     m = mw.form.menuTools.addMenu("Study Atelier")
     _synapse_tools_menu = m
     m.addAction(_("Settings..."), show_settings_dialog)
-    if addon_settings.get("gamification_sidebar_enabled", True) or addon_settings.get("minimal_dashboard_enabled", False):
-        m.addSeparator()
-        m.addAction(_("Toggle Gamification Sidebar"), toggle_gamification_sidebar)
     from . import developer_console
     if developer_console.enabled:
         m.addSeparator()

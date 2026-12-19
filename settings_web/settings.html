@@ -87,6 +87,7 @@
   .dashboard-lock-note{display:none;margin:10px 4px 0;color:var(--muted);font-size:12px;line-height:1.45;}
   .dashboard-lock-note.visible{display:block;}
   .row.setting-locked{opacity:.48;pointer-events:none;}
+  #otdSubRows > .row:first-child{border-top:1px solid var(--hairline);}
   .custom-bg-panel{display:none;}
   .custom-bg-panel.open{display:block;}
   .custom-bg-preview{position:relative;width:100%;height:150px;border-radius:10px;overflow:hidden;
@@ -405,7 +406,7 @@
         <!-- GENERAL -->
         <section class="page active" data-page="general">
           <h1 class="page-title">General</h1>
-          <p class="page-sub">Language, daily facts, the statistics range and when the sidebar is shown.</p>
+          <p class="page-sub">Language, statistics range, sidebar visibility and quick actions.</p>
           <div class="group">
             <div class="row">
               <div class="rl"><div class="rt">Language</div><div class="rd">Interface language. “Auto” follows your Anki language.</div></div>
@@ -624,12 +625,14 @@
         <section class="page" data-page="dashboard">
           <h1 class="page-title">Dashboard</h1>
           <p class="page-sub">Widgets shown on the Anki home screen (the deck list).</p>
-          <div class="group" id="minimalGroup"></div>
-          <div style="height:12px"></div>
           <div class="group" id="dashGroup"></div>
-          <p class="dashboard-lock-note" id="dashboardLockNote">Individual dashboard widgets are unavailable while Minimalist Dashboard is enabled.</p>
           <div class="group-label">On This Day (Time Capsule)</div>
           <div class="group" id="otdSettingsGroup">
+            <div class="row">
+              <div class="rl"><div class="rt">Enable On This Day (Time Capsule)</div><div class="rd">Show or hide the On This Day review history &amp; diary band on the Anki home screen.</div></div>
+              <div class="rc"><label class="switch"><input type="checkbox" data-key="otd_enabled"><span class="slider"></span></label></div>
+            </div>
+            <div id="otdSubRows">
             <div class="row">
               <div class="rl"><div class="rt">Scholar Ribbon Right Slot</div><div class="rd">Show On This Day diary &amp; Anki history, or switch back to Daily Challenge.</div></div>
               <div class="rc"><select class="field" id="ribbon_right_mode">
@@ -658,6 +661,7 @@
             <div class="row">
               <div class="rl"><div class="rt">Extra Notes / Flomo Folder</div><div class="rd">Usually leave blank — Flomo entries already migrated into Obsidian are auto-detected. Only needed for standalone Flomo HTML exports or extra journal folders.</div></div>
               <div class="rc" style="flex:1;max-width:300px;"><input type="text" class="field" id="otd_extra_notes_dir" style="width:100%;" placeholder="~/Documents/Flomo"></div>
+            </div>
             </div>
             <div class="row">
               <div class="rl"><div class="rt">AI Model Integration (On This Day &amp; Mind Studio)</div><div class="rd">Connect any mainstream LLM API or local Ollama to synthesize On This Day reflections and generate AI-era Mind Cards. API keys stay locally in profile data.</div></div>
@@ -938,9 +942,6 @@
     ['study_plan_widget_enabled','Study Plan Widget','Your daily study plan.'],
     ['deadline_bar_enabled','Deadline Bar','A countdown bar towards your exam or deadline.'],
   ];
-  var MINIMAL_DASH = [
-    ['minimal_dashboard_enabled','Minimalist Dashboard','Shows level, streak, challenge, study plan, deadline and key statistics in one compact panel.'],
-  ];
   var DECK = [
     ['deck_overview_enabled','Custom Deck Dashboard','Replaces the standard overview with retention, hard cards and more.'],
   ];
@@ -1012,20 +1013,6 @@
         btn.addEventListener('click', function(){ bridge('editShortcut', btn.dataset.shortcutKey); });
       });
     }
-  }
-
-  function syncMinimalDashboardControls(){
-    var minimal = document.querySelector('input[data-key="minimal_dashboard_enabled"]');
-    var locked = !!(minimal && minimal.checked);
-    DASH.forEach(function(def){
-      var cb = document.querySelector('input[data-key="'+def[0]+'"]');
-      if(!cb) return;
-      cb.disabled = locked;
-      var row = cb.closest('.row');
-      if(row) row.classList.toggle('mode-locked', locked);
-    });
-    var note = document.getElementById('dashboardLockNote');
-    if(note) note.classList.toggle('visible', locked);
   }
 
   window.setSidebarShortcut = function(data){
@@ -1434,7 +1421,6 @@
       syncDeckCounterControls();
 
       // toggles
-      renderToggles('minimalGroup', MINIMAL_DASH, cfg);
       renderToggles('dashGroup', DASH, cfg);
       renderToggles('celebrationGroup', [
         ['gamification_popups_enabled','Celebration popups','Show celebrations on the dashboard.'],
@@ -1468,9 +1454,6 @@
         if(fwVolTxt) fwVolTxt.textContent = fwVol.value + '%';
         fwVol.oninput = function(){ if(fwVolTxt) fwVolTxt.textContent = fwVol.value + '%'; };
       }
-      var minimalToggle = document.querySelector('input[data-key="minimal_dashboard_enabled"]');
-      if(minimalToggle) minimalToggle.addEventListener('change', syncMinimalDashboardControls);
-      syncMinimalDashboardControls();
       var gamiMaToggle = document.querySelector('input[data-key="gami_ma_enabled"]');
       var gamiMaRows = document.getElementById('gamiMaRows');
       function syncGamiMaRows(){ if(gamiMaRows && gamiMaToggle) gamiMaRows.hidden = !gamiMaToggle.checked; }
@@ -1479,6 +1462,10 @@
       setSelect('gami_weekly_days_goal', String(cfg.gami_weekly_days_goal != null ? cfg.gami_weekly_days_goal : 6));
       setSelect('gami_min_think_ms', String(cfg.gami_min_think_ms != null ? cfg.gami_min_think_ms : 1200));
       setSelect('gami_streak_min_reviews', String(cfg.gami_streak_min_reviews != null ? cfg.gami_streak_min_reviews : 1));
+      var otdToggle = document.querySelector('input[data-key="otd_enabled"]');
+      var otdSubRows = document.getElementById('otdSubRows');
+      function syncOtdSubRows(){ if(otdSubRows && otdToggle) otdSubRows.hidden = !otdToggle.checked; }
+      if(otdToggle){ otdToggle.addEventListener('change', syncOtdSubRows); syncOtdSubRows(); }
       var otdAiToggle = document.querySelector('input[data-key="otd_ai_enabled"]');
       var otdAiPanel = document.getElementById('otdAiPanel');
       function syncOtdAiPanel(){ if(otdAiPanel && otdAiToggle) otdAiPanel.hidden = !otdAiToggle.checked; }
