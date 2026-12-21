@@ -2088,6 +2088,20 @@ def build_stage_body_script(
     }});
   }}
 
+  var MOOD_HM_ACCENT = {{
+    partita:  {{ light: '#619971', dark: '#8FD4A4' }},
+    forest:   {{ light: '#4E8C6E', dark: '#72C99A' }},
+    cassette: {{ light: '#C87A42', dark: '#E59B5E' }},
+    still:    {{ light: '#646A65', dark: '#9CA49E' }}
+  }};
+
+  function syncHeatmapAccent() {{
+    var hm = document.getElementById('sp-native-heatmap');
+    if (!hm) return;
+    var pair = MOOD_HM_ACCENT[state.mood] || MOOD_HM_ACCENT.partita;
+    hm.style.setProperty('--hm-accent', isDark() ? pair.dark : pair.light);
+  }}
+
   function syncCtl() {{
     nameEl.textContent = (MOODS[state.mood] || MOODS.partita).label;
     Array.prototype.forEach.call(ctl.querySelectorAll('.mygo-mood-btn'), function(b) {{
@@ -2096,6 +2110,7 @@ def build_stage_body_script(
     Array.prototype.forEach.call(ctl.querySelectorAll('.mygo-fx-btn'), function(b) {{
       b.classList.toggle('on', !!state[b.dataset.fx]);
     }});
+    syncHeatmapAccent();
   }}
   syncCtl();
 
