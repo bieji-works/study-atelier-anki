@@ -470,9 +470,13 @@ def _add_launcher_toggle_to_top_toolbar(links, toolbar) -> None:
         print(f"SynapsePro: could not add sidebar toolbar button: {e}")
 
 # --- State Change Notification (Show/Hide Sidebar) ---
+def on_state_will_change(new_state: str, old_state: str):
+    _sync_webview_bg_colors(new_state)
+
+
 def on_state_change(new_state: str, old_state: str):
     global launcher_dock_widget
-    _sync_webview_bg_colors()
+    _sync_webview_bg_colors(new_state)
     _sync_toolbar_review_class(new_state)
     try:
         custom_background.sync_state(new_state)
@@ -773,7 +777,7 @@ def _get_theme_bg_hex(night: bool) -> str:
     return fallback
 
 
-def _sync_webview_bg_colors():
+def _sync_webview_bg_colors(target_state=None):
     """Match the Qt-level backgrounds to the active theme.
 
     The main screen and the bottom button bar are two separate web views. At
@@ -785,17 +789,18 @@ def _sync_webview_bg_colors():
     try:
         if not mw or not addon_settings.get("theme_enabled", True):
             return
-        from aqt.qt import QColor
+        from aqt.qt import QColor, QPalette
         night = False
         try:
             night = bool(mw.pm.night_mode())
         except Exception:
             pass
+        state_now = target_state if target_state is not None else getattr(mw, "state", "")
         theme_qc = QColor(_get_theme_bg_hex(night))
         custom_active = bool(
             addon_settings.get("custom_background_enabled", False)
             and custom_background.has_image()
-            and getattr(mw, "state", "") in custom_background.ACTIVE_STATES
+            and state_now in custom_background.ACTIVE_STATES
         )
         qc = QColor(0, 0, 0, 0) if custom_active else theme_qc
         if not qc.isValid():
@@ -807,12 +812,24 @@ def _sync_webview_bg_colors():
             try:
                 if wv is not None and wv.page() is not None:
                     page_color = qc
-                    if getattr(mw, "state", "") == "review":
+                    if state_now == "review":
                         if addon_settings.get("mygo_stage_enabled", True):
                             page_color = QColor("#0D1018" if night else "#F2ECE0")
                         elif addon_settings.get("active_theme") == "none.css" and wv is getattr(getattr(mw, "toolbar", None), "web", None):
                             page_color = QColor("#303030" if night else "#ffffff")
                     wv.page().setBackgroundColor(page_color)
+                    try:
+                        wpal = wv.palette()
+                        fill_qc = theme_qc if page_color.alpha() == 0 else page_color
+                        wpal.setColor(QPalette.ColorRole.Window, fill_qc)
+                        wpal.setColor(QPalette.ColorRole.Base, fill_qc)
+                        wv.setPalette(wpal)
+                        wv.setStyleSheet(
+                            "background: transparent;" if page_color.alpha() == 0
+                            else f"background: {page_color.name()};"
+                        )
+                    except Exception:
+                        pass
             except Exception:
                 pass
         try:
@@ -2744,6 +2761,8 @@ if modules_loaded and mw and gui_hooks:
     gui_hooks.deck_browser_will_render_content.append(render_all_deck_browser_widgets)
     gui_hooks.webview_did_receive_js_message.append(webview_did_receive_js_message)
     gui_hooks.profile_did_open.append(_add_menus)
+    if hasattr(gui_hooks, "state_will_change"):
+        gui_hooks.state_will_change.append(on_state_will_change)
     gui_hooks.state_did_change.append(on_state_change)
     if hasattr(gui_hooks, "top_toolbar_did_init_links"):
         gui_hooks.top_toolbar_did_init_links.append(
