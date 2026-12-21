@@ -1030,20 +1030,36 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
 
   var fireClickCount = 0;
   var fireClickTimer = null;
+  var eggSettleTimer = null;
+  var spamLocked = false;
+  var lastEggAt = 0;
   fireBtn.addEventListener('click', function(e) {{
     e.stopPropagation();
     fireClickCount += 1;
     if (fireClickTimer) clearTimeout(fireClickTimer);
-    if (fireClickCount >= 3) {{
-      fireClickCount = 0;
-      fireClickTimer = null;
-      triggerTextFirework();
-      return;
+    if (eggSettleTimer) {{
+      clearTimeout(eggSettleTimer);
+      eggSettleTimer = null;
+    }}
+    if (fireClickCount >= 4) {{
+      spamLocked = true;
     }}
     fireClickTimer = setTimeout(function() {{
       fireClickCount = 0;
+      spamLocked = false;
       fireClickTimer = null;
-    }}, 900);
+    }}, 1100);
+
+    if (!spamLocked && fireClickCount === 3 && (Date.now() - lastEggAt > 6000)) {{
+      eggSettleTimer = setTimeout(function() {{
+        eggSettleTimer = null;
+        if (!spamLocked && fireClickCount === 3) {{
+          fireClickCount = 0;
+          lastEggAt = Date.now();
+          triggerTextFirework();
+        }}
+      }}, 300);
+    }}
     triggerFirework(4, 5, true);
   }});
   gearBtn.addEventListener('click', function(e) {{
