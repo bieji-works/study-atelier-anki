@@ -467,6 +467,10 @@ body.night_mode #mygo-fw-pill {{
   background: #F5D58A;
   box-shadow: 0 0 8px rgba(245, 213, 138, 0.75);
 }}
+#mygo-fw-pill.off {{
+  opacity: 0.62;
+  color: #7D7E78;
+}}
 #mygo-fw-pill.off .fw-dot {{
   background: #8E9088;
   box-shadow: none;
@@ -483,10 +487,10 @@ body.night_mode #mygo-fw-pill {{
   display: none;
   position: absolute;
   right: 0;
-  bottom: 37px;
-  width: 264px;
-  padding: 14px;
-  border-radius: 16px;
+  bottom: 36px;
+  width: 204px;
+  padding: 11px 12px;
+  border-radius: 14px;
   border: 1px solid rgba(165, 158, 142, 0.34);
   background: rgba(253, 252, 249, 0.90);
   backdrop-filter: blur(22px) saturate(165%);
@@ -515,49 +519,111 @@ body.night_mode #mygo-fw-pop {{
 .fw-sec-label:first-child {{
   margin-top: 0;
 }}
-.fw-row {{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 28px;
-  margin-bottom: 8px;
+.fw-top-toggles {{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid rgba(140, 134, 120, 0.16);
 }}
-.fw-row-label {{
-  font-size: 12px;
-  font-weight: 620;
+html.night-mode .fw-top-toggles,
+body.nightMode .fw-top-toggles,
+body.night_mode .fw-top-toggles {{
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}}
+.fw-text-toggle {{
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px;
+  width: 100% !important;
+  height: 24px !important;
+  padding: 0 4px !important;
+  border: none !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  font: inherit;
+  font-size: 11.5px !important;
+  font-weight: 650;
+  white-space: nowrap !important;
+  cursor: pointer;
+  color: rgba(110, 109, 103, 0.70) !important;
+  opacity: 0.56;
+  transition: color 0.18s ease, opacity 0.18s ease, background-color 0.14s ease;
+}}
+html.night-mode .fw-text-toggle,
+body.nightMode .fw-text-toggle,
+body.night_mode .fw-text-toggle {{
+  color: rgba(185, 184, 178, 0.58) !important;
+}}
+.fw-text-toggle:hover {{
+  background: rgba(140, 134, 120, 0.10) !important;
+}}
+html.night-mode .fw-text-toggle:hover,
+body.nightMode .fw-text-toggle:hover,
+body.night_mode .fw-text-toggle:hover {{
+  background: rgba(255, 255, 255, 0.07) !important;
+}}
+.fw-text-toggle .fw-t-dot {{
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.65;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}}
+.fw-text-toggle.on {{
+  color: {accent} !important;
+  opacity: 1 !important;
+}}
+html.night-mode .fw-text-toggle.on,
+body.nightMode .fw-text-toggle.on,
+body.night_mode .fw-text-toggle.on {{
+  color: {accent_bright} !important;
+  opacity: 1 !important;
+}}
+.fw-text-toggle.on .fw-t-dot {{
+  opacity: 1;
+  box-shadow: 0 0 6px rgba({r}, {g}, {b}, 0.65);
+}}
+html.night-mode .fw-text-toggle.on .fw-t-dot,
+body.nightMode .fw-text-toggle.on .fw-t-dot,
+body.night_mode .fw-text-toggle.on .fw-t-dot {{
+  box-shadow: 0 0 7px rgba({br}, {bg_c}, {bb}, 0.72);
 }}
 .fw-voice-grid {{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 6px;
+  gap: 5px;
+  margin-bottom: 5px;
 }}
 .fw-sfx-grid {{
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: 5px;
+  margin-bottom: 8px;
 }}
 .fw-mode-grid {{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: 5px;
+  margin-bottom: 8px;
 }}
 .fw-btn {{
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  height: 30px !important;
-  padding: 0 8px !important;
+  height: 27px !important;
+  padding: 0 5px !important;
   line-height: 1 !important;
   border: 1px solid rgba(140, 134, 120, 0.24);
   background: rgba(255, 255, 255, 0.48);
   color: inherit;
-  border-radius: 9px !important;
+  border-radius: 8px !important;
   font: inherit;
-  font-size: 11.5px !important;
+  font-size: 11px !important;
   font-weight: 600;
   white-space: nowrap !important;
   width: auto;
@@ -569,12 +635,6 @@ body.night_mode #mygo-fw-pop {{
 .fw-sfx-grid .fw-btn,
 .fw-mode-grid .fw-btn {{
   width: 100% !important;
-}}
-.fw-toggle-btn {{
-  width: 76px !important;
-  min-width: 76px !important;
-  height: 28px !important;
-  border-radius: 999px !important;
 }}
 html.night-mode .fw-btn,
 body.nightMode .fw-btn,
@@ -597,12 +657,17 @@ body.night_mode .fw-btn.on {{
 .fw-vol-wrap {{
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 4px 0 10px;
-  font-size: 11.5px;
+  gap: 6px;
+  margin: 3px 0 8px;
+  font-size: 11px;
+}}
+.fw-vol-wrap span {{
+  white-space: nowrap;
+  flex-shrink: 0;
 }}
 .fw-vol-wrap input[type="range"] {{
   flex: 1;
+  min-width: 0;
   accent-color: {accent};
 }}
 .fw-test-btn {{
@@ -610,14 +675,14 @@ body.night_mode .fw-btn.on {{
   align-items: center !important;
   justify-content: center !important;
   width: 100% !important;
-  height: 34px !important;
+  height: 30px !important;
   margin: 0 !important;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
   box-sizing: border-box !important;
   border: none;
-  border-radius: 10px !important;
+  border-radius: 9px !important;
   font: inherit;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 650;
   cursor: pointer;
   color: #FFFFFF;
@@ -650,12 +715,13 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
             "snd_firework": "烟花",
             "snd_mute": "静音",
             "triggerSec": "触发时机",
-            "mode_smart": "好/简单放烟花",
-            "mode_all": "每次都放烟花",
+            "mode_smart": "好 / 简单",
+            "mode_all": "每次作答",
             "volume": "音量",
-            "testBtn": "✦ 试听鼓励 · 放烟花",
+            "testBtn": "✦ 试听放烟花",
             "customVoicesBtn": "自定义语音包目录",
-            "pillTitle": "烟花、语音与鼓励文字设置",
+            "pillTitle": "单击打开设置 · 双击直接试听烟花",
+            "toggleHint": "点击文字切换开启/关闭",
             "pillText": "✦ 鼓励",
             "streakPrefix": "连胜 ",
             "milestoneTpl": "连胜 {n} 题！你太棒了！",
@@ -698,11 +764,12 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
             "snd_mute": "Mute",
             "triggerSec": "Trigger",
             "mode_smart": "Good / Easy",
-            "mode_all": "Every Answer",
+            "mode_all": "Every Card",
             "volume": "Vol",
-            "testBtn": "✦ Test · Praise & Firework",
+            "testBtn": "✦ Test Firework",
             "customVoicesBtn": "Custom Voice Folder",
-            "pillTitle": "Fireworks, spoken praise & text settings",
+            "pillTitle": "Click: settings · Double-click: test firework",
+            "toggleHint": "Click text to toggle on/off",
             "pillText": "✦ Praise",
             "streakPrefix": "Streak ",
             "milestoneTpl": "{n} in a row! You're on fire!",
@@ -796,13 +863,9 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
   ctl.id = 'mygo-fw-ctl';
   ctl.innerHTML =
     '<div id="mygo-fw-pop" role="dialog" aria-label="' + (L.dialogAria || 'Fireworks Settings') + '">' +
-      '<div class="fw-row">' +
-        '<span class="fw-row-label" style="font-weight:700;">' + (L.title || 'Fireworks & Praise') + '</span>' +
-        '<button type="button" class="fw-btn fw-toggle-btn" id="fw-enable-btn"></button>' +
-      '</div>' +
-      '<div class="fw-row">' +
-        '<span class="fw-row-label" style="opacity:0.84;">' + (L.textLabel || 'Praise Text') + '</span>' +
-        '<button type="button" class="fw-btn fw-toggle-btn" id="fw-text-btn"></button>' +
+      '<div class="fw-top-toggles" title="' + (L.toggleHint || 'Click text to toggle') + '">' +
+        '<button type="button" class="fw-text-toggle" id="fw-enable-btn"><span class="fw-t-dot"></span><span>' + (L.title || 'Fireworks') + '</span></button>' +
+        '<button type="button" class="fw-text-toggle" id="fw-text-btn"><span class="fw-t-dot"></span><span>' + (L.textLabel || 'Praise Text') + '</span></button>' +
       '</div>' +
       '<div class="fw-sec-label">' + (L.soundSec || 'Voice / Sound') + '</div>' +
       '<div class="fw-voice-grid">' +
@@ -840,11 +903,11 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
 
   function syncUI() {{
     pill.classList.toggle('off', !prefs.enabled);
-    enableBtn.textContent = prefs.enabled ? (L.on || 'On') : (L.off || 'Off');
     enableBtn.classList.toggle('on', prefs.enabled);
+    enableBtn.setAttribute('aria-pressed', prefs.enabled ? 'true' : 'false');
     if (textBtn) {{
-      textBtn.textContent = prefs.textEnabled ? (L.textOn || 'Show') : (L.textOff || 'Hidden');
       textBtn.classList.toggle('on', prefs.textEnabled);
+      textBtn.setAttribute('aria-pressed', prefs.textEnabled ? 'true' : 'false');
     }}
     Array.prototype.forEach.call(ctl.querySelectorAll('.fw-snd'), function(b) {{
       b.classList.toggle('on', b.dataset.snd === prefs.sound);
@@ -867,9 +930,23 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     syncUI();
   }};
 
+  var pillClickTimer = null;
   pill.addEventListener('click', function(e) {{
     e.stopPropagation();
-    pop.classList.toggle('open');
+    if (pillClickTimer) clearTimeout(pillClickTimer);
+    pillClickTimer = setTimeout(function() {{
+      pillClickTimer = null;
+      pop.classList.toggle('open');
+    }}, 210);
+  }});
+  pill.addEventListener('dblclick', function(e) {{
+    e.stopPropagation();
+    e.preventDefault();
+    if (pillClickTimer) {{
+      clearTimeout(pillClickTimer);
+      pillClickTimer = null;
+    }}
+    triggerFirework(4, 5, true);
   }});
   pop.addEventListener('click', function(e) {{ e.stopPropagation(); }});
   document.addEventListener('click', function() {{ pop.classList.remove('open'); }});
