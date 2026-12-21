@@ -1211,6 +1211,7 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
 
   var rockets = [];
   var particles = [];
+  var rings = [];
   var rafId = 0;
   var lastT = 0;
 
@@ -1266,25 +1267,30 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     var octx = off.getContext('2d');
     if (!octx) return [];
     var isZh = /[\u4e00-\u9fff]/.test(text);
-    var fontPx = isZh ? 72 : 54;
-    octx.font = '900 ' + fontPx + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", sans-serif';
-    var tw = Math.max(60, Math.ceil(octx.measureText(text).width) + 24);
-    var th = Math.ceil(fontPx * 1.35);
+    var fontPx = isZh ? 112 : 88;
+    var fontStr = '900 ' + fontPx + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", sans-serif';
+    octx.font = fontStr;
+    var tw = Math.max(80, Math.ceil(octx.measureText(text).width) + 32);
+    var th = Math.ceil(fontPx * 1.4);
     off.width = tw;
     off.height = th;
-    octx.font = '900 ' + fontPx + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", sans-serif';
+    octx.font = fontStr;
     octx.fillStyle = '#ffffff';
     octx.textAlign = 'center';
     octx.textBaseline = 'middle';
     octx.fillText(text, tw / 2, th / 2);
     var data = octx.getImageData(0, 0, tw, th).data;
-    var step = tw > 420 ? 4 : 3;
-    var scale = Math.min(1.12, (vw * 0.72) / tw);
+    var step = tw > 760 ? 5 : (tw > 520 ? 4 : 3);
+    var scale = Math.min(2.4, (vw * 0.84) / tw, (vh * 0.36) / th);
     var pts = [];
     for (var y = 0; y < th; y += step) {{
       for (var x = 0; x < tw; x += step) {{
-        if (data[(y * tw + x) * 4 + 3] > 140) {{
-          pts.push({{ dx: (x - tw / 2) * scale, dy: (y - th / 2) * scale }});
+        if (data[(y * tw + x) * 4 + 3] > 128) {{
+          pts.push({{
+            dx: (x - tw / 2) * scale,
+            dy: (y - th / 2) * scale,
+            nx: x / tw
+          }});
         }}
       }}
     }}
@@ -1294,22 +1300,32 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
   function spawnTextBurst(cx, cy, text) {{
     var pal = getPalette();
     var pts = sampleTextPoints(text);
-    spawnBurst(cx, cy, 32, 0.92);
+    rings.push({{
+      x: cx, y: cy,
+      r: 8,
+      maxR: Math.min(vw, vh) * 0.34,
+      life: 1.0,
+      color: pal[0]
+    }});
+    spawnBurst(cx, cy, 44, 1.15);
     for (var i = 0; i < pts.length; i++) {{
       var pt = pts[i];
-      var col = pal[Math.floor((i / Math.max(1, pts.length)) * pal.length) % pal.length];
+      var colIdx = Math.floor(pt.nx * pal.length) % pal.length;
+      var col = pal[colIdx];
+      var ang = Math.random() * Math.PI * 2;
+      var drift = 16 + Math.random() * 28;
       particles.push({{
         x: cx, y: cy,
         px: cx, py: cy,
         tx: cx + pt.dx,
         ty: cy + pt.dy,
-        vx: (Math.random() - 0.5) * 42,
-        vy: (Math.random() - 0.5) * 42,
-        r: 1.5 + Math.random() * 0.85,
-        life: 2.3,
-        hold: 1.55,
+        vx: Math.cos(ang) * drift,
+        vy: Math.sin(ang) * drift - 14,
+        r: 1.95 + Math.random() * 1.05,
+        life: 1.35 + Math.random() * 0.55,
+        hold: 1.75 + pt.nx * 0.55 + Math.random() * 0.45,
         isText: true,
-        decay: 0.78 + Math.random() * 0.35,
+        decay: 0.72 + Math.random() * 0.38,
         color: col,
         twinkle: Math.random() * Math.PI * 2
       }});
@@ -1360,31 +1376,61 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
       }}
     }}
 
+    for (var rgIdx = rings.length - 1; rgIdx >= 0; rgIdx--) {{
+      var rg = rings[rgIdx];
+      rg.r += (rg.maxR - rg.r) * Math.min(1, dt * 5.5);
+      rg.life -= dt * 1.45;
+      if (rg.life <= 0) {{ rings.splice(rgIdx, 1); continue; }}
+      ctx.globalAlpha = Math.max(0, rg.life) * 0.42;
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }}
+
     for (var i = particles.length - 1; i >= 0; i--) {{
       var p = particles[i];
       p.px = p.x; p.py = p.y;
       if (p.isText && p.hold > 0) {{
         p.hold -= dt;
-        var easeT = Math.min(1, dt * 8.5);
-        p.x += (p.tx - p.x) * easeT + Math.sin(now * 0.01 + p.twinkle) * 0.14;
-        p.y += (p.ty - p.y) * easeT + Math.cos(now * 0.01 + p.twinkle) * 0.10;
+        var easeT = Math.min(1, dt * 9.5);
+        p.x += (p.tx - p.x) * easeT + Math.sin(now * 0.009 + p.twinkle) * 0.16;
+        p.y += (p.ty - p.y) * easeT + Math.cos(now * 0.009 + p.twinkle) * 0.12;
+      }} else if (p.isText) {{
+        /* Weightless stardust dissolve: gentle upward/sideways shimmer & fade */
+        p.vx += Math.sin(now * 0.006 + p.twinkle) * 26 * dt;
+        p.vy += (14 - Math.abs(Math.cos(p.twinkle)) * 18) * dt;
+        p.vx *= Math.pow(0.45, dt);
+        p.vy *= Math.pow(0.45, dt);
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= p.decay * dt;
       }} else {{
         p.vx *= Math.pow(0.28, dt);
         p.vy *= Math.pow(0.28, dt);
-        p.vy += (p.isText ? 95 : 175) * dt;
+        p.vy += 175 * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.life -= p.decay * dt;
       }}
       if (p.life <= 0) {{ particles.splice(i, 1); continue; }}
-      var alpha = Math.max(0, Math.min(1, p.life)) * (0.72 + 0.28 * Math.sin(now * 0.018 + p.twinkle));
-      ctx.globalAlpha = alpha * 0.55;
-      ctx.strokeStyle = p.color;
-      ctx.lineWidth = p.r * 0.9;
-      ctx.beginPath();
-      ctx.moveTo(p.px, p.py);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
+      var alpha = Math.max(0, Math.min(1, p.life)) * (0.76 + 0.24 * Math.sin(now * 0.02 + p.twinkle));
+      if (p.isText) {{
+        ctx.globalAlpha = alpha * 0.24;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }} else {{
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.r * 0.9;
+        ctx.beginPath();
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }}
 
       ctx.globalAlpha = alpha;
       ctx.fillStyle = p.color;
@@ -1395,7 +1441,7 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     ctx.restore();
     ctx.globalAlpha = 1.0;
 
-    if (rockets.length > 0 || particles.length > 0) {{
+    if (rockets.length > 0 || particles.length > 0 || rings.length > 0) {{
       rafId = requestAnimationFrame(tick);
     }} else {{
       rafId = 0;
@@ -1437,20 +1483,43 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     return arr[Math.floor(Math.random() * arr.length)];
   }}
 
-  var EGG_ZH = ['你是最棒的', '你是最厉害的', '未来可期', '光芒万丈'];
-  var EGG_EN = ['YOU ARE THE BEST', 'SIMPLY AMAZING', 'KEEP SHINING', 'UNSTOPPABLE'];
+  var EGG_ZH = [
+    '你比烟花更耀眼',
+    '漫天星光 只为你亮',
+    '哇！隐藏烟花解锁',
+    '连星星都在为你鼓掌',
+    '这一刻 属于你的高光',
+    '太强了 学习天花板',
+    '知识宇宙 为你绽放',
+    '今日份心动烟花 ✦'
+  ];
+  var EGG_EN = [
+    'SURPRISE! YOU SHINE',
+    'WRITTEN IN THE STARS',
+    'SECRET UNLOCKED ★',
+    'THE SKY APPLAUDS YOU',
+    'BRIGHTER THAN FIREWORKS',
+    'MAIN CHARACTER MOMENT',
+    'PURE MAGIC ★',
+    'UNSTOPPABLE GENIUS'
+  ];
 
   function triggerTextFirework() {{
     var msg = pick(prefs.eggLang === 'en' ? EGG_EN : EGG_ZH);
     showToast('✦ ' + msg, 5);
     playSound(prefs.sound === 'mute' ? 'mute' : 'firework', 4, 5, true);
     if (reduced) return;
-    spawnRocket(vw * 0.5, vh * 0.34, 42, 1.0, msg);
+    spawnRocket(vw * 0.5, vh * 0.36, 48, 1.05, msg);
     setTimeout(function() {{
-      spawnRocket(vw * 0.24, vh * 0.26, 26, 0.85);
-      spawnRocket(vw * 0.76, vh * 0.26, 26, 0.85);
+      spawnRocket(vw * 0.16, vh * 0.22, 30, 0.92);
+      spawnRocket(vw * 0.84, vh * 0.22, 30, 0.92);
       ensureLoop();
-    }}, 160);
+    }}, 150);
+    setTimeout(function() {{
+      spawnRocket(vw * 0.22, vh * 0.48, 24, 0.82);
+      spawnRocket(vw * 0.78, vh * 0.48, 24, 0.82);
+      ensureLoop();
+    }}, 420);
     ensureLoop();
   }}
 
