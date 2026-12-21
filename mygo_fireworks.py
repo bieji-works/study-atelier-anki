@@ -1283,11 +1283,23 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     var octx = off.getContext('2d');
     if (!octx) return [];
     var isZh = /[\u4e00-\u9fff]/.test(text);
-    var fontPx = isZh ? 112 : 88;
-    var fontStr = '900 ' + fontPx + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", sans-serif';
+    var fontPx = isZh ? 116 : 92;
+    var zhFonts = [
+      '"Xingkai SC", "STXingkai", "Kaiti SC", "STKaiti", cursive, serif',
+      '"Kaiti SC", "STKaiti", "Xingkai SC", "Hiragino Maru Gothic ProN", serif',
+      '"Yuanti SC", "Hiragino Maru Gothic ProN", "Xingkai SC", sans-serif'
+    ];
+    var enFonts = [
+      'italic 700 ' + fontPx + 'px "Apple Chancery", "Snell Roundhand", "Brush Script MT", cursive, serif',
+      'italic 700 ' + fontPx + 'px "Snell Roundhand", "Apple Chancery", "Georgia", cursive, serif',
+      '700 ' + fontPx + 'px "Georgia", "Palatino", "Times New Roman", serif'
+    ];
+    var fontStr = isZh
+      ? ('600 ' + fontPx + 'px ' + pick(zhFonts))
+      : pick(enFonts);
     octx.font = fontStr;
-    var tw = Math.max(80, Math.ceil(octx.measureText(text).width) + 32);
-    var th = Math.ceil(fontPx * 1.4);
+    var tw = Math.max(80, Math.ceil(octx.measureText(text).width) + 40);
+    var th = Math.ceil(fontPx * 1.48);
     off.width = tw;
     off.height = th;
     octx.font = fontStr;
@@ -1297,15 +1309,29 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     octx.fillText(text, tw / 2, th / 2);
     var data = octx.getImageData(0, 0, tw, th).data;
     var step = tw > 760 ? 5 : (tw > 520 ? 4 : 3);
-    var scale = Math.min(2.4, (vw * 0.84) / tw, (vh * 0.36) / th);
+    var scale = Math.min(2.35, (vw * 0.84) / tw, (vh * 0.34) / th);
+    var shape = pick(['arch', 'wave', 'tilt', 'smile']);
+    var amp = Math.min(88, vh * 0.13);
     var pts = [];
     for (var y = 0; y < th; y += step) {{
       for (var x = 0; x < tw; x += step) {{
-        if (data[(y * tw + x) * 4 + 3] > 128) {{
+        if (data[(y * tw + x) * 4 + 3] > 120) {{
+          var nx = x / tw;
+          var u = (nx - 0.5) * 2.0;
+          var offsetY = 0;
+          if (shape === 'arch') {{
+            offsetY = -(1.0 - u * u) * amp + amp * 0.42;
+          }} else if (shape === 'wave') {{
+            offsetY = -Math.sin(u * Math.PI * 1.15) * (amp * 0.58);
+          }} else if (shape === 'tilt') {{
+            offsetY = -u * (amp * 0.65);
+          }} else {{
+            offsetY = (1.0 - u * u) * (amp * 0.65) - amp * 0.28;
+          }}
           pts.push({{
             dx: (x - tw / 2) * scale,
-            dy: (y - th / 2) * scale,
-            nx: x / tw
+            dy: (y - th / 2) * scale + offsetY,
+            nx: nx
           }});
         }}
       }}
@@ -1314,7 +1340,20 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
   }}
 
   function spawnTextBurst(cx, cy, text) {{
-    var pal = getPalette();
+    var basePal = getPalette();
+    var night = isNightMode();
+    var themes = night ? [
+      basePal,
+      ['#F5D58A', '#FFB35C', '#FF70A6', '#F5D58A'],
+      ['#8FD4A4', '#6BC5F0', '#C77DFF', '#8FD4A4'],
+      ['#FF70A6', '#C77DFF', '#6BC5F0', '#F5D58A']
+    ] : [
+      basePal,
+      ['#C68B2C', '#C85A4A', '#B5486A', '#C68B2C'],
+      ['#3F875D', '#3D6FA6', '#2B8A8A', '#3F875D'],
+      ['#9B5EA8', '#C85A4A', '#C68B2C', '#3D6FA6']
+    ];
+    var pal = pick(themes);
     var pts = sampleTextPoints(text);
     rings.push({{
       x: cx, y: cy,
@@ -1339,11 +1378,11 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
         vx: Math.cos(ang) * drift,
         vy: Math.sin(ang) * drift - 14,
         r: 1.95 + Math.random() * 1.05,
-        life: 1.25 + Math.random() * 0.55,
-        hold: 1.45 + pt.nx * 0.42 + Math.random() * 0.28,
+        life: 1.45 + Math.random() * 0.55,
+        hold: 2.85 + pt.nx * 0.55 + Math.random() * 0.35,
         isText: true,
         released: false,
-        decay: 0.78 + Math.random() * 0.42,
+        decay: 0.65 + Math.random() * 0.35,
         color: col,
         twinkle: Math.random() * Math.PI * 2
       }});
@@ -1496,7 +1535,7 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
   var PHRASES_AGAIN = P.again || ['Try again, you have got this!'];
 
   var toastTimer = null;
-  function showToast(msg, combo) {{
+  function showToast(msg, combo, durMs) {{
     if (!prefs.textEnabled) {{
       toast.classList.remove('whisper');
       toast.innerHTML = '';
@@ -1510,7 +1549,7 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function() {{
       toast.classList.remove('whisper');
-    }}, 1100);
+    }}, durMs || 1100);
   }}
 
   function pick(arr) {{
@@ -1540,7 +1579,7 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
 
   function triggerTextFirework(comboCount, fromReview) {{
     var msg = pick(prefs.eggLang === 'en' ? EGG_EN : EGG_ZH);
-    showToast('✦ ' + msg, comboCount || 5);
+    showToast('✦ ' + msg, comboCount || 5, 3200);
     playSound(fromReview ? (prefs.sound === 'mute' ? 'mute' : prefs.sound) : (prefs.sound === 'mute' ? 'mute' : 'firework'), 4, comboCount || 5, !fromReview);
     if (reduced) return;
     spawnRocket(vw * 0.5, vh * 0.36, 48, 1.05, msg);
