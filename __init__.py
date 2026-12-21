@@ -2048,8 +2048,10 @@ def inject_theme_assets(web_content: WebContent, context: Optional[Any]):
                 _flash_bg = "#0D1018" if _night else "#F2ECE0"
             else:
                 _flash_bg = _get_theme_bg_hex(_night)
+            _meta_scheme = '<meta name="color-scheme" content="dark">' if _night else ''
             web_content.head = (
-                f"<style id=\"sa-anti-flash\">html,body{{background:{_flash_bg};background-color:{_flash_bg};}}</style>"
+                _meta_scheme
+                + f"<style id=\"sa-anti-flash\">html,body{{background:{_flash_bg};background-color:{_flash_bg};}}</style>"
                 + web_content.head
             )
             web_content.css.append(f"/_addons/{addon_pkg}/theme/user_files/{css_file}?v={int(os.path.getmtime(local_path))}")
@@ -2764,6 +2766,19 @@ if modules_loaded and mw and gui_hooks:
     if hasattr(gui_hooks, "state_will_change"):
         gui_hooks.state_will_change.append(on_state_will_change)
     gui_hooks.state_did_change.append(on_state_change)
+    try:
+        from anki.hooks import wrap as _anki_wrap
+        from aqt.webview import AnkiWebView as _AnkiWebView
+        def _sa_after_std_html(self, *args, **kwargs):
+            if mw and self in (
+                getattr(mw, "web", None),
+                getattr(mw, "bottomWeb", None),
+                getattr(getattr(mw, "toolbar", None), "web", None),
+            ):
+                _sync_webview_bg_colors()
+        _AnkiWebView.stdHtml = _anki_wrap(_AnkiWebView.stdHtml, _sa_after_std_html, "after")
+    except Exception:
+        pass
     if hasattr(gui_hooks, "top_toolbar_did_init_links"):
         gui_hooks.top_toolbar_did_init_links.append(
             _add_launcher_toggle_to_top_toolbar
