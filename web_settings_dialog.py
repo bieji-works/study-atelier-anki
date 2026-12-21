@@ -141,7 +141,7 @@ _TOGGLE_KEYS = [
     "mygo_stage_enabled", "mygo_fog_enabled", "mygo_sparks_enabled",
     "mygo_smoke_enabled", "mygo_glass_enabled", "mygo_bass_enabled",
     "mygo_fireworks_enabled", "mygo_fireworks_text_enabled", "enhanced_deck_tree_enabled",
-    "review_power_tools_enabled", "otd_enabled", "otd_ai_enabled", "mind_personal_context_enabled",
+    "review_power_tools_enabled", "otd_enabled", "native_heatmap_enabled", "otd_ai_enabled", "mind_personal_context_enabled",
     "mind_radar_auto_prefetch", "mind_x_bookmarks_enabled",
     "gami_ma_enabled", "gami_reviewer_hud_enabled", "gami_quality_multiplier_enabled", "gami_anti_gaming_enabled",
 ]
@@ -302,6 +302,8 @@ if _QT_AVAILABLE:
                     QTimer.singleShot(0, self._open_study_plan)
                 elif action == "importSampleTemplate":
                     QTimer.singleShot(0, self._import_sample_template)
+                elif action == "openExportNotes":
+                    QTimer.singleShot(0, self._open_export_notes)
                 elif action == "xLogin":
                     QTimer.singleShot(0, self._open_x_login)
                 elif action == "xLogout":
@@ -318,6 +320,13 @@ if _QT_AVAILABLE:
                 show_configuration_dialog()
             except Exception as e:
                 print(f"WebSettings: open study plan error: {e}")
+
+        def _open_export_notes(self):
+            try:
+                from . import show_export_notes_dialog
+                show_export_notes_dialog(parent=self)
+            except Exception as e:
+                print(f"WebSettings: open export notes error: {e}")
 
         def _import_sample_template(self):
             try:
@@ -861,6 +870,11 @@ if _QT_AVAILABLE:
                     "If the bass visualizer stays idle while music plays, grant Screen & System Audio Recording access.": "若播放音乐时低音律动无反应，请点击右侧打开系统音频录制权限设置。",
                     "Open Audio Settings": "打开权限设置",
                     "Quick Actions": "快捷操作",
+                    "Export Notes (HTML / PDF)": "导出笔记（HTML / PDF）",
+                    "Export notes by Deck, Tag, Date, or Schedule into book-style HTML and PDF.": "按牌组、标签、日期或学习排期导出带目录的书籍式 HTML 与 PDF。",
+                    "Export Notes...": "导出笔记...",
+                    "Native Review Heatmap": "原生学习热力图（自适应氛围主题）",
+                    "Show an atmosphere-adaptive review activity heatmap beneath the deck list.": "在牌组列表下方显示自适应当前光影与主题配色的学习热力图。",
                     "Study Plan": "学习计划",
                     "Configure your study plan goals, deadlines and AI schedule.": "配置学习计划目标、截止日期与 AI 排期。",
                     "Configure Study Plan...": "配置学习计划...",

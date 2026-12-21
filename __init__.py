@@ -190,6 +190,17 @@ def get_default_settings() -> Dict[str, Any]:
         "pomodoro_endel_sync": True,
         "layout_v2_migrated": True,
         "otd_enabled": True,
+        "native_heatmap_enabled": True,
+        "export_include_tags": True,
+        "export_pdf": True,
+        "export_apply_active_recall": False,
+        "export_img_display": "inline-block",
+        "export_individual_notes": False,
+        "export_skip_link_tts": True,
+        "export_random_sorts": False,
+        "export_skip_tts_fields": ["《》", "参考资料"],
+        "export_skip_tags_tts": True,
+        "export_show_field_names": False,
         "ribbon_right_mode": "on_this_day",
         "otd_note_source": "obsidian",
         "otd_obsidian_dir": "",
@@ -1336,6 +1347,11 @@ def on_profile_close():
         statistics_widget.invalidate_statistics_cache()
     except Exception:
         pass
+    try:
+        from . import review_heatmap
+        review_heatmap.invalidate_heatmap_cache()
+    except Exception:
+        pass
     if _synapse_tools_menu is not None:
         try:
             _act = _synapse_tools_menu.menuAction() if hasattr(_synapse_tools_menu, "menuAction") else _synapse_tools_menu
@@ -1343,6 +1359,12 @@ def on_profile_close():
         except Exception:
             pass
         _synapse_tools_menu = None
+    if _export_tools_action is not None:
+        try:
+            mw.form.menuTools.removeAction(_export_tools_action)
+        except Exception:
+            pass
+        _export_tools_action = None
     
     for attr in ["gamification_manager", "deadline_manager", "learning_plan_manager", "daily_widgets", "gamification_sidebar"]:
         if hasattr(mw, attr): delattr(mw, attr)
@@ -1513,7 +1535,15 @@ def render_all_deck_browser_widgets(deck_browser: DeckBrowser, content: DeckBrow
     except Exception as e:
         print(f"SynapsePro: celebration popup error: {e}")
 
-    content.stats = compact_stats_html + stats_html + celebrate_html + getattr(content, 'stats', '')
+    heatmap_html = ""
+    if display_settings.get("native_heatmap_enabled", True) and not demo:
+        try:
+            from . import review_heatmap
+            heatmap_html = review_heatmap.render_native_heatmap_html(display_settings)
+        except Exception as e:
+            print(f"SynapsePro: native heatmap render error: {e}")
+
+    content.stats = compact_stats_html + stats_html + celebrate_html + getattr(content, 'stats', '') + heatmap_html
     content.tree = compact_html + gamification_html + daily_html + deadline_html + getattr(content, 'tree', '')
 
 # --- Study-plan countdown timers ------------------------------------------------
@@ -2139,6 +2169,7 @@ def inject_theme_assets(web_content: WebContent, context: Optional[Any]):
     except Exception as e: print(f"SynapsePro: CSS injection error: {e}")
 
 _synapse_tools_menu = None
+_export_tools_action = None
 
 _DEFAULT_FLAG_LABELS = {
     "1": "红旗",
@@ -2450,8 +2481,34 @@ def _on_deck_options_did_load(deck_options_dialog) -> None:
         print(f"SynapsePro: deck options focus ruler injection error: {e}")
 
 
+def show_export_notes_dialog(parent=None):
+    try:
+        from . import export_notes
+        def _save_export_prefs(updated: Dict[str, Any]):
+            for k in ("export_pdf", "export_include_tags", "export_apply_active_recall", "export_individual_notes"):
+                if k in updated:
+                    addon_settings[k] = updated[k]
+            save_addon_settings()
+        export_notes.show_export_notes_dialog(addon_settings, save_cb=_save_export_prefs, parent=parent)
+    except Exception as e:
+        print(f"SynapsePro: export notes dialog error: {e}")
+
+
+def _on_browser_menus_export(browser):
+    try:
+        notes_menu = getattr(getattr(browser, "form", None), "menu_Notes", None)
+        if notes_menu is None:
+            return
+        from .mygo_stage import is_zh_lang
+        label = "导出笔记 (HTML / PDF)..." if is_zh_lang(addon_settings) else "Export Notes (HTML / PDF)..."
+        notes_menu.addSeparator()
+        notes_menu.addAction(label, lambda: show_export_notes_dialog(parent=browser))
+    except Exception as e:
+        print(f"SynapsePro: browser export menu error: {e}")
+
+
 def _add_menus():
-    global _synapse_tools_menu
+    global _synapse_tools_menu, _export_tools_action
     if not mw or not hasattr(mw, 'form'): return
     # This hook fires on every profile_did_open. mw (and its Tools menu) persist
     # across profile switches, so remove any previously added menu first to
@@ -2463,6 +2520,12 @@ def _add_menus():
         except Exception:
             pass
         _synapse_tools_menu = None
+    if _export_tools_action is not None:
+        try:
+            mw.form.menuTools.removeAction(_export_tools_action)
+        except Exception:
+            pass
+        _export_tools_action = None
     from . import developer_console
     if developer_console.enabled:
         m = mw.form.menuTools.addMenu("Study Atelier")
@@ -2472,6 +2535,9 @@ def _add_menus():
         m.addAction(_("Developer console"), lambda: developer_console.open_console())
     else:
         _synapse_tools_menu = mw.form.menuTools.addAction("Study Atelier", show_settings_dialog)
+    from .mygo_stage import is_zh_lang
+    _export_label = "导出笔记 (HTML / PDF)..." if is_zh_lang(addon_settings) else "Export Notes (HTML / PDF)..."
+    _export_tools_action = mw.form.menuTools.addAction(_export_label, show_export_notes_dialog)
 
 def on_gamification_collection_change(changes, _handler=None):
     """Refresh custom streaks after adding, deleting or importing cards."""
@@ -2638,6 +2704,8 @@ if modules_loaded and mw and gui_hooks:
         gui_hooks.deck_options_did_load.append(_on_deck_options_did_load)
     if hasattr(gui_hooks, "reviewer_did_answer_card"):
         gui_hooks.reviewer_did_answer_card.append(_on_mygo_reviewer_answer)
+    if hasattr(gui_hooks, "browser_menus_did_init"):
+        gui_hooks.browser_menus_did_init.append(_on_browser_menus_export)
     gui_hooks.profile_did_open.append(on_profile_open)
     gui_hooks.profile_will_close.append(on_profile_close)
     gui_hooks.deck_browser_will_render_content.append(render_all_deck_browser_widgets)

@@ -439,6 +439,10 @@
               <div class="rl"><div class="rt">Flow Ruler Card Template &amp; Demo</div><div class="rd">Import the standalone Study Atelier note template (Flow Ruler timer, misty ref fold, dewdrop tag reveal) plus 1 sample card into a demo deck. Never alters existing note types.</div></div>
               <div class="rc"><button type="button" class="btn btn-grey" onclick="bridge('importSampleTemplate')">Import Template &amp; Sample</button></div>
             </div>
+            <div class="row">
+              <div class="rl"><div class="rt">Export Notes (HTML / PDF)</div><div class="rd">Export notes by Deck, Tag, Date, or Schedule into book-style HTML and PDF.</div></div>
+              <div class="rc"><button type="button" class="btn btn-grey" onclick="bridge('openExportNotes')">Export Notes...</button></div>
+            </div>
           </div>
         </section>
 
@@ -941,6 +945,7 @@
     ['gamification_widgets_enabled','Gamification Widgets','Your level, XP and daily streak.'],
     ['study_plan_widget_enabled','Study Plan Widget','Your daily study plan.'],
     ['deadline_bar_enabled','Deadline Bar','A countdown bar towards your exam or deadline.'],
+    ['native_heatmap_enabled','Native Review Heatmap','Show an atmosphere-adaptive review activity heatmap beneath the deck list.'],
   ];
   var DECK = [
     ['deck_overview_enabled','Custom Deck Dashboard','Replaces the standard overview with retention, hard cards and more.'],
