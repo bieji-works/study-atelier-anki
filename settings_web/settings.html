@@ -441,8 +441,29 @@
               <div class="rc"><button type="button" class="btn btn-grey" onclick="bridge('importSampleTemplate')">Import Template &amp; Sample</button></div>
             </div>
             <div class="row">
-              <div class="rl"><div class="rt">Export Notes (HTML / PDF)</div><div class="rd">Export notes by Deck, Tag, Date, or Schedule into book-style HTML and PDF.</div></div>
-              <div class="rc"><button type="button" class="btn btn-grey" onclick="bridge('openExportNotes')">Export Notes...</button></div>
+              <div class="rl"><div class="rt">Export Notes (HTML / PDF)</div><div class="rd">Export notes directly by Deck, Tag, Date, or Schedule (or use Tools → Export Notes).</div></div>
+              <div class="rc" style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-grey" onclick="bridge('exportNotes:deck')">By Deck</button>
+                <button type="button" class="btn btn-grey" onclick="bridge('exportNotes:tag')">By Tag</button>
+                <button type="button" class="btn btn-grey" onclick="bridge('exportNotes:date')">By Date</button>
+                <button type="button" class="btn btn-grey" onclick="bridge('exportNotes:schedules')">By Schedules</button>
+              </div>
+            </div>
+            <div class="row">
+              <div class="rl"><div class="rt">Also Export PDF</div><div class="rd">Generate a printable PDF alongside HTML using Chrome or Edge.</div></div>
+              <div class="rc"><label class="switch"><input type="checkbox" data-key="export_pdf"><span class="slider"></span></label></div>
+            </div>
+            <div class="row">
+              <div class="rl"><div class="rt">Include Card Tags in Export</div><div class="rd">Show tag breadcrumbs at the top of each exported note card.</div></div>
+              <div class="rc"><label class="switch"><input type="checkbox" data-key="export_include_tags"><span class="slider"></span></label></div>
+            </div>
+            <div class="row">
+              <div class="rl"><div class="rt">Active Recall Underline Mask</div><div class="rd">Hide underlined text in exported HTML until hovered.</div></div>
+              <div class="rc"><label class="switch"><input type="checkbox" data-key="export_apply_active_recall"><span class="slider"></span></label></div>
+            </div>
+            <div class="row">
+              <div class="rl"><div class="rt">Export Individual Note Files</div><div class="rd">Also save one standalone HTML file per note in individual_notes/.</div></div>
+              <div class="rc"><label class="switch"><input type="checkbox" data-key="export_individual_notes"><span class="slider"></span></label></div>
             </div>
           </div>
         </section>

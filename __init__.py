@@ -1364,7 +1364,8 @@ def on_profile_close():
         _synapse_tools_menu = None
     if _export_tools_action is not None:
         try:
-            mw.form.menuTools.removeAction(_export_tools_action)
+            _exp_act = _export_tools_action.menuAction() if hasattr(_export_tools_action, "menuAction") else _export_tools_action
+            mw.form.menuTools.removeAction(_exp_act)
         except Exception:
             pass
         _export_tools_action = None
@@ -2484,17 +2485,19 @@ def _on_deck_options_did_load(deck_options_dialog) -> None:
         print(f"SynapsePro: deck options focus ruler injection error: {e}")
 
 
-def show_export_notes_dialog(parent=None):
+def _run_export_mode(mode: str):
     try:
         from . import export_notes
-        def _save_export_prefs(updated: Dict[str, Any]):
-            for k in ("export_pdf", "export_include_tags", "export_apply_active_recall", "export_individual_notes"):
-                if k in updated:
-                    addon_settings[k] = updated[k]
-            save_addon_settings()
-        export_notes.show_export_notes_dialog(addon_settings, save_cb=_save_export_prefs, parent=parent)
+        fn = {
+            "deck": export_notes.export_by_deck,
+            "tag": export_notes.export_by_tag,
+            "date": export_notes.export_by_date,
+            "schedules": export_notes.export_by_schedules,
+        }.get(mode)
+        if fn:
+            fn(addon_settings)
     except Exception as e:
-        print(f"SynapsePro: export notes dialog error: {e}")
+        print(f"SynapsePro: export notes ({mode}) error: {e}")
 
 
 def _on_browser_menus_export(browser):
@@ -2503,7 +2506,11 @@ def _on_browser_menus_export(browser):
         if notes_menu is None:
             return
         notes_menu.addSeparator()
-        notes_menu.addAction("Export Notes...", lambda: show_export_notes_dialog(parent=browser))
+        sub = notes_menu.addMenu("Export Notes")
+        sub.addAction("By Deck", lambda: _run_export_mode("deck"))
+        sub.addAction("By Tag", lambda: _run_export_mode("tag"))
+        sub.addAction("By Date", lambda: _run_export_mode("date"))
+        sub.addAction("By Schedules", lambda: _run_export_mode("schedules"))
     except Exception as e:
         print(f"SynapsePro: browser export menu error: {e}")
 
@@ -2523,7 +2530,8 @@ def _add_menus():
         _synapse_tools_menu = None
     if _export_tools_action is not None:
         try:
-            mw.form.menuTools.removeAction(_export_tools_action)
+            _exp_act = _export_tools_action.menuAction() if hasattr(_export_tools_action, "menuAction") else _export_tools_action
+            mw.form.menuTools.removeAction(_exp_act)
         except Exception:
             pass
         _export_tools_action = None
@@ -2536,7 +2544,12 @@ def _add_menus():
         m.addAction(_("Developer console"), lambda: developer_console.open_console())
     else:
         _synapse_tools_menu = mw.form.menuTools.addAction("Study Atelier", show_settings_dialog)
-    _export_tools_action = mw.form.menuTools.addAction("Export Notes...", show_export_notes_dialog)
+    exp_menu = mw.form.menuTools.addMenu("Export Notes")
+    _export_tools_action = exp_menu
+    exp_menu.addAction("By Deck", lambda: _run_export_mode("deck"))
+    exp_menu.addAction("By Tag", lambda: _run_export_mode("tag"))
+    exp_menu.addAction("By Date", lambda: _run_export_mode("date"))
+    exp_menu.addAction("By Schedules", lambda: _run_export_mode("schedules"))
 
 def on_gamification_collection_change(changes, _handler=None):
     """Refresh custom streaks after adding, deleting or importing cards."""

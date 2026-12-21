@@ -141,7 +141,9 @@ _TOGGLE_KEYS = [
     "mygo_stage_enabled", "mygo_fog_enabled", "mygo_sparks_enabled",
     "mygo_smoke_enabled", "mygo_glass_enabled", "mygo_bass_enabled",
     "mygo_fireworks_enabled", "mygo_fireworks_text_enabled", "enhanced_deck_tree_enabled",
-    "review_power_tools_enabled", "otd_enabled", "native_heatmap_enabled", "heatmap_show_future", "otd_ai_enabled", "mind_personal_context_enabled",
+    "review_power_tools_enabled", "otd_enabled", "native_heatmap_enabled", "heatmap_show_future",
+    "export_pdf", "export_include_tags", "export_apply_active_recall", "export_individual_notes",
+    "otd_ai_enabled", "mind_personal_context_enabled",
     "mind_radar_auto_prefetch", "mind_x_bookmarks_enabled",
     "gami_ma_enabled", "gami_reviewer_hud_enabled", "gami_quality_multiplier_enabled", "gami_anti_gaming_enabled",
 ]
@@ -302,8 +304,8 @@ if _QT_AVAILABLE:
                     QTimer.singleShot(0, self._open_study_plan)
                 elif action == "importSampleTemplate":
                     QTimer.singleShot(0, self._import_sample_template)
-                elif action == "openExportNotes":
-                    QTimer.singleShot(0, self._open_export_notes)
+                elif action == "exportNotes":
+                    QTimer.singleShot(0, lambda m=payload: self._run_export_notes(m))
                 elif action == "xLogin":
                     QTimer.singleShot(0, self._open_x_login)
                 elif action == "xLogout":
@@ -321,12 +323,12 @@ if _QT_AVAILABLE:
             except Exception as e:
                 print(f"WebSettings: open study plan error: {e}")
 
-        def _open_export_notes(self):
+        def _run_export_notes(self, mode: str):
             try:
-                from . import show_export_notes_dialog
-                show_export_notes_dialog(parent=self)
+                from . import _run_export_mode
+                _run_export_mode(mode or "deck")
             except Exception as e:
-                print(f"WebSettings: open export notes error: {e}")
+                print(f"WebSettings: export notes error: {e}")
 
         def _import_sample_template(self):
             try:
@@ -843,7 +845,7 @@ if _QT_AVAILABLE:
             for key, fallback in _COUNTER_COLOR_DEFAULTS.items():
                 conf[key] = _safe_counter_color(cfg.get(key), fallback)
             for k in _TOGGLE_KEYS:
-                default = k not in ("gamification_popup_level", "otd_ai_enabled")
+                default = k not in ("gamification_popup_level", "otd_ai_enabled", "export_apply_active_recall", "export_individual_notes")
                 conf[k] = bool(cfg.get(k, default))
             trans = dict(_web_translations("settings"))
             if is_zh_lang(cfg):
@@ -873,8 +875,19 @@ if _QT_AVAILABLE:
                     "Open Audio Settings": "打开权限设置",
                     "Quick Actions": "快捷操作",
                     "Export Notes (HTML / PDF)": "导出笔记（HTML / PDF）",
-                    "Export notes by Deck, Tag, Date, or Schedule into book-style HTML and PDF.": "按牌组、标签、日期或学习排期导出带目录的书籍式 HTML 与 PDF。",
-                    "Export Notes...": "导出笔记...",
+                    "Export notes directly by Deck, Tag, Date, or Schedule (or use Tools → Export Notes).": "直接按牌组、标签、日期或排期导出书籍式 HTML 与 PDF（也可从 Tools → Export Notes 触发）。",
+                    "By Deck": "按牌组",
+                    "By Tag": "按标签",
+                    "By Date": "按日期",
+                    "By Schedules": "按排期",
+                    "Also Export PDF": "导出时同时生成 PDF",
+                    "Generate a printable PDF alongside HTML using Chrome or Edge.": "导出 HTML 后自动调用本机 Chrome / Edge 生成带目录的 PDF。",
+                    "Include Card Tags in Export": "导出笔记包含卡片标签",
+                    "Show tag breadcrumbs at the top of each exported note card.": "在每张导出卡片顶部显示所属层级标签。",
+                    "Active Recall Underline Mask": "启用下划线挖空（主动回忆遮罩）",
+                    "Hide underlined text in exported HTML until hovered.": "导出 HTML 时默认隐藏下划线内容，鼠标悬停时显示。",
+                    "Export Individual Note Files": "同时导出单条笔记 HTML",
+                    "Also save one standalone HTML file per note in individual_notes/.": "在 individual_notes/ 子目录中为每条笔记单独生成一份 HTML。",
                     "Native Review Heatmap": "原生学习热力图（自适应氛围主题）",
                     "Show an atmosphere-adaptive review activity heatmap beneath the deck list.": "在牌组列表下方显示自适应当前光影与主题配色的学习热力图。",
                     "Review Heatmap": "学习热力图",
