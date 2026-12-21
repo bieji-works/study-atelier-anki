@@ -191,6 +191,9 @@ def get_default_settings() -> Dict[str, Any]:
         "layout_v2_migrated": True,
         "otd_enabled": True,
         "native_heatmap_enabled": True,
+        "heatmap_default_view": "rolling",
+        "heatmap_show_future": True,
+        "heatmap_color_mode": "atmosphere",
         "export_include_tags": True,
         "export_pdf": True,
         "export_apply_active_recall": False,
@@ -2499,10 +2502,8 @@ def _on_browser_menus_export(browser):
         notes_menu = getattr(getattr(browser, "form", None), "menu_Notes", None)
         if notes_menu is None:
             return
-        from .mygo_stage import is_zh_lang
-        label = "导出笔记 (HTML / PDF)..." if is_zh_lang(addon_settings) else "Export Notes (HTML / PDF)..."
         notes_menu.addSeparator()
-        notes_menu.addAction(label, lambda: show_export_notes_dialog(parent=browser))
+        notes_menu.addAction("Export Notes...", lambda: show_export_notes_dialog(parent=browser))
     except Exception as e:
         print(f"SynapsePro: browser export menu error: {e}")
 
@@ -2535,9 +2536,7 @@ def _add_menus():
         m.addAction(_("Developer console"), lambda: developer_console.open_console())
     else:
         _synapse_tools_menu = mw.form.menuTools.addAction("Study Atelier", show_settings_dialog)
-    from .mygo_stage import is_zh_lang
-    _export_label = "导出笔记 (HTML / PDF)..." if is_zh_lang(addon_settings) else "Export Notes (HTML / PDF)..."
-    _export_tools_action = mw.form.menuTools.addAction(_export_label, show_export_notes_dialog)
+    _export_tools_action = mw.form.menuTools.addAction("Export Notes...", show_export_notes_dialog)
 
 def on_gamification_collection_change(changes, _handler=None):
     """Refresh custom streaks after adding, deleting or importing cards."""

@@ -153,6 +153,14 @@ def _fetch_heatmap_data() -> Dict[str, Any]:
 
 def _accent_for_settings(settings: Optional[Dict[str, Any]], night: bool) -> str:
     cfg = settings or {}
+    color_mode = str(cfg.get("heatmap_color_mode", "atmosphere") or "atmosphere")
+    fixed_accents = {
+        "olive": ("#4F7E3D", "#78B362"),
+        "cobalt": ("#0071D3", "#4FACFE"),
+        "amber": ("#B56947", "#D99473"),
+    }
+    if color_mode in fixed_accents:
+        return fixed_accents[color_mode][1 if night else 0]
     mood = str(cfg.get("mygo_stage_mood", "partita") or "partita")
     mood_accents = {
         "partita": ("#3B7A57", "#74B891"),
@@ -194,8 +202,15 @@ def render_native_heatmap_html(
         ["一", "", "三", "", "五", "", "日"] if zh else ["M", "", "W", "", "F", "", "S"],
         ensure_ascii=False,
     )
+    default_view = str(cfg.get("heatmap_default_view", "rolling") or "rolling")
+    if default_view not in ("rolling", "year"):
+        default_view = "rolling"
+    show_future = bool(cfg.get("heatmap_show_future", True))
+
     i18n_json = json.dumps({
         "zh": zh,
+        "defaultView": default_view,
+        "showFuture": show_future,
         "rolling": "近一年" if zh else "Rolling 12m",
         "cards": "张" if zh else "cards",
         "reviewed": "复习" if zh else "Reviewed",
@@ -441,7 +456,7 @@ body.nightMode #sp-hm-tip {{
   const todayIso = DATA.today;
   const [tY, tM, tD] = todayIso.split("-").map(Number);
   const years = Array.isArray(DATA.years) && DATA.years.length ? DATA.years : [tY];
-  let mode = "rolling";
+  let mode = I18N.defaultView === "year" ? "year" : "rolling";
   let selectedYear = tY;
 
   const iso = (d) => {{
@@ -471,7 +486,9 @@ body.nightMode #sp-hm-tip {{
   const monthBlocksForRange = () => {{
     const blocks = [];
     if (mode === "rolling") {{
-      for (let off = -9; off <= 3; off++) {{
+      const endOffset = I18N.showFuture ? 3 : 0;
+      const startOffset = endOffset - 12;
+      for (let off = startOffset; off <= endOffset; off++) {{
         const first = new Date(tY, tM - 1 + off, 1);
         blocks.push({{ year: first.getFullYear(), month: first.getMonth() }});
       }}
@@ -520,8 +537,12 @@ body.nightMode #sp-hm-tip {{
             const due = Number((DATA.future && DATA.future[key]) || 0);
             const isFuture = key > todayIso;
             if (isFuture) {{
-              cell.classList.add("is-future");
-              if (due > 0) cell.classList.add("has-due");
+              if (I18N.showFuture) {{
+                cell.classList.add("is-future");
+                if (due > 0) cell.classList.add("has-due");
+              }} else {{
+                cell.classList.add("is-pad");
+              }}
             }} else {{
               const lv = levelFor(cnt, th);
               if (lv > 0) cell.classList.add("lvl-" + lv);

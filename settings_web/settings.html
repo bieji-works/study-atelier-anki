@@ -87,7 +87,8 @@
   .dashboard-lock-note{display:none;margin:10px 4px 0;color:var(--muted);font-size:12px;line-height:1.45;}
   .dashboard-lock-note.visible{display:block;}
   .row.setting-locked{opacity:.48;pointer-events:none;}
-  #otdSubRows > .row:first-child{border-top:1px solid var(--hairline);}
+  #otdSubRows > .row:first-child,
+  #heatmapSubRows > .row:first-child{border-top:1px solid var(--hairline);}
   .custom-bg-panel{display:none;}
   .custom-bg-panel.open{display:block;}
   .custom-bg-preview{position:relative;width:100%;height:150px;border-radius:10px;overflow:hidden;
@@ -630,6 +631,35 @@
           <h1 class="page-title">Dashboard</h1>
           <p class="page-sub">Widgets shown on the Anki home screen (the deck list).</p>
           <div class="group" id="dashGroup"></div>
+          <div class="group-label">Review Heatmap</div>
+          <div class="group" id="heatmapSettingsGroup">
+            <div class="row">
+              <div class="rl"><div class="rt">Native Review Heatmap</div><div class="rd">Show an atmosphere-adaptive review activity heatmap beneath the deck list.</div></div>
+              <div class="rc"><label class="switch"><input type="checkbox" data-key="native_heatmap_enabled"><span class="slider"></span></label></div>
+            </div>
+            <div id="heatmapSubRows">
+              <div class="row">
+                <div class="rl"><div class="rt">Default Heatmap Range</div><div class="rd">Start in Rolling 12 Months or Current Calendar Year (Jan–Dec).</div></div>
+                <div class="rc"><select class="field" id="heatmap_default_view">
+                  <option value="rolling">Rolling 12 Months</option>
+                  <option value="year">Current Year (Jan–Dec)</option>
+                </select></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Show Future Due Days</div><div class="rd">Display upcoming scheduled review days after today as subtle dashed cells.</div></div>
+                <div class="rc"><label class="switch"><input type="checkbox" data-key="heatmap_show_future"><span class="slider"></span></label></div>
+              </div>
+              <div class="row">
+                <div class="rl"><div class="rt">Heatmap Color Palette</div><div class="rd">Automatically follow your active Atmosphere mood or pick a fixed color palette.</div></div>
+                <div class="rc"><select class="field" id="heatmap_color_mode">
+                  <option value="atmosphere">Auto (Match Atmosphere)</option>
+                  <option value="olive">Olive Green</option>
+                  <option value="cobalt">Cobalt Blue</option>
+                  <option value="amber">Warm Amber</option>
+                </select></div>
+              </div>
+            </div>
+          </div>
           <div class="group-label">On This Day (Time Capsule)</div>
           <div class="group" id="otdSettingsGroup">
             <div class="row">
@@ -945,7 +975,6 @@
     ['gamification_widgets_enabled','Gamification Widgets','Your level, XP and daily streak.'],
     ['study_plan_widget_enabled','Study Plan Widget','Your daily study plan.'],
     ['deadline_bar_enabled','Deadline Bar','A countdown bar towards your exam or deadline.'],
-    ['native_heatmap_enabled','Native Review Heatmap','Show an atmosphere-adaptive review activity heatmap beneath the deck list.'],
   ];
   var DECK = [
     ['deck_overview_enabled','Custom Deck Dashboard','Replaces the standard overview with retention, hard cards and more.'],
@@ -1220,6 +1249,8 @@
       setSelect('fact_theme', validTopics[cfg.fact_theme] ? cfg.fact_theme : 'Random');
       setSelect('daily_widget_content', cfg.daily_widget_content === 'tasks' ? 'tasks' : 'facts');
       setSelect('ribbon_right_mode', cfg.ribbon_right_mode === 'daily_challenge' ? 'daily_challenge' : 'on_this_day');
+      setSelect('heatmap_default_view', cfg.heatmap_default_view === 'year' ? 'year' : 'rolling');
+      setSelect('heatmap_color_mode', ['atmosphere','olive','cobalt','amber'].indexOf(cfg.heatmap_color_mode)>=0 ? cfg.heatmap_color_mode : 'atmosphere');
       setSelect('otd_note_source', cfg.otd_note_source === 'flomo' ? 'flomo' : 'obsidian');
       var otdObsInput = document.getElementById('otd_obsidian_dir');
       if(otdObsInput){
@@ -1467,6 +1498,10 @@
       setSelect('gami_weekly_days_goal', String(cfg.gami_weekly_days_goal != null ? cfg.gami_weekly_days_goal : 6));
       setSelect('gami_min_think_ms', String(cfg.gami_min_think_ms != null ? cfg.gami_min_think_ms : 1200));
       setSelect('gami_streak_min_reviews', String(cfg.gami_streak_min_reviews != null ? cfg.gami_streak_min_reviews : 1));
+      var heatmapToggle = document.querySelector('input[data-key="native_heatmap_enabled"]');
+      var heatmapSubRows = document.getElementById('heatmapSubRows');
+      function syncHeatmapSubRows(){ if(heatmapSubRows && heatmapToggle) heatmapSubRows.hidden = !heatmapToggle.checked; }
+      if(heatmapToggle){ heatmapToggle.addEventListener('change', syncHeatmapSubRows); syncHeatmapSubRows(); }
       var otdToggle = document.querySelector('input[data-key="otd_enabled"]');
       var otdSubRows = document.getElementById('otdSubRows');
       function syncOtdSubRows(){ if(otdSubRows && otdToggle) otdSubRows.hidden = !otdToggle.checked; }
@@ -1549,6 +1584,8 @@
       fact_theme: val('fact_theme'),
       daily_widget_content: val('daily_widget_content'),
       ribbon_right_mode: val('ribbon_right_mode') || 'on_this_day',
+      heatmap_default_view: val('heatmap_default_view') === 'year' ? 'year' : 'rolling',
+      heatmap_color_mode: ['atmosphere','olive','cobalt','amber'].indexOf(val('heatmap_color_mode'))>=0 ? val('heatmap_color_mode') : 'atmosphere',
       otd_note_source: val('otd_note_source') || 'obsidian',
       otd_obsidian_dir: val('otd_obsidian_dir').trim(),
       otd_extra_notes_dir: val('otd_extra_notes_dir').trim(),
