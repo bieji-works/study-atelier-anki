@@ -300,11 +300,77 @@ main { min-width: 0; }
   white-space: nowrap;
 }
 .myref {
-  color: #77736c;
-  font-size: 15px;
-  font-style: italic;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border-left: 2.5px solid rgba(59, 122, 87, 0.30);
+  background: rgba(59, 122, 87, 0.04);
+  color: #5c574f;
+  font-size: 0.90em;
+  line-height: 1.82;
 }
 .myref a { color: inherit; text-decoration: underline; }
+.wr-ref-row.is-ref-collapsed .wr-ref-text {
+  max-height: 126px;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 56%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 56%, transparent 100%);
+}
+.bj-ref-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 4px;
+}
+.wr-ref-row:not(.is-ref-collapsed) .bj-ref-bar {
+  margin-top: 10px;
+  border-top: 1px dashed rgba(59, 122, 87, 0.16);
+  padding-top: 8px;
+}
+.bj-ref-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid rgba(59, 122, 87, 0.22);
+  background: rgba(59, 122, 87, 0.09);
+  color: #3f664f;
+  font-family: inherit;
+  font-size: 0.80em;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  padding: 3px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.bj-ref-toggle:hover {
+  background: rgba(59, 122, 87, 0.18);
+  border-color: rgba(59, 122, 87, 0.38);
+}
+details.bj-fold { margin: 12px 0 0; }
+details.bj-fold > summary {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none;
+  outline: none;
+  font-size: 0.78em;
+  letter-spacing: 0.04em;
+  color: #54665b;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(59, 122, 87, 0.09);
+  border: 1px solid rgba(59, 122, 87, 0.16);
+}
+details.bj-fold > summary::-webkit-details-marker { display: none; }
+details.bj-fold[open] > summary { background: rgba(59, 122, 87, 0.18); color: #2c5c40; }
+.bj-fold-body {
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(59, 122, 87, 0.04);
+  font-size: 0.86em;
+  line-height: 1.75;
+}
 .field-name { color: var(--accent); font-size: 13px; font-style: normal; }
 b, strong {
   padding: 2px 4px;
@@ -384,6 +450,13 @@ iframe { max-width: 100%; margin: 20px auto; }
   .toc { display: none; }
   .back-to-top { display: none; }
   .screen-book-intro { display: none; }
+  .bj-ref-bar { display: none !important; }
+  .wr-ref-row.is-ref-collapsed .wr-ref-text {
+    max-height: none !important;
+    overflow: visible !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
   .anki-note { padding: 20px 22px; box-shadow: none; break-inside: avoid; }
   .book-intro { break-inside: auto; }
   .book-intro table { break-inside: avoid; }
@@ -394,17 +467,8 @@ iframe { max-width: 100%; margin: 20px auto; }
 
 
 def prepare_export_font(media_dir: str, images_dir: str, relative_path: str = "") -> Optional[str]:
-    """Copy _bieji.ttf if present in collection.media so exported HTML matches Anki."""
-    font_name = "_bieji.ttf"
-    source = os.path.join(media_dir, font_name)
-    if not os.path.exists(source):
-        return None
-    os.makedirs(images_dir, exist_ok=True)
-    destination = os.path.join(images_dir, font_name)
-    if not os.path.exists(destination) or os.path.getsize(destination) != os.path.getsize(source):
-        shutil.copy2(source, destination)
-    prefix = f"{relative_path.rstrip('/')}/" if relative_path else ""
-    return f"{prefix}images/{font_name}"
+    """Use system serif/humanist fonts in the public release."""
+    return None
 
 
 def format_tag_segment(segment: str) -> str:
@@ -647,6 +711,96 @@ def remove_nid_patterns(text: str) -> str:
     return re.sub(r'\[.*\|nid\d+\]', '', text)
 
 
+def remove_sound_patterns(text: str) -> str:
+    return re.sub(r'\[sound:[^\]]+\]', '', text)
+
+
+_SKIP_EXPORT_FIELDS = {"音", "音-", "Audio", "AudioSub", "反", "幕布反面", "Reverse"}
+_FOLD_EXPORT_FIELDS = {
+    "Related": "Related",
+    "Mnemonic": "Mnemonic",
+    "造": "Sentence",
+    "Sentence": "Sentence",
+}
+_REF_EXPORT_FIELDS = {"C", "引用", "参考资料"}
+
+ref_fold_script = """
+<script>
+(() => {
+  const COLLAPSE_TRIGGER_PX = 185;
+  const initRefFold = () => {
+    document.querySelectorAll(".wr-ref-row").forEach((row) => {
+      if (row.dataset.bjRefFoldBound) return;
+      row.dataset.bjRefFoldBound = "1";
+      const textBox = row.querySelector(".wr-ref-text");
+      if (!textBox) return;
+      let rawText = "";
+      const walker = document.createTreeWalker(textBox, NodeFilter.SHOW_TEXT);
+      let tnode;
+      while ((tnode = walker.nextNode())) {
+        if (tnode.parentElement && tnode.parentElement.closest("script, style, noscript, template, svg")) continue;
+        rawText += (tnode.nodeValue || "");
+      }
+      const compact = rawText.replace(/\\s+/g, "");
+      if (!compact) return;
+      const cjkMatches = compact.match(/[\\u4e00-\\u9fff]/g);
+      const cjkCount = cjkMatches ? cjkMatches.length : 0;
+      const asciiLen = Math.max(0, compact.length - cjkCount);
+      const weightedLen = cjkCount + asciiLen * 0.55;
+      const imgs = Array.from(textBox.querySelectorAll("img"));
+      if (imgs.length > 0 && weightedLen < 120) return;
+      const prevDisplays = imgs.map((im) => im.style.display);
+      imgs.forEach((im) => { im.style.display = "none"; });
+      const textHeight = textBox.scrollHeight;
+      imgs.forEach((im, i) => { im.style.display = prevDisplays[i]; });
+      if (textHeight <= COLLAPSE_TRIGGER_PX) return;
+
+      const labelText = cjkCount >= compact.length * 0.25
+        ? ("展开全文（约 " + compact.length + " 字）")
+        : ("展开全文（约 " + (rawText.trim().split(/\\s+/).filter(Boolean).length) + " 词）");
+
+      const bar = document.createElement("div");
+      bar.className = "bj-ref-bar";
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "bj-ref-toggle";
+      toggleBtn.setAttribute("aria-expanded", "false");
+      toggleBtn.textContent = labelText;
+      bar.appendChild(toggleBtn);
+      row.appendChild(bar);
+
+      const setCollapsed = (collapsed) => {
+        row.classList.toggle("is-ref-collapsed", collapsed);
+        toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        toggleBtn.textContent = collapsed ? labelText : "收起";
+      };
+      setCollapsed(true);
+
+      toggleBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        setCollapsed(!row.classList.contains("is-ref-collapsed"));
+      });
+      textBox.addEventListener("click", (ev) => {
+        if (!row.classList.contains("is-ref-collapsed")) return;
+        const t = ev.target;
+        if (t && t.closest && t.closest("a, button, img")) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        setCollapsed(false);
+      });
+    });
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(initRefFold), { once: true });
+  } else {
+    requestAnimationFrame(initRefFold);
+  }
+})();
+</script>
+"""
+
+
 def replace_cloze_patterns(text: str) -> str:
     return re.sub(r'\{\{c\d+::(.*?)(::(.*?))?\}\}', r'\1', text)
 
@@ -690,7 +844,7 @@ def generate_html_content(
 
         card_contents = []
         for field, field_name in zip(fields, field_names):
-            processed_content = replace_cloze_patterns(remove_nid_patterns(field))
+            processed_content = replace_cloze_patterns(remove_sound_patterns(remove_nid_patterns(field)))
             processed_content = process_video_iframes(processed_content)
             processed_content = make_links_tts_invisible(processed_content, skip_link_tts)
             processed_content = make_field_tts_invisible(processed_content, field_name, skip_tts_fields)
@@ -748,15 +902,29 @@ def generate_html_content(
         for i, (content, field_name) in enumerate(zip(entry["contents"], entry["field_names"])):
             if not content.strip():
                 continue
-            if rendered_fields:
-                card_parts.append('<hr>')
-            field_classes = [f"field_{i}"]
-            if i >= 2 or field_name in ("C", "引用", "参考资料"):
-                field_classes.append("myref")
+            if not entry["is_intro"] and field_name in _SKIP_EXPORT_FIELDS:
+                continue
             if show_field_names:
                 clean_content = re.sub(r'^\s+', '', content)
-                content = f'<span class="field-name">{html.escape(field_name)}：</span>{clean_content}'
-            card_parts.append(f'<div class="{" ".join(field_classes)}">{content}</div>')
+                content_with_lbl = f'<span class="field-name">{html.escape(field_name)}：</span>{clean_content}'
+            else:
+                content_with_lbl = content
+            if not entry["is_intro"] and field_name in _FOLD_EXPORT_FIELDS:
+                summary_lbl = html.escape(_FOLD_EXPORT_FIELDS[field_name])
+                card_parts.append(
+                    f'<details class="bj-fold"><summary>{summary_lbl}</summary>'
+                    f'<div class="bj-fold-body">{content_with_lbl}</div></details>'
+                )
+                rendered_fields += 1
+                continue
+            if rendered_fields:
+                card_parts.append('<hr>')
+            if not entry["is_intro"] and (field_name in _REF_EXPORT_FIELDS or i >= 2):
+                card_parts.append(
+                    f'<div class="field_{i} wr-ref myref wr-ref-row"><div class="wr-ref-text">{content_with_lbl}</div></div>'
+                )
+            else:
+                card_parts.append(f'<div class="field_{i}">{content_with_lbl}</div>')
             rendered_fields += 1
 
         card_parts.append('</article>')
@@ -903,6 +1071,7 @@ window.addEventListener('load', shuffleCards);
 </div>
 <div class="footer">Exported by Study Atelier · {exported_at}</div>
 <a class="back-to-top" href="#top" aria-label="回到顶部">↑</a>
+{ref_fold_script}
 {video_script}
 </body>
 </html>
