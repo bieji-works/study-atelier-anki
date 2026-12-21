@@ -1317,15 +1317,17 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
       particles.push({{
         x: cx, y: cy,
         px: cx, py: cy,
+        cx: cx, cy: cy,
         tx: cx + pt.dx,
         ty: cy + pt.dy,
         vx: Math.cos(ang) * drift,
         vy: Math.sin(ang) * drift - 14,
         r: 1.95 + Math.random() * 1.05,
-        life: 1.35 + Math.random() * 0.55,
-        hold: 1.75 + pt.nx * 0.55 + Math.random() * 0.45,
+        life: 1.25 + Math.random() * 0.55,
+        hold: 1.45 + pt.nx * 0.42 + Math.random() * 0.28,
         isText: true,
-        decay: 0.72 + Math.random() * 0.38,
+        released: false,
+        decay: 0.78 + Math.random() * 0.42,
         color: col,
         twinkle: Math.random() * Math.PI * 2
       }});
@@ -1398,11 +1400,15 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
         p.x += (p.tx - p.x) * easeT + Math.sin(now * 0.009 + p.twinkle) * 0.16;
         p.y += (p.ty - p.y) * easeT + Math.cos(now * 0.009 + p.twinkle) * 0.12;
       }} else if (p.isText) {{
-        /* Weightless stardust dissolve: gentle upward/sideways shimmer & fade */
-        p.vx += Math.sin(now * 0.006 + p.twinkle) * 26 * dt;
-        p.vy += (14 - Math.abs(Math.cos(p.twinkle)) * 18) * dt;
-        p.vx *= Math.pow(0.45, dt);
-        p.vy *= Math.pow(0.45, dt);
+        /* Willow/Kamuro waterfall cascade: outward arc + glowing falling spark trails */
+        if (!p.released) {{
+          p.released = true;
+          p.vx = (p.tx - p.cx) * 0.24 + (Math.random() - 0.5) * 38;
+          p.vy = -14 + Math.random() * 28;
+        }}
+        p.vx *= Math.pow(0.46, dt);
+        p.vy *= Math.pow(0.52, dt);
+        p.vy += 170 * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.life -= p.decay * dt;
@@ -1415,12 +1421,24 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
         p.life -= p.decay * dt;
       }}
       if (p.life <= 0) {{ particles.splice(i, 1); continue; }}
-      var alpha = Math.max(0, Math.min(1, p.life)) * (0.76 + 0.24 * Math.sin(now * 0.02 + p.twinkle));
+      var twinkleWave = (p.isText && p.released)
+        ? (0.52 + 0.48 * Math.sin(now * 0.034 + p.twinkle))
+        : (0.76 + 0.24 * Math.sin(now * 0.02 + p.twinkle));
+      var alpha = Math.max(0, Math.min(1, p.life)) * twinkleWave;
       if (p.isText) {{
+        if (p.released) {{
+          ctx.globalAlpha = alpha * 0.65;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.r * 0.95;
+          ctx.beginPath();
+          ctx.moveTo(p.px, p.py);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        }}
         ctx.globalAlpha = alpha * 0.24;
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 2.1, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.r * 2.0, 0, Math.PI * 2);
         ctx.fill();
       }} else {{
         ctx.globalAlpha = alpha * 0.55;
