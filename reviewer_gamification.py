@@ -421,26 +421,26 @@ def build_reviewer_hud_head(
 }}
 #sp-rev-hud {{
   position: fixed !important;
-  top: 8px !important;
-  right: 14px !important;
+  top: 6px !important;
+  right: 8px !important;
   left: auto !important;
   transform: none !important;
   z-index: 9990 !important;
-  height: 24px !important;
-  min-height: 24px !important;
+  height: 26px !important;
+  min-height: 26px !important;
   max-width: calc(100vw - 24px) !important;
   margin: 0 !important;
-  padding: 0 10px !important;
+  padding: 0 9px !important;
   border-radius: 999px !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 7px !important;
-  background: rgba(252, 250, 245, 0.88) !important;
-  border: 1px solid rgba({r}, {g}, {b}, 0.24) !important;
-  box-shadow: 0 3px 10px rgba(32, 30, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #262A25 !important;
+  gap: 6px !important;
+  background: rgba(253, 252, 249, 0.78) !important;
+  border: 1px solid rgba(165, 158, 142, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 4px 14px -4px rgba(30, 34, 28, 0.16) !important;
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  color: #2B2D29 !important;
   font-size: 11px !important;
   line-height: 1 !important;
   font-weight: 600 !important;
@@ -452,7 +452,7 @@ def build_reviewer_hud_head(
 }}
 #_flag {{
   top: 6px !important;
-  right: 14px !important;
+  right: 8px !important;
   left: auto !important;
   font-size: 22px !important;
   line-height: 1 !important;
@@ -461,7 +461,7 @@ def build_reviewer_hud_head(
 body.sp-has-flag #sp-rev-hud,
 body.sp-has-flag #sp-rev-delta,
 body.sp-has-flag #sp-rev-detail {{
-  right: 46px !important;
+  right: 40px !important;
 }}
 #sp-rev-hud:hover {{
   border-color: rgba({r}, {g}, {b}, 0.52) !important;
@@ -479,10 +479,10 @@ body.sp-has-flag #sp-rev-detail {{
 html.night-mode #sp-rev-hud,
 body.nightMode #sp-rev-hud,
 body.night_mode #sp-rev-hud {{
-  background: rgba(18, 22, 28, 0.88) !important;
-  border-color: rgba(143, 212, 164, 0.26) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36) !important;
-  color: #EDE9DF !important;
+  background: rgba(22, 24, 31, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px -4px rgba(0, 0, 0, 0.60) !important;
+  color: #ECEBE6 !important;
 }}
 .sp-rev-dot {{
   width: 7px !important;
@@ -631,25 +631,25 @@ body.night_mode #sp-rev-delta.is-penalty {{
 }}
 #sp-rev-detail {{
   position: fixed !important;
-  top: 40px !important;
-  right: 14px !important;
+  top: 38px !important;
+  right: 8px !important;
   left: auto !important;
   transform: translateY(4px) scale(0.985) !important;
   z-index: 9992 !important;
-  width: 304px !important;
-  max-width: calc(100vw - 24px) !important;
+  width: 196px !important;
+  max-width: calc(100vw - 16px) !important;
   margin: 0 !important;
-  border-radius: 15px !important;
-  padding: 13px 15px 12px !important;
-  background: rgba(252, 250, 245, 0.97) !important;
-  border: 1px solid rgba({r}, {g}, {b}, 0.25) !important;
-  box-shadow: 0 18px 42px rgba(32, 30, 24, 0.16) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  color: #262A25 !important;
+  border-radius: 13px !important;
+  padding: 9px 10px !important;
+  background: rgba(253, 252, 249, 0.90) !important;
+  border: 1px solid rgba(165, 158, 142, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 14px 36px -6px rgba(30, 34, 28, 0.18) !important;
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  color: #2B2D29 !important;
   text-align: left !important;
-  font-size: 12px !important;
-  line-height: 1.4 !important;
+  font-size: 11px !important;
+  line-height: 1.38 !important;
   font-variant-numeric: tabular-nums !important;
   opacity: 0;
   pointer-events: none;
@@ -663,24 +663,24 @@ body.night_mode #sp-rev-delta.is-penalty {{
 html.night-mode #sp-rev-detail,
 body.nightMode #sp-rev-detail,
 body.night_mode #sp-rev-detail {{
-  background: rgba(22, 26, 28, 0.96) !important;
-  border-color: rgba(143, 212, 164, 0.28) !important;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48) !important;
-  color: #EDE9DF !important;
+  background: rgba(22, 24, 31, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 40px -6px rgba(0, 0, 0, 0.62) !important;
+  color: #ECEBE6 !important;
 }}
 .sp-rev-d-head {{
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 8px !important;
-  padding: 0 0 8px 0 !important;
-  margin: 0 0 9px 0 !important;
-  border-bottom: 1px solid rgba(140, 134, 120, 0.18) !important;
+  gap: 6px !important;
+  padding: 0 0 6px 0 !important;
+  margin: 0 0 7px 0 !important;
+  border-bottom: 1px solid rgba(140, 134, 120, 0.16) !important;
 }}
 .sp-rev-d-title {{
-  font-weight: 700 !important;
-  font-size: 11.5px !important;
-  line-height: 1.25 !important;
+  font-weight: 680 !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
   color: {accent} !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -695,51 +695,62 @@ body.night_mode .sp-rev-d-title {{
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  gap: 4px !important;
   flex: 0 0 auto !important;
   min-width: 0 !important;
   min-height: 0 !important;
-  height: 22px !important;
+  height: 20px !important;
   margin: 0 !important;
-  padding: 0 9px !important;
-  border: 1px solid rgba(140, 134, 120, 0.26) !important;
-  background: rgba(140, 134, 120, 0.08) !important;
+  padding: 0 4px !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
   color: inherit !important;
+  opacity: 0.68 !important;
   font-size: 10.5px !important;
   line-height: 1 !important;
   font-weight: 620 !important;
-  border-radius: 999px !important;
+  border-radius: 5px !important;
   white-space: nowrap !important;
   cursor: pointer !important;
   user-select: none !important;
+  transition: opacity 0.14s ease, color 0.14s ease, background-color 0.14s ease;
 }}
 .sp-rev-d-toggle:hover {{
-  border-color: rgba({r}, {g}, {b}, 0.5) !important;
+  opacity: 1 !important;
+  background: rgba(140, 134, 120, 0.10) !important;
   color: {accent} !important;
+}}
+html.night-mode .sp-rev-d-toggle:hover,
+body.nightMode .sp-rev-d-toggle:hover,
+body.night_mode .sp-rev-d-toggle:hover {{
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: {accent_bright} !important;
 }}
 .sp-rev-d-row {{
   display: flex !important;
   justify-content: space-between !important;
   align-items: baseline !important;
-  gap: 10px !important;
-  margin: 0 0 6px 0 !important;
+  gap: 6px !important;
+  margin: 0 0 5px 0 !important;
   padding: 0 !important;
-  line-height: 1.4 !important;
+  line-height: 1.35 !important;
 }}
 .sp-rev-d-lbl {{
-  opacity: 0.72 !important;
-  font-size: 11.5px !important;
+  opacity: 0.70 !important;
+  font-size: 10.5px !important;
   white-space: nowrap !important;
 }}
 .sp-rev-d-val {{
   font-weight: 620 !important;
-  font-size: 12px !important;
+  font-size: 10.5px !important;
   text-align: right !important;
   white-space: nowrap !important;
 }}
 .sp-rev-d-bar-track {{
   width: 100% !important;
   height: 4px !important;
-  margin: -1px 0 8px 0 !important;
+  margin: 0 0 7px 0 !important;
   padding: 0 !important;
   border-radius: 999px !important;
   background: rgba(140, 134, 120, 0.16) !important;
@@ -751,12 +762,12 @@ body.night_mode .sp-rev-d-title {{
   background: linear-gradient(90deg, {accent}, {accent_bright}) !important;
 }}
 .sp-rev-d-foot {{
-  margin: 9px 0 0 0 !important;
-  padding: 8px 0 0 0 !important;
-  border-top: 1px solid rgba(140, 134, 120, 0.16) !important;
-  font-size: 11px !important;
-  opacity: 0.76 !important;
-  line-height: 1.55 !important;
+  margin: 7px 0 0 0 !important;
+  padding: 6px 0 0 0 !important;
+  border-top: 1px solid rgba(140, 134, 120, 0.14) !important;
+  font-size: 9.5px !important;
+  opacity: 0.62 !important;
+  line-height: 1.45 !important;
   text-align: left !important;
 }}
 </style>"""
@@ -908,18 +919,18 @@ def build_reviewer_hud_script(
     var minSec = ((Number(d.min_think_ms) || 1200) / 1000).toFixed(1) + 's';
     var wkPct = Math.max(0, Math.min(100, Number(d.weekly_pct) || 0));
     var rushedLine = (d.rushed_count || 0) > 0
-      ? ((d.rushed_count || 0) + (ZH ? ' 次（宽限 ' : ' (grace ') + BOOT.grace + (ZH ? ' 次）' : ')'))
+      ? ((d.rushed_count || 0) + (ZH ? ' 次 (宽限' : ' (grace ') + BOOT.grace + (ZH ? ')' : ')'))
       : (ZH ? '0 次' : '0');
     detailEl.innerHTML =
       '<div class="sp-rev-d-head">' +
-        '<span class="sp-rev-d-title">' + titleTxt + '</span>' +
+        '<span class="sp-rev-d-title">✦ ' + titleTxt + '</span>' +
         '<span role="button" tabindex="0" class="sp-rev-d-toggle" id="sp-rev-d-compact-btn">' + toggleTxt + '</span>' +
       '</div>' +
-      '<div class="sp-rev-d-row"><span class="sp-rev-d-lbl">' + (ZH ? '今日专注' : 'Today XP') + '</span><span class="sp-rev-d-val">' + fmtXp(d.final_xp) + ' / ' + (d.daily_goal || 30) + ' XP (' + Math.round(Number(d.daily_pct) || 0) + '%)</span></div>' +
-      '<div class="sp-rev-d-row"><span class="sp-rev-d-lbl">' + (ZH ? '本周配额' : 'Weekly Quota') + '</span><span class="sp-rev-d-val">' + fmtXp(d.weekly_xp) + ' / ' + (d.weekly_goal || 180) + ' XP (' + Math.round(wkPct) + '%)</span></div>' +
+      '<div class="sp-rev-d-row"><span class="sp-rev-d-lbl">' + (ZH ? '今日专注' : 'Today') + '</span><span class="sp-rev-d-val">' + fmtXp(d.final_xp) + '/' + (d.daily_goal || 30) + ' (' + Math.round(Number(d.daily_pct) || 0) + '%)</span></div>' +
+      '<div class="sp-rev-d-row"><span class="sp-rev-d-lbl">' + (ZH ? '本周配额' : 'Weekly') + '</span><span class="sp-rev-d-val">' + fmtXp(d.weekly_xp) + '/' + (d.weekly_goal || 180) + ' (' + Math.round(wkPct) + '%)</span></div>' +
       '<div class="sp-rev-d-bar-track"><div class="sp-rev-d-bar-fill" style="width:' + wkPct.toFixed(1) + '%;"></div></div>' +
-      '<div class="sp-rev-d-row"><span class="sp-rev-d-lbl">' + (ZH ? '本次有效题数' : 'Session Valid') + '</span><span class="sp-rev-d-val">' + (d.session_valid || 0) + (ZH ? ' 题 · 连胜 ' : ' · Streak ') + (d.valid_streak || 0) + '</span></div>' +
-      '<div class="sp-rev-d-row"><span class="sp-rev-d-lbl">' + (ZH ? '今日过快拦截' : 'Rushed Guarded') + '</span><span class="sp-rev-d-val">' + rushedLine + '</span></div>' +
+      '<div class="sp-rev-d-row"><span class="sp-rev-d-lbl">' + (ZH ? '本次有效' : 'Valid') + '</span><span class="sp-rev-d-val">' + (d.session_valid || 0) + (ZH ? ' 题 · 连胜 ' : ' · ') + (d.valid_streak || 0) + '</span></div>' +
+      '<div class="sp-rev-d-row"><span class="sp-rev-d-lbl">' + (ZH ? '过快拦截' : 'Guarded') + '</span><span class="sp-rev-d-val">' + rushedLine + '</span></div>' +
       '<div class="sp-rev-d-foot">' +
         (ZH
           ? '1 XP ≈ 1 分钟有效思考（单卡 45s 封顶）；低于 ' + minSec + ' 秒按不计 XP 且不触发烟花，诚实按「重来」仍计入有效努力。'
