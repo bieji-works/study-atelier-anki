@@ -424,41 +424,103 @@ body.night_mode #mygo-encourage-toast .fw-combo {{
 /* Unobtrusive Reviewer Fireworks Control Pill */
 #mygo-fw-ctl {{
   position: fixed;
-  right: 16px;
-  bottom: 14px;
+  right: 8px;
+  bottom: 6px;
   z-index: 9999;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
   user-select: none;
 }}
+#mygo-fw-ctl button {{
+  margin: 0 !important;
+  min-height: 0 !important;
+  box-shadow: none !important;
+}}
 #mygo-fw-pill {{
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 29px;
-  padding: 0 11px;
+  align-items: stretch;
+  height: 26px;
+  padding: 0;
+  overflow: hidden;
   border-radius: 999px;
   border: 1px solid rgba(165, 158, 142, 0.34);
-  background: rgba(253, 252, 249, 0.74);
+  background: rgba(253, 252, 249, 0.78);
   backdrop-filter: blur(18px) saturate(155%);
   -webkit-backdrop-filter: blur(18px) saturate(155%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 6px 18px -4px rgba(30, 34, 28, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 4px 14px -4px rgba(30, 34, 28, 0.16);
   color: #2B2D29;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  cursor: pointer;
   transition: transform 0.16s ease, border-color 0.18s ease;
 }}
 html.night-mode #mygo-fw-pill,
 body.nightMode #mygo-fw-pill,
 body.night_mode #mygo-fw-pill {{
-  background: rgba(22, 24, 31, 0.74);
+  background: rgba(22, 24, 31, 0.78);
   border-color: rgba(255, 255, 255, 0.13);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 22px -4px rgba(0, 0, 0, 0.60);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px -4px rgba(0, 0, 0, 0.60);
   color: #ECEBE6;
 }}
 #mygo-fw-pill:hover {{
   transform: translateY(-1px);
   border-color: rgba({r}, {g}, {b}, 0.52);
+}}
+.fw-pill-fire,
+.fw-pill-gear {{
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 100% !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  font: inherit !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  white-space: nowrap !important;
+  transition: background-color 0.14s ease, opacity 0.14s ease;
+}}
+.fw-pill-fire {{
+  gap: 5px;
+  padding: 0 8px 0 9px !important;
+}}
+.fw-pill-gear {{
+  padding: 0 8px 0 6px !important;
+  opacity: 0.72;
+}}
+.fw-pill-gear svg {{
+  display: block;
+  transition: transform 0.22s ease;
+}}
+.fw-pill-fire:hover,
+.fw-pill-gear:hover {{
+  background: rgba(140, 134, 120, 0.10) !important;
+}}
+html.night-mode .fw-pill-fire:hover,
+body.nightMode .fw-pill-fire:hover,
+body.night_mode .fw-pill-fire:hover,
+html.night-mode .fw-pill-gear:hover,
+body.nightMode .fw-pill-gear:hover,
+body.night_mode .fw-pill-gear:hover {{
+  background: rgba(255, 255, 255, 0.08) !important;
+}}
+.fw-pill-gear:hover {{
+  opacity: 1;
+}}
+.fw-pill-gear:hover svg {{
+  transform: rotate(28deg);
+}}
+.fw-pill-sep {{
+  width: 1px;
+  margin: 5px 0;
+  background: rgba(140, 134, 120, 0.24);
+  flex-shrink: 0;
+}}
+html.night-mode .fw-pill-sep,
+body.nightMode .fw-pill-sep,
+body.night_mode .fw-pill-sep {{
+  background: rgba(255, 255, 255, 0.14);
 }}
 #mygo-fw-pill .fw-dot {{
   width: 6px;
@@ -487,10 +549,10 @@ body.night_mode #mygo-fw-pill {{
   display: none;
   position: absolute;
   right: 0;
-  bottom: 36px;
-  width: 204px;
-  padding: 11px 12px;
-  border-radius: 14px;
+  bottom: 32px;
+  width: 178px;
+  padding: 9px 10px;
+  border-radius: 13px;
   border: 1px solid rgba(165, 158, 142, 0.34);
   background: rgba(253, 252, 249, 0.90);
   backdrop-filter: blur(22px) saturate(165%);
@@ -536,15 +598,17 @@ body.night_mode .fw-top-toggles {{
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 5px;
+  gap: 4px;
   width: 100% !important;
-  height: 24px !important;
-  padding: 0 4px !important;
+  height: 22px !important;
+  padding: 0 2px !important;
   border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
   border-radius: 6px !important;
   background: transparent !important;
   font: inherit;
-  font-size: 11.5px !important;
+  font-size: 11px !important;
   font-weight: 650;
   white-space: nowrap !important;
   cursor: pointer;
@@ -609,7 +673,13 @@ body.night_mode .fw-text-toggle.on .fw-t-dot {{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+}}
+.fw-egg-grid {{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 6px;
 }}
 .fw-btn {{
   display: inline-flex !important;
@@ -633,7 +703,8 @@ body.night_mode .fw-text-toggle.on .fw-t-dot {{
 }}
 .fw-voice-grid .fw-btn,
 .fw-sfx-grid .fw-btn,
-.fw-mode-grid .fw-btn {{
+.fw-mode-grid .fw-btn,
+.fw-egg-grid .fw-btn {{
   width: 100% !important;
 }}
 html.night-mode .fw-btn,
@@ -658,7 +729,7 @@ body.night_mode .fw-btn.on {{
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 3px 0 8px;
+  margin: 3px 0 0;
   font-size: 11px;
 }}
 .fw-vol-wrap span {{
@@ -717,12 +788,15 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
             "triggerSec": "触发时机",
             "mode_smart": "好 / 简单",
             "mode_all": "每次作答",
+            "eggSec": "彩蛋文字（连点5次）",
+            "egg_zh": "中文烟花",
+            "egg_en": "English",
             "volume": "音量",
-            "testBtn": "✦ 试听放烟花",
             "customVoicesBtn": "自定义语音包目录",
-            "pillTitle": "单击打开设置 · 双击直接试听烟花",
+            "pillFireTitle": "点击放烟花 · 连点5次触发文字彩蛋",
+            "pillGearTitle": "烟花与鼓励设置",
             "toggleHint": "点击文字切换开启/关闭",
-            "pillText": "✦ 鼓励",
+            "pillText": "烟花",
             "streakPrefix": "连胜 ",
             "milestoneTpl": "连胜 {n} 题！你太棒了！",
         }
@@ -765,12 +839,15 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
             "triggerSec": "Trigger",
             "mode_smart": "Good / Easy",
             "mode_all": "Every Card",
+            "eggSec": "Easter Egg (5x Click)",
+            "egg_zh": "中文",
+            "egg_en": "English",
             "volume": "Vol",
-            "testBtn": "✦ Test Firework",
             "customVoicesBtn": "Custom Voice Folder",
-            "pillTitle": "Click: settings · Double-click: test firework",
+            "pillFireTitle": "Click: firework · 5x click: text easter egg",
+            "pillGearTitle": "Fireworks & praise settings",
             "toggleHint": "Click text to toggle on/off",
-            "pillText": "✦ Praise",
+            "pillText": "Fireworks",
             "streakPrefix": "Streak ",
             "milestoneTpl": "{n} in a row! You're on fire!",
         }
@@ -802,6 +879,7 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
         "sound": _normalize_sound(settings.get("mygo_fireworks_sound", "chime"), zh),
         "volume": max(0, min(100, int(settings.get("mygo_fireworks_volume", 70)))),
         "mode": str(settings.get("mygo_fireworks_mode", "smart") or "smart"),
+        "eggLang": str(settings.get("mygo_fireworks_egg_lang", "zh" if zh else "en") or ("zh" if zh else "en")),
         "rgb": [r, g, b],
         "labels": labels,
         "phrases": phrases,
@@ -822,7 +900,8 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     textEnabled: cfg.textEnabled !== false,
     sound: VALID_SND[cfg.sound] ? cfg.sound : 'chime',
     volume: typeof cfg.volume === 'number' ? cfg.volume : 70,
-    mode: cfg.mode || 'smart'
+    mode: cfg.mode || 'smart',
+    eggLang: (cfg.eggLang === 'en' || cfg.eggLang === 'zh') ? cfg.eggLang : 'zh'
   }};
   try {{
     var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
@@ -832,6 +911,7 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
       if (saved.sound && VALID_SND[saved.sound]) prefs.sound = saved.sound;
       if (typeof saved.volume === 'number') prefs.volume = saved.volume;
       if (saved.mode === 'smart' || saved.mode === 'all') prefs.mode = saved.mode;
+      if (saved.eggLang === 'zh' || saved.eggLang === 'en') prefs.eggLang = saved.eggLang;
     }}
   }} catch (e) {{}}
 
@@ -882,24 +962,38 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
         '<button type="button" class="fw-btn fw-mode" data-mode="smart">' + (L.mode_smart || 'Good / Easy') + '</button>' +
         '<button type="button" class="fw-btn fw-mode" data-mode="all">' + (L.mode_all || 'Every Answer') + '</button>' +
       '</div>' +
+      '<div class="fw-sec-label">' + (L.eggSec || 'Easter Egg') + '</div>' +
+      '<div class="fw-egg-grid">' +
+        '<button type="button" class="fw-btn fw-egg" data-egg="zh">' + (L.egg_zh || '中文') + '</button>' +
+        '<button type="button" class="fw-btn fw-egg" data-egg="en">' + (L.egg_en || 'English') + '</button>' +
+      '</div>' +
       '<div class="fw-vol-wrap">' +
         '<span style="opacity:0.7;">' + (L.volume || 'Vol') + '</span>' +
         '<input type="range" id="fw-vol-slider" min="0" max="100" value="70">' +
         '<span id="fw-vol-txt" style="min-width:30px;text-align:right;font-variant-numeric:tabular-nums;">70%</span>' +
       '</div>' +
-      '<button type="button" class="fw-test-btn" id="fw-test-btn">' + (L.testBtn || '✦ Test') + '</button>' +
       '<button type="button" class="fw-btn" id="fw-custom-voices-btn" style="width:100% !important;margin-top:6px !important;">' + (L.customVoicesBtn || 'Custom Voice Folder') + '</button>' +
     '</div>' +
-    '<button type="button" id="mygo-fw-pill" title="' + (L.pillTitle || 'Fireworks settings') + '"><span class="fw-dot"></span><span>' + (L.pillText || '✦ Praise') + '</span></button>';
+    '<div id="mygo-fw-pill">' +
+      '<button type="button" class="fw-pill-fire" id="mygo-fw-fire" title="' + (L.pillFireTitle || 'Launch fireworks') + '"><span class="fw-dot"></span><span>' + (L.pillText || 'Fireworks') + '</span></button>' +
+      '<span class="fw-pill-sep" aria-hidden="true"></span>' +
+      '<button type="button" class="fw-pill-gear" id="mygo-fw-gear" title="' + (L.pillGearTitle || 'Settings') + '" aria-label="' + (L.pillGearTitle || 'Settings') + '">' +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="12" cy="12" r="3"></circle>' +
+          '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>' +
+        '</svg>' +
+      '</button>' +
+    '</div>';
   document.body.appendChild(ctl);
 
   var pill = document.getElementById('mygo-fw-pill');
+  var fireBtn = document.getElementById('mygo-fw-fire');
+  var gearBtn = document.getElementById('mygo-fw-gear');
   var pop = document.getElementById('mygo-fw-pop');
   var enableBtn = document.getElementById('fw-enable-btn');
   var textBtn = document.getElementById('fw-text-btn');
   var volSlider = document.getElementById('fw-vol-slider');
   var volTxt = document.getElementById('fw-vol-txt');
-  var testBtn = document.getElementById('fw-test-btn');
 
   function syncUI() {{
     pill.classList.toggle('off', !prefs.enabled);
@@ -915,6 +1009,9 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     Array.prototype.forEach.call(ctl.querySelectorAll('.fw-mode'), function(b) {{
       b.classList.toggle('on', b.dataset.mode === prefs.mode);
     }});
+    Array.prototype.forEach.call(ctl.querySelectorAll('.fw-egg'), function(b) {{
+      b.classList.toggle('on', b.dataset.egg === prefs.eggLang);
+    }});
     volSlider.value = prefs.volume;
     volTxt.textContent = prefs.volume + '%';
   }}
@@ -927,26 +1024,31 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     prefs.sound = (nextCfg.sound && VALID_SND[nextCfg.sound]) ? nextCfg.sound : prefs.sound;
     prefs.volume = typeof nextCfg.volume === 'number' ? nextCfg.volume : prefs.volume;
     prefs.mode = nextCfg.mode || prefs.mode;
+    if (nextCfg.eggLang === 'zh' || nextCfg.eggLang === 'en') prefs.eggLang = nextCfg.eggLang;
     syncUI();
   }};
 
-  var pillClickTimer = null;
-  pill.addEventListener('click', function(e) {{
+  var fireClickCount = 0;
+  var fireClickTimer = null;
+  fireBtn.addEventListener('click', function(e) {{
     e.stopPropagation();
-    if (pillClickTimer) clearTimeout(pillClickTimer);
-    pillClickTimer = setTimeout(function() {{
-      pillClickTimer = null;
-      pop.classList.toggle('open');
-    }}, 210);
-  }});
-  pill.addEventListener('dblclick', function(e) {{
-    e.stopPropagation();
-    e.preventDefault();
-    if (pillClickTimer) {{
-      clearTimeout(pillClickTimer);
-      pillClickTimer = null;
+    fireClickCount += 1;
+    if (fireClickTimer) clearTimeout(fireClickTimer);
+    if (fireClickCount >= 5) {{
+      fireClickCount = 0;
+      fireClickTimer = null;
+      triggerTextFirework();
+      return;
     }}
+    fireClickTimer = setTimeout(function() {{
+      fireClickCount = 0;
+      fireClickTimer = null;
+    }}, 900);
     triggerFirework(4, 5, true);
+  }});
+  gearBtn.addEventListener('click', function(e) {{
+    e.stopPropagation();
+    pop.classList.toggle('open');
   }});
   pop.addEventListener('click', function(e) {{ e.stopPropagation(); }});
   document.addEventListener('click', function() {{ pop.classList.remove('open'); }});
@@ -982,6 +1084,13 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
       persistPrefs();
     }});
   }});
+  Array.prototype.forEach.call(ctl.querySelectorAll('.fw-egg'), function(b) {{
+    b.addEventListener('click', function() {{
+      prefs.eggLang = b.dataset.egg;
+      syncUI();
+      persistPrefs();
+    }});
+  }});
   volSlider.addEventListener('input', function() {{
     prefs.volume = +this.value;
     volTxt.textContent = prefs.volume + '%';
@@ -990,9 +1099,6 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     prefs.volume = +this.value;
     persistPrefs();
     playSound(prefs.sound, 3, 1, true);
-  }});
-  testBtn.addEventListener('click', function() {{
-    triggerFirework(4, 5, true);
   }});
   var customVoicesBtn = document.getElementById('fw-custom-voices-btn');
   if (customVoicesBtn) {{
@@ -1155,7 +1261,62 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     }}
   }}
 
-  function spawnRocket(targetX, targetY, count, speedScale) {{
+  function sampleTextPoints(text) {{
+    var off = document.createElement('canvas');
+    var octx = off.getContext('2d');
+    if (!octx) return [];
+    var isZh = /[\u4e00-\u9fff]/.test(text);
+    var fontPx = isZh ? 72 : 54;
+    octx.font = '900 ' + fontPx + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", sans-serif';
+    var tw = Math.max(60, Math.ceil(octx.measureText(text).width) + 24);
+    var th = Math.ceil(fontPx * 1.35);
+    off.width = tw;
+    off.height = th;
+    octx.font = '900 ' + fontPx + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", sans-serif';
+    octx.fillStyle = '#ffffff';
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    octx.fillText(text, tw / 2, th / 2);
+    var data = octx.getImageData(0, 0, tw, th).data;
+    var step = tw > 420 ? 4 : 3;
+    var scale = Math.min(1.12, (vw * 0.72) / tw);
+    var pts = [];
+    for (var y = 0; y < th; y += step) {{
+      for (var x = 0; x < tw; x += step) {{
+        if (data[(y * tw + x) * 4 + 3] > 140) {{
+          pts.push({{ dx: (x - tw / 2) * scale, dy: (y - th / 2) * scale }});
+        }}
+      }}
+    }}
+    return pts;
+  }}
+
+  function spawnTextBurst(cx, cy, text) {{
+    var pal = getPalette();
+    var pts = sampleTextPoints(text);
+    spawnBurst(cx, cy, 32, 0.92);
+    for (var i = 0; i < pts.length; i++) {{
+      var pt = pts[i];
+      var col = pal[Math.floor((i / Math.max(1, pts.length)) * pal.length) % pal.length];
+      particles.push({{
+        x: cx, y: cy,
+        px: cx, py: cy,
+        tx: cx + pt.dx,
+        ty: cy + pt.dy,
+        vx: (Math.random() - 0.5) * 42,
+        vy: (Math.random() - 0.5) * 42,
+        r: 1.5 + Math.random() * 0.85,
+        life: 2.3,
+        hold: 1.55,
+        isText: true,
+        decay: 0.78 + Math.random() * 0.35,
+        color: col,
+        twinkle: Math.random() * Math.PI * 2
+      }});
+    }}
+  }}
+
+  function spawnRocket(targetX, targetY, count, speedScale, textMsg) {{
     var pal = getPalette();
     rockets.push({{
       x: targetX + (Math.random() - 0.5) * 50,
@@ -1166,6 +1327,7 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
       vy: -(480 + Math.random() * 180),
       count: count,
       speedScale: speedScale,
+      textMsg: textMsg || '',
       color: pal[Math.floor(Math.random() * pal.length)]
     }});
   }}
@@ -1192,7 +1354,8 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
       ctx.lineWidth = 2.2;
       ctx.stroke();
       if (rk.y <= rk.ty || rk.vy >= -40) {{
-        spawnBurst(rk.x, rk.y, rk.count, rk.speedScale);
+        if (rk.textMsg) spawnTextBurst(rk.x, rk.y, rk.textMsg);
+        else spawnBurst(rk.x, rk.y, rk.count, rk.speedScale);
         rockets.splice(rIdx, 1);
       }}
     }}
@@ -1200,12 +1363,19 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     for (var i = particles.length - 1; i >= 0; i--) {{
       var p = particles[i];
       p.px = p.x; p.py = p.y;
-      p.vx *= Math.pow(0.28, dt);
-      p.vy *= Math.pow(0.28, dt);
-      p.vy += 175 * dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.life -= p.decay * dt;
+      if (p.isText && p.hold > 0) {{
+        p.hold -= dt;
+        var easeT = Math.min(1, dt * 8.5);
+        p.x += (p.tx - p.x) * easeT + Math.sin(now * 0.01 + p.twinkle) * 0.14;
+        p.y += (p.ty - p.y) * easeT + Math.cos(now * 0.01 + p.twinkle) * 0.10;
+      }} else {{
+        p.vx *= Math.pow(0.28, dt);
+        p.vy *= Math.pow(0.28, dt);
+        p.vy += (p.isText ? 95 : 175) * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= p.decay * dt;
+      }}
       if (p.life <= 0) {{ particles.splice(i, 1); continue; }}
       var alpha = Math.max(0, Math.min(1, p.life)) * (0.72 + 0.28 * Math.sin(now * 0.018 + p.twinkle));
       ctx.globalAlpha = alpha * 0.55;
@@ -1265,6 +1435,23 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
 
   function pick(arr) {{
     return arr[Math.floor(Math.random() * arr.length)];
+  }}
+
+  var EGG_ZH = ['你是最棒的', '你是最厉害的', '未来可期', '光芒万丈'];
+  var EGG_EN = ['YOU ARE THE BEST', 'SIMPLY AMAZING', 'KEEP SHINING', 'UNSTOPPABLE'];
+
+  function triggerTextFirework() {{
+    var msg = pick(prefs.eggLang === 'en' ? EGG_EN : EGG_ZH);
+    showToast('✦ ' + msg, 5);
+    playSound(prefs.sound === 'mute' ? 'mute' : 'firework', 4, 5, true);
+    if (reduced) return;
+    spawnRocket(vw * 0.5, vh * 0.34, 42, 1.0, msg);
+    setTimeout(function() {{
+      spawnRocket(vw * 0.24, vh * 0.26, 26, 0.85);
+      spawnRocket(vw * 0.76, vh * 0.26, 26, 0.85);
+      ensureLoop();
+    }}, 160);
+    ensureLoop();
   }}
 
   function triggerFirework(ease, combo, force) {{
