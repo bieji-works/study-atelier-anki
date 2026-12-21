@@ -390,7 +390,7 @@ def _build_i18n_script(tool_name: str) -> str:
     }
     strings = dict(STRINGS.get(tool_name, {}))
     strings.update({
-        "error_title": _("Synapse error"),
+        "error_title": _("Study Atelier error"),
         "error_show": _("Show details"),
         "error_hide": _("Hide details"),
         "error_copy": _("Copy error"),

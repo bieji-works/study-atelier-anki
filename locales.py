@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-SynapsePro - Localization Module
+Study Atelier - Localization Module
 ================================
 
-A lightweight in-code translation system for the SynapsePro add-on.
+A lightweight in-code translation system for the Study Atelier add-on.
 
 UI strings in the source code stay in English and are wrapped with ``_(...)``.
 The :func:`_` function looks up the translated value in :data:`TRANSLATIONS`
@@ -322,15 +322,15 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
     # ================================================================= #
     # __init__.py – tooltips & menu entries
     # ================================================================= #
-    "Synapse is ready!": {
-        "de": "Synapse ist bereit!",
-        "es": "¡Synapse está listo!",
-        "ko": "Synapse 준비 완료!",
-        "pt": "Synapse está pronto!",
-        "fr": "Synapse est prêt !",
-        "vi": "Synapse đã sẵn sàng!",
-        "zh": "Synapse 已就绪！",
-        "hi": "Synapse तैयार है!",
+    "Study Atelier is ready!": {
+        "de": "Study Atelier ist bereit!",
+        "es": "¡Study Atelier está listo!",
+        "ko": "Study Atelier 준비 완료!",
+        "pt": "Study Atelier está pronto!",
+        "fr": "Study Atelier est prêt !",
+        "vi": "Study Atelier đã sẵn sàng!",
+        "zh": "Study Atelier 已就绪！",
+        "hi": "Study Atelier तैयार है!",
     },
     "Settings saved.": {
         "de": "Einstellungen gespeichert.",
@@ -2206,26 +2206,26 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
     },
 
     # help_dialog.py
-    "Synapse - Help": {
-        "de": "Synapse – Hilfe",
-        "es": "Synapse – Ayuda",
-        "ko": "Synapse – 도움말",
-        "pt": "Synapse – Ajuda",
-        "fr": "Synapse – Aide",
-        "vi": "Synapse – Trợ giúp",
-        "zh": "Synapse – 帮助",
-        "hi": "Synapse – सहायता",
+    "Study Atelier - Help": {
+        "de": "Study Atelier – Hilfe",
+        "es": "Study Atelier – Ayuda",
+        "ko": "Study Atelier – 도움말",
+        "pt": "Study Atelier – Ajuda",
+        "fr": "Study Atelier – Aide",
+        "vi": "Study Atelier – Trợ giúp",
+        "zh": "Study Atelier – 帮助",
+        "hi": "Study Atelier – सहायता",
     },
     """
 <h2>Troubleshooting & Manual Removal</h2>
-<p>If you are unable to activate the addon or close Anki, you can manually remove Synapse to regain access.</p>
+<p>If you are unable to activate the addon or close Anki, you can manually remove Study Atelier to regain access.</p>
 
 <b>Follow these steps:</b>
 <ol>
     <li>Close this window and click the "Quit Anki" button in the activation dialog. If that fails, force-quit Anki (e.g., via Activity Monitor on Mac or Task Manager on Windows).</li>
     <li>Open Anki while holding down the <b>Shift key</b>. This will temporarily disable all addons.</li>
     <li>Go to <b>Tools > Add-ons</b> from the Anki menu.</li>
-    <li>Select "Synapse" from the list.</li>
+    <li>Select "Study Atelier" from the list.</li>
     <li>Click the "Delete" button on the right side.</li>
     <li>Restart Anki normally.</li>
 </ol>
@@ -2235,14 +2235,14 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 """: {
         "de": """
 <h2>Fehlerbehebung &amp; Manuelle Entfernung</h2>
-<p>Wenn du das Addon nicht aktivieren oder Anki nicht schließen kannst, kannst du Synapse manuell entfernen, um wieder Zugriff zu erhalten.</p>
+<p>Wenn du das Addon nicht aktivieren oder Anki nicht schließen kannst, kannst du Study Atelier manuell entfernen, um wieder Zugriff zu erhalten.</p>
 
 <b>Befolge diese Schritte:</b>
 <ol>
     <li>Schließe dieses Fenster und klicke im Aktivierungsdialog auf den Button 'Anki beenden'. Falls das nicht funktioniert, erzwinge das Beenden von Anki (z. B. über die Aktivitätsanzeige auf dem Mac oder den Task-Manager unter Windows).</li>
     <li>Starte Anki mit gedrückter <b>Umschalttaste (Shift)</b>. Dadurch werden alle Addons vorübergehend deaktiviert.</li>
     <li>Gehe im Anki-Menü zu <b>Werkzeuge &gt; Add-ons</b>.</li>
-    <li>Wähle 'Synapse' aus der Liste aus.</li>
+    <li>Wähle 'Study Atelier' aus der Liste aus.</li>
     <li>Klicke rechts auf den Button 'Löschen'.</li>
     <li>Starte Anki normal neu.</li>
 </ol>
@@ -2252,14 +2252,14 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 """,
         "es": """
 <h2>Solución de problemas y eliminación manual</h2>
-<p>Si no puedes activar el complemento o cerrar Anki, puedes eliminar Synapse manualmente para recuperar el acceso.</p>
+<p>Si no puedes activar el complemento o cerrar Anki, puedes eliminar Study Atelier manualmente para recuperar el acceso.</p>
 
 <b>Sigue estos pasos:</b>
 <ol>
     <li>Cierra esta ventana y haz clic en el botón «Salir de Anki» del diálogo de activación. Si eso falla, fuerza el cierre de Anki (por ejemplo, mediante el Monitor de Actividad en Mac o el Administrador de tareas en Windows).</li>
     <li>Abre Anki manteniendo pulsada la <b>tecla Shift</b>. Esto desactivará temporalmente todos los complementos.</li>
     <li>Ve a <b>Herramientas &gt; Complementos</b> en el menú de Anki.</li>
-    <li>Selecciona «Synapse» de la lista.</li>
+    <li>Selecciona «Study Atelier» de la lista.</li>
     <li>Haz clic en el botón «Eliminar» del lado derecho.</li>
     <li>Reinicia Anki con normalidad.</li>
 </ol>
@@ -2276,7 +2276,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
     <li>이 창을 닫고 활성화 대화상자에서 "Anki 종료" 버튼을 클릭하세요. 실패하면 Anki를 강제 종료하세요 (Mac의 활동 모니터 또는 Windows의 작업 관리자 사용).</li>
     <li><b>Shift 키</b>를 누른 채 Anki를 실행하세요. 이렇게 하면 모든 애드온이 일시적으로 비활성화됩니다.</li>
     <li>Anki 메뉴에서 <b>도구 &gt; 애드온</b>으로 이동하세요.</li>
-    <li>목록에서 "Synapse"를 선택하세요.</li>
+    <li>목록에서 "Study Atelier"를 선택하세요.</li>
     <li>오른쪽의 "삭제" 버튼을 클릭하세요.</li>
     <li>Anki를 정상적으로 재시작하세요.</li>
 </ol>
@@ -2286,14 +2286,14 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 """,
         "pt": """
 <h2>Solução de Problemas e Remoção Manual</h2>
-<p>Se não conseguir ativar o complemento ou fechar o Anki, você pode remover o Synapse manualmente para recuperar o acesso.</p>
+<p>Se não conseguir ativar o complemento ou fechar o Anki, você pode remover o Study Atelier manualmente para recuperar o acesso.</p>
 
 <b>Siga estes passos:</b>
 <ol>
     <li>Feche esta janela e clique no botão "Sair do Anki" no diálogo de ativação. Se isso falhar, force o encerramento do Anki (por exemplo, via Monitor de Atividade no Mac ou Gerenciador de Tarefas no Windows).</li>
     <li>Abra o Anki mantendo pressionada a <b>tecla Shift</b>. Isso desativará temporariamente todos os complementos.</li>
     <li>Vá para <b>Ferramentas &gt; Complementos</b> no menu do Anki.</li>
-    <li>Selecione "Synapse" na lista.</li>
+    <li>Selecione "Study Atelier" na lista.</li>
     <li>Clique no botão "Excluir" no lado direito.</li>
     <li>Reinicie o Anki normalmente.</li>
 </ol>
@@ -2303,14 +2303,14 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 """,
         "fr": """
 <h2>Dépannage et suppression manuelle</h2>
-<p>Si vous ne pouvez pas activer le module ou fermer Anki, vous pouvez supprimer Synapse manuellement pour retrouver l'accès.</p>
+<p>Si vous ne pouvez pas activer le module ou fermer Anki, vous pouvez supprimer Study Atelier manuellement pour retrouver l'accès.</p>
 
 <b>Suivez ces étapes :</b>
 <ol>
     <li>Fermez cette fenêtre et cliquez sur le bouton « Quitter Anki » dans la boîte de dialogue d'activation. Si cela échoue, forcez la fermeture d'Anki (par exemple via le Moniteur d'activité sur Mac ou le Gestionnaire des tâches sous Windows).</li>
     <li>Ouvrez Anki en maintenant la <b>touche Maj</b> enfoncée. Cela désactivera temporairement tous les modules.</li>
     <li>Allez dans <b>Outils &gt; Extensions</b> dans le menu Anki.</li>
-    <li>Sélectionnez « Synapse » dans la liste.</li>
+    <li>Sélectionnez « Study Atelier » dans la liste.</li>
     <li>Cliquez sur le bouton « Supprimer » à droite.</li>
     <li>Redémarrez Anki normalement.</li>
 </ol>
@@ -2320,14 +2320,14 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 """,
         "vi": """
 <h2>Khắc phục sự cố và Gỡ cài đặt thủ công</h2>
-<p>Nếu bạn không thể kích hoạt tiện ích hoặc đóng Anki, bạn có thể gỡ Synapse thủ công để lấy lại quyền truy cập.</p>
+<p>Nếu bạn không thể kích hoạt tiện ích hoặc đóng Anki, bạn có thể gỡ Study Atelier thủ công để lấy lại quyền truy cập.</p>
 
 <b>Thực hiện các bước sau:</b>
 <ol>
     <li>Đóng cửa sổ này và nhấn nút "Thoát Anki" trong hộp thoại kích hoạt. Nếu không được, hãy buộc thoát Anki (ví dụ: qua Activity Monitor trên Mac hoặc Task Manager trên Windows).</li>
     <li>Mở Anki trong khi giữ phím <b>Shift</b>. Điều này sẽ tạm thời vô hiệu hóa tất cả tiện ích.</li>
     <li>Vào <b>Công cụ &gt; Tiện ích</b> từ menu Anki.</li>
-    <li>Chọn "Synapse" trong danh sách.</li>
+    <li>Chọn "Study Atelier" trong danh sách.</li>
     <li>Nhấn nút "Xóa" ở bên phải.</li>
     <li>Khởi động lại Anki bình thường.</li>
 </ol>
@@ -2337,14 +2337,14 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 """,
         "zh": """
 <h2>故障排除与手动卸载</h2>
-<p>如果您无法激活插件或关闭 Anki，可以手动删除 Synapse 以恢复访问权限。</p>
+<p>如果您无法激活插件或关闭 Anki，可以手动删除 Study Atelier 以恢复访问权限。</p>
 
 <b>请按以下步骤操作：</b>
 <ol>
     <li>关闭此窗口并在激活对话框中点击"退出 Anki"按钮。若失败，请强制退出 Anki（例如通过 Mac 的活动监视器或 Windows 的任务管理器）。</li>
     <li>按住 <b>Shift 键</b> 打开 Anki。这将临时禁用所有插件。</li>
     <li>在 Anki 菜单中选择 <b>工具 &gt; 插件</b>。</li>
-    <li>从列表中选择"Synapse"。</li>
+    <li>从列表中选择"Study Atelier"。</li>
     <li>点击右侧的"删除"按钮。</li>
     <li>正常重启 Anki。</li>
 </ol>
@@ -2354,14 +2354,14 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
 """,
         "hi": """
 <h2>समस्या निवारण और मैन्युअल निष्कासन</h2>
-<p>यदि आप ऐड-ऑन सक्रिय नहीं कर सकते या Anki बंद नहीं कर सकते, तो आप Synapse को मैन्युअल रूप से हटाकर पहुंच वापस पा सकते हैं।</p>
+<p>यदि आप ऐड-ऑन सक्रिय नहीं कर सकते या Anki बंद नहीं कर सकते, तो आप Study Atelier को मैन्युअल रूप से हटाकर पहुंच वापस पा सकते हैं।</p>
 
 <b>इन चरणों का पालन करें:</b>
 <ol>
     <li>यह विंडो बंद करें और सक्रियण डायलॉग में "Anki बंद करें" बटन पर क्लिक करें। यदि वह विफल हो, तो Anki को बलपूर्वक बंद करें (उदा. Mac पर Activity Monitor या Windows पर Task Manager से)।</li>
     <li><b>Shift कुंजी</b> दबाए रखते हुए Anki खोलें। यह सभी ऐड-ऑन अस्थायी रूप से अक्षम कर देगा।</li>
     <li>Anki मेनू से <b>Tools &gt; Add-ons</b> पर जाएं।</li>
-    <li>सूची से "Synapse" चुनें।</li>
+    <li>सूची से "Study Atelier" चुनें।</li>
     <li>दाईं ओर "Delete" बटन पर क्लिक करें।</li>
     <li>Anki को सामान्य रूप से पुनः प्रारंभ करें।</li>
 </ol>
@@ -2534,15 +2534,15 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "zh": "不再显示此消息",
         "hi": "यह संदेश दोबारा न दिखाएँ",
     },
-    "<b>Theme Change Detected</b><br><br>You have switched between Light and Dark mode.<br>To ensure all Synapse UI elements and styles are applied correctly, please restart Anki.": {
+    "<b>Theme Change Detected</b><br><br>You have switched between Light and Dark mode.<br>To ensure all Study Atelier UI elements and styles are applied correctly, please restart Anki.": {
         "de": "<b>Theme-Wechsel erkannt</b><br><br>Du hast zwischen hellem und dunklem Modus gewechselt.<br>Damit alle Synapse-UI-Elemente und -Stile korrekt übernommen werden, starte Anki bitte neu.",
-        "es": "<b>Cambio de tema detectado</b><br><br>Has cambiado entre el modo claro y el oscuro.<br>Para asegurar que todos los elementos y estilos de la interfaz de Synapse se apliquen correctamente, reinicia Anki.",
-        "ko": "<b>테마 변경 감지됨</b><br><br>라이트 모드와 다크 모드 간 전환이 감지되었습니다.<br>Synapse UI 요소 및 스타일을 올바르게 적용하려면 Anki를 다시 시작하세요.",
-        "pt": "<b>Alteração de tema detectada</b><br><br>Você alternou entre o modo claro e escuro.<br>Para garantir que todos os elementos e estilos da interface do Synapse sejam aplicados corretamente, reinicie o Anki.",
-        "fr": "<b>Changement de thème détecté</b><br><br>Vous avez basculé entre le mode clair et sombre.<br>Pour s'assurer que tous les éléments et styles de l'interface Synapse sont correctement appliqués, veuillez redémarrer Anki.",
-        "vi": "<b>Phát hiện thay đổi giao diện</b><br><br>Bạn đã chuyển đổi giữa chế độ sáng và tối.<br>Để đảm bảo tất cả thành phần giao diện Synapse được áp dụng đúng, hãy khởi động lại Anki.",
-        "zh": "<b>检测到主题变更</b><br><br>您在浅色模式和深色模式之间进行了切换。<br>为确保所有 Synapse 界面元素和样式正确应用，请重启 Anki。",
-        "hi": "<b>थीम परिवर्तन का पता चला</b><br><br>आपने लाइट और डार्क मोड के बीच स्विच किया है।<br>सभी Synapse UI तत्वों और स्टाइल्स को सही से लागू करने के लिए कृपया Anki पुनः प्रारंभ करें।",
+        "es": "<b>Cambio de tema detectado</b><br><br>Has cambiado entre el modo claro y el oscuro.<br>Para asegurar que todos los elementos y estilos de la interfaz de Study Atelier se apliquen correctamente, reinicia Anki.",
+        "ko": "<b>테마 변경 감지됨</b><br><br>라이트 모드와 다크 모드 간 전환이 감지되었습니다.<br>Study Atelier UI 요소 및 스타일을 올바르게 적용하려면 Anki를 다시 시작하세요.",
+        "pt": "<b>Alteração de tema detectada</b><br><br>Você alternou entre o modo claro e escuro.<br>Para garantir que todos os elementos e estilos da interface do Study Atelier sejam aplicados corretamente, reinicie o Anki.",
+        "fr": "<b>Changement de thème détecté</b><br><br>Vous avez basculé entre le mode clair et sombre.<br>Pour s'assurer que tous les éléments et styles de l'interface Study Atelier sont correctement appliqués, veuillez redémarrer Anki.",
+        "vi": "<b>Phát hiện thay đổi giao diện</b><br><br>Bạn đã chuyển đổi giữa chế độ sáng và tối.<br>Để đảm bảo tất cả thành phần giao diện Study Atelier được áp dụng đúng, hãy khởi động lại Anki.",
+        "zh": "<b>检测到主题变更</b><br><br>您在浅色模式和深色模式之间进行了切换。<br>为确保所有 Study Atelier 界面元素和样式正确应用，请重启 Anki。",
+        "hi": "<b>थीम परिवर्तन का पता चला</b><br><br>आपने लाइट और डार्क मोड के बीच स्विच किया है।<br>सभी Study Atelier UI तत्वों और स्टाइल्स को सही से लागू करने के लिए कृपया Anki पुनः प्रारंभ करें।",
     },
 
     # pomodoro.py
@@ -3421,15 +3421,15 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "zh": "主页",
         "hi": "होम",
     },
-    "Home (Synapse Browser)": {
+    "Home (Study Atelier Browser)": {
         "de": "Start (Synapse-Browser)",
-        "es": "Inicio (navegador Synapse)",
-        "ko": "홈 (Synapse 브라우저)",
-        "pt": "Início (Navegador Synapse)",
-        "fr": "Accueil (Navigateur Synapse)",
-        "vi": "Trang chủ (Trình duyệt Synapse)",
-        "zh": "主页（Synapse 浏览器）",
-        "hi": "होम (Synapse ब्राउज़र)",
+        "es": "Inicio (navegador Study Atelier)",
+        "ko": "홈 (Study Atelier 브라우저)",
+        "pt": "Início (Navegador Study Atelier)",
+        "fr": "Accueil (Navigateur Study Atelier)",
+        "vi": "Trang chủ (Trình duyệt Study Atelier)",
+        "zh": "主页（Study Atelier 浏览器）",
+        "hi": "होम (Study Atelier ब्राउज़र)",
     },
     "Go Back": {
         "de": "Zurück",
@@ -3525,25 +3525,25 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "zh": "无法保存许可证文件：{}\n请检查权限。",
         "hi": "लाइसेंस फ़ाइल सहेजी नहीं जा सकी: {}\nकृपया अनुमतियां जांचें।",
     },
-    "Synapse AI License": {
-        "de": "Synapse KI-Lizenz",
-        "es": "Licencia de Synapse IA",
-        "ko": "Synapse AI 라이선스",
-        "pt": "Licença Synapse AI",
-        "fr": "Licence IA Synapse",
-        "vi": "Giấy phép AI Synapse",
-        "zh": "Synapse AI 许可证",
-        "hi": "Synapse AI लाइसेंस",
+    "Study Atelier AI License": {
+        "de": "Study Atelier KI-Lizenz",
+        "es": "Licencia de Study Atelier IA",
+        "ko": "Study Atelier AI 라이선스",
+        "pt": "Licença Study Atelier AI",
+        "fr": "Licence IA Study Atelier",
+        "vi": "Giấy phép AI Study Atelier",
+        "zh": "Study Atelier AI 许可证",
+        "hi": "Study Atelier AI लाइसेंस",
     },
-    "Please enter your Synapse License Key to activate the AI Assistant.": {
-        "de": "Bitte gib Deinen Synapse Lizenzschlüssel ein, um den KI-Assistenten zu aktivieren.",
-        "es": "Introduce tu clave de licencia de Synapse para activar el asistente de IA.",
-        "ko": "AI 어시스턴트를 활성화하려면 Synapse 라이선스 키를 입력하세요.",
-        "pt": "Insira sua chave de licença do Synapse para ativar o assistente de IA.",
-        "fr": "Entrez votre clé de licence Synapse pour activer l'assistant IA.",
-        "vi": "Nhập khóa giấy phép Synapse để kích hoạt trợ lý AI.",
-        "zh": "请输入您的 Synapse 许可证密钥以激活 AI 助手。",
-        "hi": "AI सहायक सक्रिय करने के लिए Synapse लाइसेंस कुंजी दर्ज करें।",
+    "Please enter your Study Atelier License Key to activate the AI Assistant.": {
+        "de": "Bitte gib Deinen Study Atelier Lizenzschlüssel ein, um den KI-Assistenten zu aktivieren.",
+        "es": "Introduce tu clave de licencia de Study Atelier para activar el asistente de IA.",
+        "ko": "AI 어시스턴트를 활성화하려면 Study Atelier 라이선스 키를 입력하세요.",
+        "pt": "Insira sua chave de licença do Study Atelier para ativar o assistente de IA.",
+        "fr": "Entrez votre clé de licence Study Atelier pour activer l'assistant IA.",
+        "vi": "Nhập khóa giấy phép Study Atelier để kích hoạt trợ lý AI.",
+        "zh": "请输入您的 Study Atelier 许可证密钥以激活 AI 助手。",
+        "hi": "AI सहायक सक्रिय करने के लिए Study Atelier लाइसेंस कुंजी दर्ज करें।",
     },
     "Enter your license key here...": {
         "de": "Lizenzschlüssel hier eingeben...",
@@ -3605,15 +3605,15 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "zh": "为什么不免费？",
         "hi": "मुफ्त क्यों नहीं?",
     },
-    "The Synapse AI Assistant is completely non-profit — I earn nothing from it.\n\nHowever, every AI response has a real cost: the model providers charge per token used. It is simply not possible to cover these API fees for all users for free.\n\nBy entering your own OpenRouter key, you connect directly to your own account and only pay for exactly what you use — typically just a few cents per session. No subscription, no markup.": {
+    "The Study Atelier AI Assistant is completely non-profit — I earn nothing from it.\n\nHowever, every AI response has a real cost: the model providers charge per token used. It is simply not possible to cover these API fees for all users for free.\n\nBy entering your own OpenRouter key, you connect directly to your own account and only pay for exactly what you use — typically just a few cents per session. No subscription, no markup.": {
         "de": "Der Synapse-KI-Assistent ist vollständig gemeinnützig – ich verdiene nichts damit.\n\nJede KI-Antwort kostet jedoch echtes Geld: Die Modellanbieter berechnen pro verwendetem Token. Es ist schlicht nicht möglich, diese API-Kosten für alle Nutzer kostenlos zu übernehmen.\n\nMit deinem eigenen OpenRouter-Schlüssel verbindest du dich direkt mit deinem eigenen Konto und zahlst nur für genau das, was du nutzt – in der Regel nur wenige Cent pro Sitzung. Kein Abo, keine Aufschläge.",
-        "es": "El asistente de IA de Synapse es completamente sin ánimo de lucro: no gano nada con él.\n\nSin embargo, cada respuesta de IA tiene un coste real: los proveedores de modelos cobran por cada token usado. Sencillamente no es posible cubrir esos costes de API para todos los usuarios de forma gratuita.\n\nAl introducir tu propia clave de OpenRouter, te conectas directamente a tu cuenta y solo pagas por lo que realmente usas, normalmente solo unos céntimos por sesión. Sin suscripción, sin margen.",
-        "ko": "Synapse AI 어시스턴트는 완전히 비영리입니다 — 저는 아무것도 벌지 않습니다.\n\n그러나 모든 AI 응답에는 실제 비용이 발생합니다: 모델 제공업체는 사용된 토큰당 요금을 부과합니다. 모든 사용자에게 이 API 비용을 무료로 제공하는 것은 불가능합니다.\n\n자신의 OpenRouter 키를 입력하면 자신의 계정에 직접 연결되며, 실제로 사용한 것만 비용을 지불합니다 — 일반적으로 세션당 몇 센트에 불과합니다. 구독 없이, 마크업 없이.",
-        "pt": "O assistente de IA do Synapse é completamente sem fins lucrativos — não ganho nada com ele.\n\nNo entanto, cada resposta de IA tem um custo real: os provedores de modelos cobram por token usado. Simplesmente não é possível cobrir essas taxas de API para todos os usuários gratuitamente.\n\nAo inserir sua própria chave OpenRouter, você se conecta diretamente à sua conta e paga apenas pelo que realmente usa — normalmente apenas alguns centavos por sessão. Sem assinatura, sem margem.",
-        "fr": "L'assistant IA de Synapse est entièrement à but non lucratif — je n'en tire aucun revenu.\n\nCependant, chaque réponse IA a un coût réel : les fournisseurs de modèles facturent par token utilisé. Il est tout simplement impossible de couvrir ces frais d'API pour tous les utilisateurs gratuitement.\n\nEn entrant votre propre clé OpenRouter, vous vous connectez directement à votre compte et ne payez que pour ce que vous utilisez réellement — généralement quelques centimes par session. Pas d'abonnement, pas de majoration.",
-        "vi": "Trợ lý AI của Synapse hoàn toàn phi lợi nhuận — tôi không kiếm gì từ nó.\n\nTuy nhiên, mỗi phản hồi AI có chi phí thực tế: các nhà cung cấp mô hình tính phí theo token sử dụng. Đơn giản là không thể chi trả các phí API này miễn phí cho tất cả người dùng.\n\nBằng cách nhập khóa OpenRouter của riêng bạn, bạn kết nối trực tiếp với tài khoản của mình và chỉ trả tiền cho những gì bạn thực sự sử dụng — thường chỉ vài xu mỗi phiên. Không có đăng ký, không có phụ phí.",
-        "zh": "Synapse AI 助手完全非营利 — 我不从中获益。\n\n但是，每次 AI 响应都有实际成本：模型提供商按使用的 token 收费。根本不可能为所有用户免费承担这些 API 费用。\n\n输入您自己的 OpenRouter 密钥后，您直接连接到自己的账户，只为实际使用的内容付费 — 通常每次会话只需几分钱。无需订阅，无附加费。",
-        "hi": "Synapse AI सहायक पूरी तरह से गैर-लाभकारी है — मुझे इससे कोई कमाई नहीं।\n\nहालांकि, हर AI प्रतिक्रिया की वास्तविक लागत है: मॉडल प्रदाता प्रयोग किए गए टोकन के अनुसार शुल्क लेते हैं। सभी उपयोगकर्ताओं के लिए इन API शुल्कों को मुफ्त में कवर करना असंभव है।\n\nअपनी खुद की OpenRouter कुंजी दर्ज करके, आप सीधे अपने खाते से जुड़ते हैं और केवल वही भुगतान करते हैं जो आप वास्तव में उपयोग करते हैं — आमतौर पर प्रति सत्र कुछ सेंट। कोई सदस्यता नहीं, कोई मार्कअप नहीं।",
+        "es": "El asistente de IA de Study Atelier es completamente sin ánimo de lucro: no gano nada con él.\n\nSin embargo, cada respuesta de IA tiene un coste real: los proveedores de modelos cobran por cada token usado. Sencillamente no es posible cubrir esos costes de API para todos los usuarios de forma gratuita.\n\nAl introducir tu propia clave de OpenRouter, te conectas directamente a tu cuenta y solo pagas por lo que realmente usas, normalmente solo unos céntimos por sesión. Sin suscripción, sin margen.",
+        "ko": "Study Atelier AI 어시스턴트는 완전히 비영리입니다 — 저는 아무것도 벌지 않습니다.\n\n그러나 모든 AI 응답에는 실제 비용이 발생합니다: 모델 제공업체는 사용된 토큰당 요금을 부과합니다. 모든 사용자에게 이 API 비용을 무료로 제공하는 것은 불가능합니다.\n\n자신의 OpenRouter 키를 입력하면 자신의 계정에 직접 연결되며, 실제로 사용한 것만 비용을 지불합니다 — 일반적으로 세션당 몇 센트에 불과합니다. 구독 없이, 마크업 없이.",
+        "pt": "O assistente de IA do Study Atelier é completamente sem fins lucrativos — não ganho nada com ele.\n\nNo entanto, cada resposta de IA tem um custo real: os provedores de modelos cobram por token usado. Simplesmente não é possível cobrir essas taxas de API para todos os usuários gratuitamente.\n\nAo inserir sua própria chave OpenRouter, você se conecta diretamente à sua conta e paga apenas pelo que realmente usa — normalmente apenas alguns centavos por sessão. Sem assinatura, sem margem.",
+        "fr": "L'assistant IA de Study Atelier est entièrement à but non lucratif — je n'en tire aucun revenu.\n\nCependant, chaque réponse IA a un coût réel : les fournisseurs de modèles facturent par token utilisé. Il est tout simplement impossible de couvrir ces frais d'API pour tous les utilisateurs gratuitement.\n\nEn entrant votre propre clé OpenRouter, vous vous connectez directement à votre compte et ne payez que pour ce que vous utilisez réellement — généralement quelques centimes par session. Pas d'abonnement, pas de majoration.",
+        "vi": "Trợ lý AI của Study Atelier hoàn toàn phi lợi nhuận — tôi không kiếm gì từ nó.\n\nTuy nhiên, mỗi phản hồi AI có chi phí thực tế: các nhà cung cấp mô hình tính phí theo token sử dụng. Đơn giản là không thể chi trả các phí API này miễn phí cho tất cả người dùng.\n\nBằng cách nhập khóa OpenRouter của riêng bạn, bạn kết nối trực tiếp với tài khoản của mình và chỉ trả tiền cho những gì bạn thực sự sử dụng — thường chỉ vài xu mỗi phiên. Không có đăng ký, không có phụ phí.",
+        "zh": "Study Atelier AI 助手完全非营利 — 我不从中获益。\n\n但是，每次 AI 响应都有实际成本：模型提供商按使用的 token 收费。根本不可能为所有用户免费承担这些 API 费用。\n\n输入您自己的 OpenRouter 密钥后，您直接连接到自己的账户，只为实际使用的内容付费 — 通常每次会话只需几分钱。无需订阅，无附加费。",
+        "hi": "Study Atelier AI सहायक पूरी तरह से गैर-लाभकारी है — मुझे इससे कोई कमाई नहीं।\n\nहालांकि, हर AI प्रतिक्रिया की वास्तविक लागत है: मॉडल प्रदाता प्रयोग किए गए टोकन के अनुसार शुल्क लेते हैं। सभी उपयोगकर्ताओं के लिए इन API शुल्कों को मुफ्त में कवर करना असंभव है।\n\nअपनी खुद की OpenRouter कुंजी दर्ज करके, आप सीधे अपने खाते से जुड़ते हैं और केवल वही भुगतान करते हैं जो आप वास्तव में उपयोग करते हैं — आमतौर पर प्रति सत्र कुछ सेंट। कोई सदस्यता नहीं, कोई मार्कअप नहीं।",
     },
     "Only OpenRouter keys are supported currently.": {
         "de": "Zurzeit werden nur OpenRouter-Schlüssel unterstützt.",
@@ -3655,15 +3655,15 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "zh": "输入自己的密钥",
         "hi": "अपनी कुंजी दर्ज करें",
     },
-    "Back to Synapse License": {
+    "Back to Study Atelier License": {
         "de": "Zurück zur Synapse-Lizenz",
-        "es": "Volver a la licencia de Synapse",
-        "ko": "Synapse 라이선스로 돌아가기",
-        "pt": "Voltar à licença Synapse",
-        "fr": "Retour à la licence Synapse",
-        "vi": "Quay lại giấy phép Synapse",
-        "zh": "返回 Synapse 许可证",
-        "hi": "Synapse लाइसेंस पर वापस जाएं",
+        "es": "Volver a la licencia de Study Atelier",
+        "ko": "Study Atelier 라이선스로 돌아가기",
+        "pt": "Voltar à licença Study Atelier",
+        "fr": "Retour à la licence Study Atelier",
+        "vi": "Quay lại giấy phép Study Atelier",
+        "zh": "返回 Study Atelier 许可证",
+        "hi": "Study Atelier लाइसेंस पर वापस जाएं",
     },
     "Save Key": {
         "de": "Schlüssel speichern",
@@ -3735,15 +3735,15 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "zh": "为什么这是一个付费功能？",
         "hi": "यह भुगतान वाली सुविधा क्यों है?",
     },
-    "Thank you for using the Synapse Addon!\n\nWhile the vast majority of the addon is and will always remain free, the AI Assistant feature has significant running costs. These include API fees for the powerful language models and server expenses.\n\nYour license purchase directly supports these operational costs.": {
+    "Thank you for using the Study Atelier Addon!\n\nWhile the vast majority of the addon is and will always remain free, the AI Assistant feature has significant running costs. These include API fees for the powerful language models and server expenses.\n\nYour license purchase directly supports these operational costs.": {
         "de": "Danke, dass Du das Synapse-Pro-Add-on verwendest!\n\nDer Großteil des Add-ons ist und bleibt kostenlos, aber die KI-Assistent-Funktion verursacht erhebliche laufende Kosten. Dazu gehören API-Gebühren für die leistungsstarken Sprachmodelle sowie Serverkosten.\n\nMit Deinem Lizenzkauf unterstützt Du diese Betriebskosten direkt.",
-        "es": "¡Gracias por usar el complemento Synapse!\n\nLa gran mayoría del complemento es y seguirá siendo gratuita, pero la función de asistente de IA tiene costes de funcionamiento significativos. Estos incluyen las tarifas de API de los potentes modelos de lenguaje y los gastos del servidor.\n\nTu compra de licencia apoya directamente estos costes operativos.",
-        "ko": "Synapse 애드온을 사용해 주셔서 감사합니다!\n\n애드온의 대부분은 항상 무료이지만, AI 어시스턴트 기능에는 상당한 운영 비용이 있습니다. 여기에는 강력한 언어 모델의 API 비용과 서버 비용이 포함됩니다.\n\n라이선스 구매를 통해 이러한 운영 비용을 직접 지원하게 됩니다.",
-        "pt": "Obrigado por usar o complemento Synapse!\n\nEmbora a grande maioria do complemento seja e sempre permaneça gratuita, o recurso de assistente de IA tem custos operacionais significativos. Estes incluem taxas de API para os poderosos modelos de linguagem e despesas com servidor.\n\nSua compra de licença apoia diretamente esses custos operacionais.",
-        "fr": "Merci d'utiliser le module Synapse !\n\nBien que la grande majorité du module soit et reste toujours gratuite, la fonctionnalité d'assistant IA a des coûts de fonctionnement significatifs. Ceux-ci comprennent les frais d'API pour les puissants modèles de langage et les dépenses de serveur.\n\nVotre achat de licence soutient directement ces coûts opérationnels.",
-        "vi": "Cảm ơn bạn đã sử dụng tiện ích Synapse!\n\nMặc dù phần lớn tiện ích luôn miễn phí, tính năng trợ lý AI có chi phí vận hành đáng kể. Bao gồm phí API cho các mô hình ngôn ngữ mạnh và chi phí máy chủ.\n\nViệc mua giấy phép của bạn trực tiếp hỗ trợ các chi phí vận hành này.",
-        "zh": "感谢您使用 Synapse 插件！\n\n虽然插件的绝大部分是且将始终保持免费，但 AI 助手功能有显著的运营成本。这包括强大语言模型的 API 费用和服务器开支。\n\n您的许可证购买直接支持这些运营成本。",
-        "hi": "Synapse ऐड-ऑन उपयोग करने के लिए धन्यवाद!\n\nहालांकि ऐड-ऑन का अधिकांश भाग हमेशा मुफ्त रहेगा, AI सहायक सुविधा में महत्वपूर्ण परिचालन लागतें हैं। इनमें शक्तिशाली भाषा मॉडल के API शुल्क और सर्वर खर्च शामिल हैं।\n\nआपकी लाइसेंस खरीद इन परिचालन लागतों का सीधे समर्थन करती है।",
+        "es": "¡Gracias por usar el complemento Study Atelier!\n\nLa gran mayoría del complemento es y seguirá siendo gratuita, pero la función de asistente de IA tiene costes de funcionamiento significativos. Estos incluyen las tarifas de API de los potentes modelos de lenguaje y los gastos del servidor.\n\nTu compra de licencia apoya directamente estos costes operativos.",
+        "ko": "Study Atelier 애드온을 사용해 주셔서 감사합니다!\n\n애드온의 대부분은 항상 무료이지만, AI 어시스턴트 기능에는 상당한 운영 비용이 있습니다. 여기에는 강력한 언어 모델의 API 비용과 서버 비용이 포함됩니다.\n\n라이선스 구매를 통해 이러한 운영 비용을 직접 지원하게 됩니다.",
+        "pt": "Obrigado por usar o complemento Study Atelier!\n\nEmbora a grande maioria do complemento seja e sempre permaneça gratuita, o recurso de assistente de IA tem custos operacionais significativos. Estes incluem taxas de API para os poderosos modelos de linguagem e despesas com servidor.\n\nSua compra de licença apoia diretamente esses custos operacionais.",
+        "fr": "Merci d'utiliser le module Study Atelier !\n\nBien que la grande majorité du module soit et reste toujours gratuite, la fonctionnalité d'assistant IA a des coûts de fonctionnement significatifs. Ceux-ci comprennent les frais d'API pour les puissants modèles de langage et les dépenses de serveur.\n\nVotre achat de licence soutient directement ces coûts opérationnels.",
+        "vi": "Cảm ơn bạn đã sử dụng tiện ích Study Atelier!\n\nMặc dù phần lớn tiện ích luôn miễn phí, tính năng trợ lý AI có chi phí vận hành đáng kể. Bao gồm phí API cho các mô hình ngôn ngữ mạnh và chi phí máy chủ.\n\nViệc mua giấy phép của bạn trực tiếp hỗ trợ các chi phí vận hành này.",
+        "zh": "感谢您使用 Study Atelier 插件！\n\n虽然插件的绝大部分是且将始终保持免费，但 AI 助手功能有显著的运营成本。这包括强大语言模型的 API 费用和服务器开支。\n\n您的许可证购买直接支持这些运营成本。",
+        "hi": "Study Atelier ऐड-ऑन उपयोग करने के लिए धन्यवाद!\n\nहालांकि ऐड-ऑन का अधिकांश भाग हमेशा मुफ्त रहेगा, AI सहायक सुविधा में महत्वपूर्ण परिचालन लागतें हैं। इनमें शक्तिशाली भाषा मॉडल के API शुल्क और सर्वर खर्च शामिल हैं।\n\nआपकी लाइसेंस खरीद इन परिचालन लागतों का सीधे समर्थन करती है।",
     },
     "Help": {
         "de": "Hilfe",
@@ -3775,15 +3775,15 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "zh": "管理您的许可证密钥",
         "hi": "अपनी लाइसेंस कुंजी प्रबंधित करें",
     },
-    "Synapse License": {
-        "de": "Synapse Lizenz",
-        "es": "Licencia de Synapse",
-        "ko": "Synapse 라이선스",
-        "pt": "Licença Synapse",
-        "fr": "Licence Synapse",
-        "vi": "Giấy phép Synapse",
-        "zh": "Synapse 许可证",
-        "hi": "Synapse लाइसेंस",
+    "Study Atelier License": {
+        "de": "Study Atelier Lizenz",
+        "es": "Licencia de Study Atelier",
+        "ko": "Study Atelier 라이선스",
+        "pt": "Licença Study Atelier",
+        "fr": "Licence Study Atelier",
+        "vi": "Giấy phép Study Atelier",
+        "zh": "Study Atelier 许可证",
+        "hi": "Study Atelier लाइसेंस",
     },
     "Custom OpenRouter Key": {
         "de": "Eigener OpenRouter-Schlüssel",
@@ -6220,43 +6220,43 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
     # ================================================================= #
     # notebook_sidebar.py
     # ================================================================= #
-    "Synapse \u2013 Notebook": {
-        "de": "Synapse \u2013 Notizbuch",
-        "es": "Synapse \u2013 Cuaderno",
-        "ko": "Synapse \u2013 노트북",
-        "pt": "Synapse \u2013 Caderno",
-        "fr": "Synapse \u2013 Carnet",
-        "vi": "Synapse \u2013 Sổ tay",
-        "zh": "Synapse \u2013 笔记本",
-        "hi": "Synapse \u2013 नोटबुक",
+    "Study Atelier \u2013 Notebook": {
+        "de": "Study Atelier \u2013 Notizbuch",
+        "es": "Study Atelier \u2013 Cuaderno",
+        "ko": "Study Atelier \u2013 노트북",
+        "pt": "Study Atelier \u2013 Caderno",
+        "fr": "Study Atelier \u2013 Carnet",
+        "vi": "Study Atelier \u2013 Sổ tay",
+        "zh": "Study Atelier \u2013 笔记本",
+        "hi": "Study Atelier \u2013 नोटबुक",
     },
 
     # ================================================================= #
     # onboarding_dialog.py
     # ================================================================= #
-    "Synapse": {
-        "de": "Synapse",
-        "es": "Synapse",
-        "ko": "Synapse",
-        "pt": "Synapse",
-        "fr": "Synapse",
-        "vi": "Synapse",
-        "zh": "Synapse",
-        "hi": "Synapse",
+    "Study Atelier": {
+        "de": "Study Atelier",
+        "es": "Study Atelier",
+        "ko": "Study Atelier",
+        "pt": "Study Atelier",
+        "fr": "Study Atelier",
+        "vi": "Study Atelier",
+        "zh": "Study Atelier",
+        "hi": "Study Atelier",
     },
 
     # ================================================================= #
     # version_check_dialog.py
     # ================================================================= #
-    "Anki Version Check - Synapse": {
-        "de": "Anki-Versionsprüfung – Synapse",
-        "es": "Comprobación de versión de Anki – Synapse",
-        "ko": "Anki 버전 확인 – Synapse",
-        "pt": "Verificação de versão do Anki – Synapse",
-        "fr": "Vérification de version Anki – Synapse",
-        "vi": "Kiểm tra phiên bản Anki – Synapse",
-        "zh": "Anki 版本检查 – Synapse",
-        "hi": "Anki संस्करण जाँच – Synapse",
+    "Anki Version Check - Study Atelier": {
+        "de": "Anki-Versionsprüfung – Study Atelier",
+        "es": "Comprobación de versión de Anki – Study Atelier",
+        "ko": "Anki 버전 확인 – Study Atelier",
+        "pt": "Verificação de versão do Anki – Study Atelier",
+        "fr": "Vérification de version Anki – Study Atelier",
+        "vi": "Kiểm tra phiên bản Anki – Study Atelier",
+        "zh": "Anki 版本检查 – Study Atelier",
+        "hi": "Anki संस्करण जाँच – Study Atelier",
     },
     "Download a Tested Version": {
         "de": "Getestete Version herunterladen",
@@ -7846,15 +7846,15 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "zh": "始终显示启动器，或在复习时隐藏。",
         "hi": "लॉन्चर हमेशा दिखाएँ, या दोहराते समय छिपाएँ।",
     },
-    "Choose the accent colour used across Synapse and the background style.": {
-        "de": "Wähle die Akzentfarbe für Synapse und den Hintergrund-Stil.",
-        "es": "Elige el color de acento de Synapse y el estilo de fondo.",
-        "ko": "Synapse 전체에 사용할 강조 색상과 배경 스타일을 선택하세요.",
-        "pt": "Escolha a cor de destaque do Synapse e o estilo de fundo.",
-        "fr": "Choisissez la couleur d'accent de Synapse et le style d'arrière-plan.",
-        "vi": "Chọn màu nhấn dùng trong Synapse và kiểu nền.",
-        "zh": "选择 Synapse 使用的强调色和背景样式。",
-        "hi": "Synapse में उपयोग होने वाला एक्सेंट रंग और पृष्ठभूमि शैली चुनें।",
+    "Choose the accent colour used across Study Atelier and the background style.": {
+        "de": "Wähle die Akzentfarbe für Study Atelier und den Hintergrund-Stil.",
+        "es": "Elige el color de acento de Study Atelier y el estilo de fondo.",
+        "ko": "Study Atelier 전체에 사용할 강조 색상과 배경 스타일을 선택하세요.",
+        "pt": "Escolha a cor de destaque do Study Atelier e o estilo de fundo.",
+        "fr": "Choisissez la couleur d'accent de Study Atelier et le style d'arrière-plan.",
+        "vi": "Chọn màu nhấn dùng trong Study Atelier và kiểu nền.",
+        "zh": "选择 Study Atelier 使用的强调色和背景样式。",
+        "hi": "Study Atelier में उपयोग होने वाला एक्सेंट रंग और पृष्ठभूमि शैली चुनें।",
     },
     "Accent colour for buttons, highlights and widgets.": {
         "de": "Akzentfarbe für Buttons, Hervorhebungen und Widgets.",
@@ -8378,7 +8378,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
     "The percentage of cards in your active collection that you have never studied.": {"de":"Der Anteil der Karten in deiner aktiven Sammlung, die du noch nie gelernt hast.","es":"El porcentaje de tarjetas de tu colección activa que nunca has estudiado.","ko":"활성 컬렉션에서 아직 한 번도 학습하지 않은 카드의 비율입니다.","pt":"A porcentagem de cartões da coleção ativa que você nunca estudou.","fr":"Le pourcentage de cartes de votre collection active que vous n’avez jamais étudiées.","vi":"Tỷ lệ thẻ trong bộ sưu tập đang hoạt động mà bạn chưa từng học.","zh":"活动集合中从未学习过的卡片比例。","hi":"आपके सक्रिय संग्रह में उन कार्डों का प्रतिशत जिन्हें आपने कभी नहीं पढ़ा।"},
     "Your reviews per day over {}. The curve is relative to this period: the day with the most reviews forms the peak, days without reviews sit on the baseline. The dot marks today.": {"de":"Deine Wiederholungen pro Tag über {}. Die Kurve ist relativ zu diesem Zeitraum: Der Tag mit den meisten Wiederholungen bildet die Spitze, Tage ohne Wiederholungen liegen auf der Grundlinie. Der Punkt markiert heute.","es":"Tus repasos diarios durante {}. La curva es relativa a este período: el día con más repasos forma el pico y los días sin repasos quedan en la línea base. El punto marca hoy.","ko":"{} 동안의 일별 복습 수입니다. 곡선은 이 기간을 기준으로 하며 복습이 가장 많은 날이 정점, 복습이 없는 날은 기준선에 놓입니다. 점은 오늘을 표시합니다.","pt":"Suas revisões por dia durante {}. A curva é relativa a esse período: o dia com mais revisões forma o pico e dias sem revisões ficam na linha de base. O ponto marca hoje.","fr":"Vos révisions quotidiennes sur {}. La courbe est relative à cette période : le jour avec le plus de révisions forme le sommet et les jours sans révision restent sur la ligne de base. Le point indique aujourd’hui.","vi":"Số lượt ôn mỗi ngày trong {}. Đường cong tương đối với giai đoạn này: ngày ôn nhiều nhất tạo đỉnh, ngày không ôn nằm trên đường cơ sở. Chấm tròn đánh dấu hôm nay.","zh":"{}内的每日复习量。曲线相对于该时间段：复习最多的一天形成峰值，无复习的日期位于基线，圆点表示今天。","hi":"{} में आपकी प्रतिदिन समीक्षाएँ। वक्र इस अवधि के सापेक्ष है: सबसे अधिक समीक्षाओं वाला दिन शिखर बनता है, बिना समीक्षा वाले दिन आधार रेखा पर रहते हैं। बिंदु आज को दर्शाता है।"},
     "Use the gear button on the statistics widget to change periods and visible insights.": {"de":"Mit dem Zahnrad im Statistik-Widget kannst du Zeiträume und sichtbare Werte ändern.","es":"Usa el engranaje del widget de estadísticas para cambiar los períodos y los datos visibles.","ko":"통계 위젯의 톱니바퀴 버튼으로 기간과 표시할 지표를 변경하세요.","pt":"Use a engrenagem no widget de estatísticas para alterar períodos e dados visíveis.","fr":"Utilisez le bouton en forme d’engrenage du widget pour modifier les périodes et les données visibles.","vi":"Dùng nút bánh răng trên tiện ích thống kê để đổi khoảng thời gian và dữ liệu hiển thị.","zh":"使用统计组件上的齿轮按钮更改时间范围和显示的指标。","hi":"अवधि और दिखने वाले आँकड़े बदलने के लिए सांख्यिकी विजेट का गियर बटन उपयोग करें।"},
-    "Synapse - Statistics": {"de":"Synapse – Statistiken","es":"Synapse - Estadísticas","ko":"Synapse - 통계","pt":"Synapse - Estatísticas","fr":"Synapse – Statistiques","vi":"Synapse - Thống kê","zh":"Synapse - 统计","hi":"Synapse - सांख्यिकी"},
+    "Study Atelier - Statistics": {"de":"Study Atelier – Statistiken","es":"Study Atelier - Estadísticas","ko":"Study Atelier - 통계","pt":"Study Atelier - Estatísticas","fr":"Study Atelier – Statistiques","vi":"Study Atelier - Thống kê","zh":"Study Atelier - 统计","hi":"Study Atelier - सांख्यिकी"},
     "Next": {"de":"Weiter","es":"Siguiente","ko":"다음","pt":"Próximo","fr":"Suivant","vi":"Tiếp theo","zh":"下一步","hi":"अगला"},
     "More": {"de":"Mehr","es":"Más","ko":"더 보기","pt":"Mais","fr":"Plus","vi":"Thêm","zh":"更多","hi":"अधिक"},
     "Choose Background Image": {"de":"Hintergrundbild auswählen","es":"Elegir imagen de fondo","ko":"배경 이미지 선택","pt":"Escolher imagem de fundo","fr":"Choisir une image d’arrière-plan","vi":"Chọn ảnh nền","zh":"选择背景图片","hi":"पृष्ठभूमि चित्र चुनें"},
@@ -8837,7 +8837,7 @@ TRANSLATIONS.update({'Show while studying': {'de': 'Beim Lernen anzeigen',
                                'vi': 'Hình nền khi học',
                                'zh': '学习背景',
                                'hi': 'पढ़ाई के लिए पृष्ठभूमि'},
- 'Some card templates use their own colours, images or panels. These may cover the background or change how it looks. This can be due to the card design, rather than a Synapse error.': {'de': 'Manche '
+ 'Some card templates use their own colours, images or panels. These may cover the background or change how it looks. This can be due to the card design, rather than a Study Atelier error.': {'de': 'Manche '
                                                                                                                                                                                                    'Kartenvorlagen '
                                                                                                                                                                                                    'verwenden '
                                                                                                                                                                                                    'eigene '
@@ -8864,7 +8864,7 @@ TRANSLATIONS.update({'Show while studying': {'de': 'Beim Lernen anzeigen',
                                                                                                                                                                                                    'kein '
                                                                                                                                                                                                    'Fehler '
                                                                                                                                                                                                    'von '
-                                                                                                                                                                                                   'Synapse '
+                                                                                                                                                                                                   'Study Atelier '
                                                                                                                                                                                                    'sein.',
                                                                                                                                                                                              'es': 'Algunas '
                                                                                                                                                                                                    'plantillas '
@@ -8913,7 +8913,7 @@ TRANSLATIONS.update({'Show while studying': {'de': 'Beim Lernen anzeigen',
                                                                                                                                                                                                    '수 '
                                                                                                                                                                                                    '있습니다. '
                                                                                                                                                                                                    '이는 '
-                                                                                                                                                                                                   'Synapse '
+                                                                                                                                                                                                   'Study Atelier '
                                                                                                                                                                                                    '오류가 '
                                                                                                                                                                                                    '아니라 '
                                                                                                                                                                                                    '카드 '
@@ -9018,7 +9018,7 @@ TRANSLATIONS.update({'Show while studying': {'de': 'Beim Lernen anzeigen',
                                                                                                                                                                                                    'lỗi '
                                                                                                                                                                                                    'Synapse.',
                                                                                                                                                                                              'zh': '部分卡片模板使用自己的颜色、图片或面板，可能遮住背景或改变显示效果。这可能源于卡片设计，而不一定是 '
-                                                                                                                                                                                                   'Synapse '
+                                                                                                                                                                                                   'Study Atelier '
                                                                                                                                                                                                    '的错误。',
                                                                                                                                                                                              'hi': 'कुछ '
                                                                                                                                                                                                    'कार्ड '
@@ -9043,7 +9043,7 @@ TRANSLATIONS.update({'Show while studying': {'de': 'Beim Lernen anzeigen',
                                                                                                                                                                                                    'सकते '
                                                                                                                                                                                                    'हैं। '
                                                                                                                                                                                                    'यह '
-                                                                                                                                                                                                   'Synapse '
+                                                                                                                                                                                                   'Study Atelier '
                                                                                                                                                                                                    'की '
                                                                                                                                                                                                    'त्रुटि '
                                                                                                                                                                                                    'के '
@@ -9240,7 +9240,7 @@ TRANSLATIONS.update({
     "Recall<br>Rabbit": {"zh": "回忆<br>灵兔"},
     "Memory<br>Mover": {"zh": "记忆<br>行者"},
     "Recall<br>Ranger": {"zh": "回忆<br>游侠"},
-    "Synapse<br>Scout": {"zh": "突触<br>斥候"},
+    "Study Atelier<br>Scout": {"zh": "突触<br>斥候"},
     "Fact<br>Ferret": {"zh": "求知<br>灵貂"},
     "Focus<br>Falcon": {"zh": "专注<br>猎鹰"},
     "Recall<br>Raider": {"zh": "回忆<br>先锋"},

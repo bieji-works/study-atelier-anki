@@ -4113,16 +4113,16 @@
     "hi": "। Anki का उपयोग जारी रख सकते हैं।",
     "pl": ". Możesz dalej korzystać z Anki."
   },
-  "About Synapse": {
-    "de": "Über Synapse",
-    "es": "Acerca de Synapse",
-    "ko": "Synapse 정보",
-    "pt": "Sobre o Synapse",
-    "fr": "À propos de Synapse",
-    "vi": "Giới thiệu Synapse",
-    "zh": "关于 Synapse",
-    "hi": "Synapse के बारे में",
-    "pl": "O Synapse"
+  "About Study Atelier": {
+    "de": "Über Study Atelier",
+    "es": "Acerca de Study Atelier",
+    "ko": "Study Atelier 정보",
+    "pt": "Sobre o Study Atelier",
+    "fr": "À propos de Study Atelier",
+    "vi": "Giới thiệu Study Atelier",
+    "zh": "关于 Study Atelier",
+    "hi": "Study Atelier के बारे में",
+    "pl": "O Study Atelier"
   },
   "General information about Synapse.": {
     "de": "Allgemeine Informationen zu Synapse.",
@@ -4131,8 +4131,8 @@
     "pt": "Informações gerais sobre o Synapse.",
     "fr": "Informations générales sur Synapse.",
     "vi": "Thông tin chung về Synapse.",
-    "zh": "Synapse 的基本信息。",
-    "hi": "Synapse के बारे में सामान्य जानकारी।",
+    "zh": "Study Atelier 的基本信息。",
+    "hi": "Study Atelier के बारे में सामान्य जानकारी।",
     "pl": "Ogólne informacje o Synapse."
   },
   "Crafted by bieji-works for Study Atelier.": {
@@ -4336,8 +4336,8 @@
   "\n        <body style='font-family: sans-serif; padding: 20px; color: #333; background-color: #f9f9f9;'>\n            <h2 style='color: #d32f2f;'>Invalid URL</h2>\n            <p>The URL you tried to open seems to be invalid or is not a standard web URL (http/https).</p>\n            <p>Attempted URL: <code>{url_str}</code></p>\n        </body>": {
     "pl": "<body style='font-family: sans-serif; padding: 20px; color: #333; background-color: #f9f9f9;'><h2 style='color: #d32f2f;'>Nieprawidłowy adres URL</h2><p>Podany adres jest nieprawidłowy lub nie jest adresem internetowym (http/https).</p><p>Podany adres: <code>{url_str}</code></p></body>"
   },
-  "\n<h2>Troubleshooting & Manual Removal</h2>\n<p>If you are unable to activate the addon or close Anki, you can manually remove Synapse to regain access.</p>\n\n<b>Follow these steps:</b>\n<ol>\n    <li>Close this window and click the \"Quit Anki\" button in the activation dialog. If that fails, force-quit Anki (e.g., via Activity Monitor on Mac or Task Manager on Windows).</li>\n    <li>Open Anki while holding down the <b>Shift key</b>. This will temporarily disable all addons.</li>\n    <li>Go to <b>Tools > Add-ons</b> from the Anki menu.</li>\n    <li>Select \"Synapse\" from the list.</li>\n    <li>Click the \"Delete\" button on the right side.</li>\n    <li>Restart Anki normally.</li>\n</ol>\n\n<p>If you believe your key is valid but not working, or for any other issues, please contact us:</p>\n<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>\n": {
-    "pl": "<h2>Rozwiązywanie problemów i ręczne usuwanie</h2><p>Jeśli nie możesz aktywować dodatku lub zamknąć Anki, usuń Synapse ręcznie, aby odzyskać dostęp.</p><b>Wykonaj te kroki:</b><ol><li>Zamknij to okno i kliknij „Zamknij Anki” w oknie aktywacji. Jeśli to nie działa, wymuś zamknięcie Anki (np. w Monitorze aktywności na Macu lub Menedżerze zadań w Windows).</li><li>Uruchom Anki, przytrzymując <b>Shift</b>. To tymczasowo wyłączy dodatki.</li><li>W menu Anki wybierz <b>Narzędzia > Dodatki</b>.</li><li>Wybierz „Synapse” z listy.</li><li>Kliknij „Usuń” po prawej.</li><li>Uruchom Anki ponownie w zwykły sposób.</li></ol><p>Jeśli klucz jest ważny, ale nie działa, lub masz inne problemy, napisz do nas:</p><p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>"
+  "\n<h2>Troubleshooting & Manual Removal</h2>\n<p>If you are unable to activate the addon or close Anki, you can manually remove Study Atelier to regain access.</p>\n\n<b>Follow these steps:</b>\n<ol>\n    <li>Close this window and click the \"Quit Anki\" button in the activation dialog. If that fails, force-quit Anki (e.g., via Activity Monitor on Mac or Task Manager on Windows).</li>\n    <li>Open Anki while holding down the <b>Shift key</b>. This will temporarily disable all addons.</li>\n    <li>Go to <b>Tools > Add-ons</b> from the Anki menu.</li>\n    <li>Select \"Study Atelier\" from the list.</li>\n    <li>Click the \"Delete\" button on the right side.</li>\n    <li>Restart Anki normally.</li>\n</ol>\n\n<p>If you believe your key is valid but not working, or for any other issues, please contact us:</p>\n<p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>\n": {
+    "pl": "<h2>Rozwiązywanie problemów i ręczne usuwanie</h2><p>Jeśli nie możesz aktywować dodatku lub zamknąć Anki, usuń Study Atelier ręcznie, aby odzyskać dostęp.</p><b>Wykonaj te kroki:</b><ol><li>Zamknij to okno i kliknij „Zamknij Anki” w oknie aktywacji. Jeśli to nie działa, wymuś zamknięcie Anki (np. w Monitorze aktywności na Macu lub Menedżerze zadań w Windows).</li><li>Uruchom Anki, przytrzymując <b>Shift</b>. To tymczasowo wyłączy dodatki.</li><li>W menu Anki wybierz <b>Narzędzia > Dodatki</b>.</li><li>Wybierz „Study Atelier” z listy.</li><li>Kliknij „Usuń” po prawej.</li><li>Uruchom Anki ponownie w zwykły sposób.</li></ol><p>Jeśli klucz jest ważny, ale nie działa, lub masz inne problemy, napisz do nas:</p><p><a href='https://github.com/bieji-works/study-atelier-anki/issues'>github.com/bieji-works/study-atelier-anki/issues</a></p>"
   },
   "\nNext: Long Break!": {
     "pl": "\nDalej: długa przerwa!"
@@ -4393,7 +4393,7 @@
   "<b>Step 1:</b> Open a terminal window.<br><b>Step 2:</b> Run this command:<br><code>curl -fsSL https://ollama.com/install.sh | sh</code><br><b>Step 3:</b> Start it with <code>ollama serve</code> (on most systems it starts automatically).<br><b>Step 4:</b> Come back here and click <i>Check again</i>.": {
     "pl": "<b>Krok 1:</b> Otwórz terminal.<br><b>Krok 2:</b> Uruchom polecenie:<br><code>curl -fsSL https://ollama.com/install.sh | sh</code><br><b>Krok 3:</b> Uruchom <code>ollama serve</code> (w większości systemów startuje automatycznie).<br><b>Krok 4:</b> Wróć tutaj i kliknij <i>Sprawdź ponownie</i>."
   },
-  "<b>Theme Change Detected</b><br><br>You have switched between Light and Dark mode.<br>To ensure all Synapse UI elements and styles are applied correctly, please restart Anki.": {
+  "<b>Theme Change Detected</b><br><br>You have switched between Light and Dark mode.<br>To ensure all Study Atelier UI elements and styles are applied correctly, please restart Anki.": {
     "pl": "<b>Zmiana motywu</b><br><br>Przełączono tryb jasny/ciemny.<br>Uruchom Anki ponownie, aby poprawnie zastosować wszystkie elementy i style Synapse."
   },
   "<div style='font-family:sans-serif;padding:20px;color:#333;'><h2>Error Loading AI Assistant</h2><p>URL invalid/blocked:<code>{url_str}</code></p><p>Check connection/firewall. Report if persists.</p></div>": {
@@ -4666,8 +4666,8 @@
   "Always show this deadline (uncheck = auto-select nearest upcoming)": {
     "pl": "Zawsze pokazuj ten termin (wyłącz = najbliższy nadchodzący)"
   },
-  "An API key is a password that lets SynapseGPT talk to an AI service on your behalf. You create one in the provider's dashboard, paste it here, and the add-on sends your questions directly to that service.": {
-    "pl": "Klucz API to hasło pozwalające SynapseGPT komunikować się z usługą AI w Twoim imieniu. Utwórz go w panelu dostawcy i wklej tutaj. Dodatek wysyła pytania bezpośrednio do tej usługi."
+  "An API key is a password that lets Study Atelier AI talk to an AI service on your behalf. You create one in the provider's dashboard, paste it here, and the add-on sends your questions directly to that service.": {
+    "pl": "Klucz API to hasło pozwalające Study Atelier AI komunikować się z usługą AI w Twoim imieniu. Utwórz go w panelu dostawcy i wklej tutaj. Dodatek wysyła pytania bezpośrednio do tej usługi."
   },
   "An API key is like a personal password that lets this add-on talk to ChatGPT’s technology directly. It takes about 2 minutes to create.": {
     "pl": "Klucz API to osobiste hasło pozwalające dodatkowi korzystać bezpośrednio z technologii ChatGPT. Utworzenie go zajmuje około 2 minut."
@@ -4693,8 +4693,8 @@
   "Animated images are not supported.": {
     "pl": "Animowane obrazy nie są obsługiwane."
   },
-  "Anki Version Check - Synapse": {
-    "pl": "Sprawdzanie wersji Anki — Synapse"
+  "Anki Version Check - Study Atelier": {
+    "pl": "Sprawdzanie wersji Anki — Study Atelier"
   },
   "Anki action": {
     "pl": "Działanie Anki"
@@ -4756,8 +4756,8 @@
   "Back to Anki": {
     "pl": "Wróć do Anki"
   },
-  "Back to Synapse License": {
-    "pl": "Wróć do licencji Synapse"
+  "Back to Study Atelier License": {
+    "pl": "Wróć do licencji Study Atelier"
   },
   "Back to sidebar": {
     "pl": "Wróć do panelu"
@@ -4986,8 +4986,8 @@
   "Choose or enter a valid deck name.": {
     "pl": "Wybierz lub wpisz poprawną nazwę talii."
   },
-  "Choose the accent colour used across Synapse and the background style.": {
-    "pl": "Wybierz kolor akcentu Synapse i styl tła."
+  "Choose the accent colour used across Study Atelier and the background style.": {
+    "pl": "Wybierz kolor akcentu Study Atelier i styl tła."
   },
   "Choose the periods and decide which insights appear on your dashboard.": {
     "pl": "Wybierz okresy i statystyki widoczne na pulpicie."
@@ -5604,8 +5604,8 @@
   "English": {
     "pl": "Angielski"
   },
-  "Enjoying Synapse and got 5 seconds?": {
-    "pl": "Lubisz Synapse i masz 5 sekund?"
+  "Enjoying Study Atelier and got 5 seconds?": {
+    "pl": "Lubisz Study Atelier i masz 5 sekund?"
   },
   "Enjoying the add-on? Please leave a <b>Thumbs Up</b> on AnkiWeb – it supports me the most!": {
     "pl": "Podoba Ci się dodatek? Zostaw <b>kciuk w górę</b> na AnkiWeb — to największe wsparcie!"
@@ -5890,8 +5890,8 @@
   "Home": {
     "pl": "Strona główna"
   },
-  "Home (Synapse Browser)": {
-    "pl": "Strona główna (Synapse Browser)"
+  "Home (Study Atelier Browser)": {
+    "pl": "Strona główna (Study Atelier Browser)"
   },
   "Home Screen Dashboard": {
     "pl": "Pulpit główny"
@@ -6805,8 +6805,8 @@
   "Please enter an API key.": {
     "pl": "Wpisz klucz API."
   },
-  "Please enter your Synapse License Key to activate the AI Assistant.": {
-    "pl": "Wpisz klucz licencji Synapse, aby aktywować asystenta AI."
+  "Please enter your Study Atelier License Key to activate the AI Assistant.": {
+    "pl": "Wpisz klucz licencji Study Atelier, aby aktywować asystenta AI."
   },
   "Please paste a valid SoundCloud URL.": {
     "pl": "Wklej poprawny adres SoundCloud."
@@ -7333,7 +7333,7 @@
   "Softens only the background. Card content stays sharp.": {
     "pl": "Rozmywa tylko tło. Treść karty pozostaje ostra."
   },
-  "Some card templates use their own colours, images or panels. These may cover the background or change how it looks. This can be due to the card design, rather than a Synapse error.": {
+  "Some card templates use their own colours, images or panels. These may cover the background or change how it looks. This can be due to the card design, rather than a Study Atelier error.": {
     "pl": "Niektóre szablony kart mają własne kolory, obrazy lub panele. Mogą zasłaniać tło lub zmieniać jego wygląd. Może to wynikać z projektu karty, a nie z błędu Synapse."
   },
   "Some students experience 'law school syndrome' — jokingly believing they have every legal condition they study, similar to medical student syndrome.": {
@@ -7507,35 +7507,35 @@
   "Supporters will be listed here soon": {
     "pl": "Wkrótce pojawi się tu lista wspierających"
   },
-  "Synapse AI License": {
-    "pl": "Licencja AI Synapse"
+  "Study Atelier AI License": {
+    "pl": "Licencja AI Study Atelier"
   },
-  "Synapse License": {
-    "pl": "Licencja Synapse"
+  "Study Atelier License": {
+    "pl": "Licencja Study Atelier"
   },
-  "Synapse": {
-    "pl": "Synapse"
+  "Study Atelier": {
+    "pl": "Study Atelier"
   },
-  "Synapse - Help": {
-    "pl": "Synapse — pomoc"
+  "Study Atelier - Help": {
+    "pl": "Study Atelier — pomoc"
   },
-  "Synapse - Statistics": {
-    "pl": "Synapse — statystyki"
+  "Study Atelier - Statistics": {
+    "pl": "Study Atelier — statystyki"
   },
-  "Synapse Gamification": {
-    "pl": "Grywalizacja Synapse"
+  "Study Atelier Gamification": {
+    "pl": "Grywalizacja Study Atelier"
   },
-  "Synapse Settings": {
-    "pl": "Ustawienia Synapse"
+  "Study Atelier Settings": {
+    "pl": "Ustawienia Study Atelier"
   },
-  "Synapse error": {
-    "pl": "Błąd Synapse"
+  "Study Atelier error": {
+    "pl": "Błąd Study Atelier"
   },
-  "Synapse is ready!": {
-    "pl": "Synapse jest gotowy!"
+  "Study Atelier is ready!": {
+    "pl": "Study Atelier jest gotowy!"
   },
-  "Synapse – Notebook": {
-    "pl": "Synapse — notatnik"
+  "Study Atelier – Notebook": {
+    "pl": "Study Atelier — notatnik"
   },
   "Sync your collection to AnkiWeb.": {
     "pl": "Synchronizuj kolekcję z AnkiWeb."
@@ -7552,8 +7552,8 @@
   "Technically, you perceive sound with your brain, not directly with your ears. Your ears simply act as sophisticated collectors, converting sound waves into signals the brain interprets.": {
     "pl": "Dźwięki odbierasz mózgiem, nie bezpośrednio uszami. Uszy są zaawansowanymi odbiornikami, które zmieniają fale dźwiękowe w sygnały interpretowane przez mózg."
   },
-  "Thank you for using the Synapse Addon!\n\nWhile the vast majority of the addon is and will always remain free, the AI Assistant feature has significant running costs. These include API fees for the powerful language models and server expenses.\n\nYour license purchase directly supports these operational costs.": {
-    "pl": "Dziękuję za korzystanie z Synapse!\n\nWiększość dodatku jest i zawsze będzie darmowa, ale asystent AI wiąże się ze znacznymi kosztami — opłatami za API modeli językowych i serwery.\n\nZakup licencji bezpośrednio wspiera pokrycie tych kosztów."
+  "Thank you for using the Study Atelier Addon!\n\nWhile the vast majority of the addon is and will always remain free, the AI Assistant feature has significant running costs. These include API fees for the powerful language models and server expenses.\n\nYour license purchase directly supports these operational costs.": {
+    "pl": "Dziękuję za korzystanie z Study Atelier!\n\nWiększość dodatku jest i zawsze będzie darmowa, ale asystent AI wiąże się ze znacznymi kosztami — opłatami za API modeli językowych i serwery.\n\nZakup licencji bezpośrednio wspiera pokrycie tych kosztów."
   },
   "The AI Assistant could not be reached.\nPlease check your internet connection and try again.": {
     "pl": "Brak połączenia z asystentem AI.\nSprawdź internet i spróbuj ponownie."
@@ -7567,8 +7567,8 @@
   "The Latin phrases still used in modern law—like habeas corpus or mens rea—survive from medieval times, when Latin was the universal language of educated discourse.": {
     "pl": "Łacińskie zwroty w prawie, takie jak habeas corpus czy mens rea, przetrwały od średniowiecza, gdy łacina była wspólnym językiem ludzi wykształconych."
   },
-  "The Synapse AI Assistant is completely non-profit — I earn nothing from it.\n\nHowever, every AI response has a real cost: the model providers charge per token used. It is simply not possible to cover these API fees for all users for free.\n\nBy entering your own OpenRouter key, you connect directly to your own account and only pay for exactly what you use — typically just a few cents per session. No subscription, no markup.": {
-    "pl": "Asystent AI Synapse jest niekomercyjny — nic na nim nie zarabiam.\n\nKażda odpowiedź AI kosztuje: dostawcy modeli naliczają opłaty za tokeny. Nie mogę pokrywać opłat API za wszystkich użytkowników.\n\nWłasny klucz OpenRouter łączy Cię z Twoim kontem. Płacisz tylko za użycie — zwykle kilka centów za sesję. Bez subskrypcji i marży."
+  "The Study Atelier AI Assistant is completely non-profit — I earn nothing from it.\n\nHowever, every AI response has a real cost: the model providers charge per token used. It is simply not possible to cover these API fees for all users for free.\n\nBy entering your own OpenRouter key, you connect directly to your own account and only pay for exactly what you use — typically just a few cents per session. No subscription, no markup.": {
+    "pl": "Asystent AI Study Atelier jest niekomercyjny — nic na nim nie zarabiam.\n\nKażda odpowiedź AI kosztuje: dostawcy modeli naliczają opłaty za tokeny. Nie mogę pokrywać opłat API za wszystkich użytkowników.\n\nWłasny klucz OpenRouter łączy Cię z Twoim kontem. Płacisz tylko za użycie — zwykle kilka centów za sesję. Bez subskrypcji i marży."
   },
   "The United States has more lawyers than any other country—roughly 1.3 million—which means about one lawyer for every 240 people.": {
     "pl": "Stany Zjednoczone mają więcej prawników niż jakikolwiek inny kraj — około 1,3 miliona, czyli jednego na 240 osób."
@@ -7603,8 +7603,8 @@
   "The first-year law curriculum is notoriously intense; it's designed less to teach content and more to train the mind to 'think like a lawyer.'": {
     "pl": "Pierwszy rok prawa jest bardzo intensywny. Chodzi mniej o przekazanie treści, a bardziej o nauczenie „myślenia jak prawnik”."
   },
-  "The following add-on is known to potentially cause UI-related issues when used together with Synapse:": {
-    "pl": "Ten dodatek może powodować problemy z interfejsem w połączeniu z Synapse:"
+  "The following add-on is known to potentially cause UI-related issues when used together with Study Atelier:": {
+    "pl": "Ten dodatek może powodować problemy z interfejsem w połączeniu z Study Atelier:"
   },
   "The free tier is generous enough for everyday studying. No credit card required.": {
     "pl": "Darmowy limit wystarcza do codziennej nauki. Karta płatnicza nie jest wymagana."
@@ -7633,8 +7633,8 @@
   "The output must be one valid JSON object and nothing else. Do not add explanations.": {
     "pl": "Wynik musi być jednym poprawnym obiektem JSON i niczym więcej. Bez objaśnień."
   },
-  "The people who help keep Synapse going.": {
-    "pl": "Osoby, dzięki którym Synapse się rozwija."
+  "The people who help keep Study Atelier going.": {
+    "pl": "Osoby, dzięki którym Study Atelier się rozwija."
   },
   "The percentage of all answered cards you got right ({}). The bar is scaled for readability — hover over it to see the exact value.": {
     "pl": "Odsetek poprawnych odpowiedzi na wszystkie karty ({}). Pasek jest skalowany dla czytelności — najedź, aby zobaczyć dokładną wartość."
