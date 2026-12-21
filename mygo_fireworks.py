@@ -788,12 +788,12 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
             "triggerSec": "触发时机",
             "mode_smart": "好 / 简单",
             "mode_all": "每次作答",
-            "eggSec": "彩蛋文字（连点5次）",
+            "eggSec": "彩蛋文字（连点3次）",
             "egg_zh": "中文烟花",
             "egg_en": "English",
             "volume": "音量",
             "customVoicesBtn": "自定义语音包目录",
-            "pillFireTitle": "点击放烟花 · 连点5次触发文字彩蛋",
+            "pillFireTitle": "点击放烟花 · 连点3次触发文字彩蛋",
             "pillGearTitle": "烟花与鼓励设置",
             "toggleHint": "点击文字切换开启/关闭",
             "pillText": "烟花",
@@ -839,12 +839,12 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
             "triggerSec": "Trigger",
             "mode_smart": "Good / Easy",
             "mode_all": "Every Card",
-            "eggSec": "Easter Egg (5x Click)",
+            "eggSec": "Easter Egg (3x Click)",
             "egg_zh": "中文",
             "egg_en": "English",
             "volume": "Vol",
             "customVoicesBtn": "Custom Voice Folder",
-            "pillFireTitle": "Click: firework · 5x click: text easter egg",
+            "pillFireTitle": "Click: firework · 3x click: text easter egg",
             "pillGearTitle": "Fireworks & praise settings",
             "toggleHint": "Click text to toggle on/off",
             "pillText": "Fireworks",
@@ -1034,7 +1034,7 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     e.stopPropagation();
     fireClickCount += 1;
     if (fireClickTimer) clearTimeout(fireClickTimer);
-    if (fireClickCount >= 5) {{
+    if (fireClickCount >= 3) {{
       fireClickCount = 0;
       fireClickTimer = null;
       triggerTextFirework();
@@ -1504,10 +1504,10 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     'UNSTOPPABLE GENIUS'
   ];
 
-  function triggerTextFirework() {{
+  function triggerTextFirework(comboCount, fromReview) {{
     var msg = pick(prefs.eggLang === 'en' ? EGG_EN : EGG_ZH);
-    showToast('✦ ' + msg, 5);
-    playSound(prefs.sound === 'mute' ? 'mute' : 'firework', 4, 5, true);
+    showToast('✦ ' + msg, comboCount || 5);
+    playSound(fromReview ? (prefs.sound === 'mute' ? 'mute' : prefs.sound) : (prefs.sound === 'mute' ? 'mute' : 'firework'), 4, comboCount || 5, !fromReview);
     if (reduced) return;
     spawnRocket(vw * 0.5, vh * 0.36, 48, 1.05, msg);
     setTimeout(function() {{
@@ -1527,6 +1527,10 @@ def build_reviewer_script(accent_hex: str, settings: Dict[str, Any]) -> str:
     if (!prefs.enabled && !force) return;
     var e = Number(ease) || 3;
     var c = Number(combo) || 0;
+    if (!force && c >= 8 && c % 8 === 0) {{
+      triggerTextFirework(c, true);
+      return;
+    }}
     var fullBurst = (prefs.mode === 'all') || (e >= 3) || !!force;
 
     if (e === 4) showToast(pick(PHRASES_EASY), c);
