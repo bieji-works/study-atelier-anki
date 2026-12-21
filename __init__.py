@@ -472,6 +472,7 @@ def _add_launcher_toggle_to_top_toolbar(links, toolbar) -> None:
 # --- State Change Notification (Show/Hide Sidebar) ---
 def on_state_change(new_state: str, old_state: str):
     global launcher_dock_widget
+    _sync_webview_bg_colors()
     _sync_toolbar_review_class(new_state)
     try:
         custom_background.sync_state(new_state)
@@ -2014,6 +2015,26 @@ def inject_theme_assets(web_content: WebContent, context: Optional[Any]):
             css_file = "medical_theme.css"
 
         if os.path.exists(local_path):
+            try:
+                _night = bool(mw and mw.pm.night_mode())
+            except Exception:
+                _night = False
+            _custom_bg_on = bool(
+                addon_settings.get("custom_background_enabled", False)
+                and custom_background.has_image()
+                and getattr(mw, "state", "") in custom_background.ACTIVE_STATES
+                and not isinstance(context, Reviewer)
+            )
+            if _custom_bg_on:
+                _flash_bg = "transparent"
+            elif isinstance(context, Reviewer) and addon_settings.get("mygo_stage_enabled", True):
+                _flash_bg = "#0D1018" if _night else "#F2ECE0"
+            else:
+                _flash_bg = _get_theme_bg_hex(_night)
+            web_content.head = (
+                f"<style id=\"sa-anti-flash\">html,body{{background:{_flash_bg};background-color:{_flash_bg};}}</style>"
+                + web_content.head
+            )
             web_content.css.append(f"/_addons/{addon_pkg}/theme/user_files/{css_file}?v={int(os.path.getmtime(local_path))}")
             if isinstance(context, DeckBrowser):
                 from .dashboard_appearance import dashboard_surface_css, deck_list_width_css
