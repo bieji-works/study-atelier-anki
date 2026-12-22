@@ -1313,7 +1313,7 @@ def on_profile_close():
         pass
     global launcher_dock_widget, sidebar_widget_instance, gamification_manager, gamification_sidebar, learning_plan_manager, deadline_manager
     global _dashboard_rendered_with_models, _daily_maintenance_done
-    global _top_toolbar_redraw_generation, _profile_generation, _synapse_tools_menu
+    global _top_toolbar_redraw_generation, _profile_generation, _synapse_tools_menu, _export_tools_action
     _profile_generation += 1
     for subject in list(_plan_timers):
         _plan_timer_cancel(subject)
